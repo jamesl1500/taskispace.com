@@ -6,8 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
   Popover,
+  PopoverAnchor,
   PopoverContent,
-  PopoverTrigger,
 } from '@/components/ui/popover'
 import { useSearch } from '@/hooks/useSearch'
 
@@ -20,6 +20,7 @@ export function SearchBar({ placeholder = "Search workspaces, tasks...", classNa
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
+  const anchorRef = useRef<HTMLDivElement>(null)
   const router = useRouter()
 
   const {
@@ -89,18 +90,8 @@ export function SearchBar({ placeholder = "Search workspaces, tasks...", classNa
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  // Close on outside click
   const handleOpenChange = (newOpen: boolean) => {
     setOpen(newOpen)
-    if (!newOpen) {
-      // Small delay to allow result clicks to process
-      setTimeout(() => {
-        if (!open) {
-          setQuery('')
-          clear()
-        }
-      }, 100)
-    }
   }
 
   const hasResults = results.length > 0
@@ -110,8 +101,9 @@ export function SearchBar({ placeholder = "Search workspaces, tasks...", classNa
   return (
     <div className={`relative ${className}`}>
       <Popover open={open} onOpenChange={handleOpenChange}>
-        <PopoverTrigger asChild>
-          <div className="relative">
+        {/* An anchor, not a trigger: typing must never toggle the popover or move focus out of the input. */}
+        <PopoverAnchor asChild>
+          <div className="relative" ref={anchorRef}>
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               ref={inputRef}
@@ -145,9 +137,19 @@ export function SearchBar({ placeholder = "Search workspaces, tasks...", classNa
               ⌘K
             </div>
           </div>
-        </PopoverTrigger>
-        
-        <PopoverContent className="w-[400px] p-0" align="start">
+        </PopoverAnchor>
+
+        <PopoverContent
+          className="w-[400px] p-0"
+          align="start"
+          // Keep the caret in the input while the results open and close.
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          onCloseAutoFocus={(e) => e.preventDefault()}
+          // Clicking or typing in the input is not an "outside" interaction.
+          onInteractOutside={(e) => {
+            if (anchorRef.current?.contains(e.target as Node)) e.preventDefault()
+          }}
+        >
           <div className="max-h-80 overflow-y-auto">
             {loading && (
               <div className="flex items-center justify-center py-6">
