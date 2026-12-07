@@ -18,6 +18,7 @@ Before using the workflows, configure these secrets in your repository settings 
 - `VERCEL_TOKEN` - Vercel authentication token
 - `VERCEL_ORG_ID` - Your Vercel organization ID
 - `VERCEL_PROJECT_ID` - Your Vercel project ID
+- `DEPLOY_WITH_ACTIONS` (repository **variable**, not secret) - set to `true` to enable the Vercel preview/production jobs once the three secrets above exist. Leave unset if Vercel deploys via its Git integration.
 
 ### Application Secrets
 - `NEXT_PUBLIC_APP_URL` - Your production app URL (e.g., https://www.kanbanflo.com)
