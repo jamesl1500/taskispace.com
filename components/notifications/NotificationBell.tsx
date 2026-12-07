@@ -62,7 +62,7 @@ export function NotificationBell({ className }: NotificationBellProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className={cn("relative", className)}>
+        <Button variant="ghost" size="sm" aria-label={hasUnread ? "Notifications (unread)" : "Notifications"} className={cn("relative", className)}>
           {hasUnread ? (
             <BellRing className="h-5 w-5" />
           ) : (

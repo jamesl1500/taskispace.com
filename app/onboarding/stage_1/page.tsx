@@ -6,7 +6,10 @@ import { createClient } from '@/lib/supabase/client'
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { profileSetupSchema, type ProfileSetupValues } from '@/forms/onboarding/schema'
 import { Textarea } from '@/components/ui/textarea'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { User, Loader2, ArrowRight, Upload } from 'lucide-react'
@@ -15,13 +18,16 @@ export default function OnboardingStage1() {
     const router = useRouter()
     const supabase = createClient()
 
-    const [loading, setLoading] = useState(false)
     const [checking, setChecking] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
-    const [username, setUsername] = useState('')
-    const [displayName, setDisplayName] = useState('')
-    const [bio, setBio] = useState('')
+    const form = useForm<ProfileSetupValues>({
+        resolver: zodResolver(profileSetupSchema),
+        defaultValues: { username: '', display_name: '', bio: '' },
+    })
+    const loading = form.formState.isSubmitting
+    const username = form.watch('username')
+    const bio = form.watch('bio') ?? ''
     const [avatarFile, setAvatarFile] = useState<File | null>(null)
     const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
 
@@ -62,8 +68,8 @@ export default function OnboardingStage1() {
             // Pre-fill existing data if any (except username - let them choose)
             if (profile) {
                 // Don't pre-fill username - let user choose
-                setDisplayName(profile.display_name || '')
-                setBio(profile.bio || '')
+                form.setValue('display_name', profile.display_name || '')
+                form.setValue('bio', profile.bio || '')
                 setAvatarPreview(profile.avatar_url || '')
                 setAvatarUrl(profile.avatar_url || null)
             }
@@ -74,9 +80,7 @@ export default function OnboardingStage1() {
         }
     }
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setLoading(true)
+    const onSubmit = async (values: ProfileSetupValues) => {
         setError(null)
 
         try {
@@ -87,15 +91,16 @@ export default function OnboardingStage1() {
             const { data: existingProfile } = await supabase
                 .from('profiles')
                 .select('id')
-                .eq('user_name', username)
+                .eq('user_name', values.username)
                 .neq('id', user.id)
                 .maybeSingle()
 
             if (existingProfile) {
-                setError('Username is already taken. Please choose a different one.')
-                setLoading(false)
+                form.setError('username', { message: 'Username is already taken. Please choose a different one.' })
                 return
             }
+
+            let finalAvatarUrl = avatarUrl
 
             // If avatar file is selected, upload it first
             if (avatarFile) {
@@ -115,6 +120,7 @@ export default function OnboardingStage1() {
                     throw new Error(data.error || 'Failed to upload avatar')
                 }
 
+                finalAvatarUrl = data.url
                 setAvatarUrl(data.url)
                 setSaveStatus('success')
             }
@@ -123,10 +129,10 @@ export default function OnboardingStage1() {
             const { error: updateError } = await supabase
                 .from('profiles')
                 .update({
-                    user_name: username,
-                    display_name: displayName || username,
-                    bio: bio || null,
-                    avatar_url: avatarUrl,
+                    user_name: values.username,
+                    display_name: values.display_name || values.username,
+                    bio: values.bio || null,
+                    avatar_url: finalAvatarUrl,
                     onboarding_stage: 2
                 })
                 .eq('id', user.id)
@@ -136,8 +142,6 @@ export default function OnboardingStage1() {
             router.push('/onboarding/stage_2')
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to update profile')
-        } finally {
-            setLoading(false)
         }
     }
 
@@ -187,57 +191,70 @@ export default function OnboardingStage1() {
             icon={<User className="size-5" />}
             error={error ?? (saveStatus === 'error' ? errorMessage : null)}
         >
-            <form onSubmit={handleSubmit} className="space-y-6">
-                                            <div className="flex justify-center mb-4">
-                                                <Avatar className="h-24 w-24 border border-ink/10 shadow-[0_24px_60px_-28px_rgba(16,24,40,0.30)]">
-                                                    <AvatarImage src={avatarPreview} />
-                                                    <AvatarFallback className="bg-orbit text-3xl font-bold text-white">
-                                                        {username.charAt(0).toUpperCase() || '?'}
-                                                    </AvatarFallback>
-                                                </Avatar>
-                                            </div>
-            
-                                            <div className="space-y-2">
-                                                <Label htmlFor="username">Username *</Label>
-                                                <Input
-                                                    id="username"
-                                                    placeholder="johndoe"
-                                                    value={username}
-                                                    onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-                                                    required
-                                                    minLength={3}
-                                                    maxLength={30}
-                                                />
-                                                <p className="text-xs text-ink-soft">This is your unique identifier. Only lowercase letters, numbers, and underscores.</p>
-                                            </div>
-            
-                                            <div className="space-y-2">
-                                                <Label htmlFor="displayName">Display Name</Label>
-                                                <Input
-                                                    id="displayName"
-                                                    placeholder="John Doe"
-                                                    value={displayName}
-                                                    onChange={(e) => setDisplayName(e.target.value)}
-                                                    maxLength={255}
-                                                />
-                                            </div>
-            
-                                            <div className="space-y-2">
-                                                <Label htmlFor="bio">Bio</Label>
-                                                <Textarea
-                                                    id="bio"
-                                                    placeholder="Tell us a bit about yourself..."
-                                                    value={bio}
-                                                    onChange={(e) => setBio(e.target.value)}
-                                                    rows={3}
-                                                    maxLength={500}
-                                                />
-                                                <p className="text-xs text-ink-soft">{bio.length}/500 characters</p>
-                                            </div>
-            
+            <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
+                <div className="flex justify-center mb-4">
+                    <Avatar className="h-24 w-24 border border-ink/10 shadow-[0_24px_60px_-28px_rgba(16,24,40,0.30)]">
+                        <AvatarImage src={avatarPreview} />
+                        <AvatarFallback className="bg-orbit text-3xl font-bold text-white">
+                            {username.charAt(0).toUpperCase() || '?'}
+                        </AvatarFallback>
+                    </Avatar>
+                </div>
+
+                <FormField
+                    control={form.control}
+                    name="username"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Username</FormLabel>
+                            <FormControl>
+                                <Input
+                                    placeholder="johndoe"
+                                    maxLength={30}
+                                    autoComplete="username"
+                                    {...field}
+                                    onChange={(e) => field.onChange(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+                                />
+                            </FormControl>
+                            <FormDescription>Your unique identifier. Lowercase letters, numbers and underscores only.</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={form.control}
+                    name="display_name"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Display name</FormLabel>
+                            <FormControl>
+                                <Input placeholder="John Doe" maxLength={255} {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={form.control}
+                    name="bio"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Bio</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder="Tell us a bit about yourself..." rows={3} maxLength={500} {...field} />
+                            </FormControl>
+                            <FormDescription>{bio.length}/500 characters</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
                                             <div className="space-y-2">
                                                 <p className="text-sm font-medium">Choose your avatar</p>
-                                                <Label htmlFor="avatar-upload" className="cursor-pointer">
+                                                <label htmlFor="avatar-upload" className="cursor-pointer">
                                                     <div className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2">
                                                         <Upload className="mr-2 h-4 w-4" />
                                                         Choose Avatar
@@ -249,13 +266,13 @@ export default function OnboardingStage1() {
                                                         onChange={handleAvatarChange}
                                                         className="hidden"
                                                     />
-                                                </Label>
+                                                </label>
                                             </div>
             
                                             <Button
                                                 type="submit"
                                                 className="w-full"
-                                                disabled={loading || !username}
+                                                disabled={loading}
                                             >
                                                 {loading ? (
                                                     <>
@@ -270,6 +287,7 @@ export default function OnboardingStage1() {
                                                 )}
                                             </Button>
                                         </form>
+            </Form>
         </OnboardingShell>
     )
 }

@@ -1,13 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import { MessageForm } from '@/components/forms/MessageForm'
 import { useComments, useCreateComment, useUpdateComment, useDeleteComment } from '@/hooks/queries/useTaskManagementQueries'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import UserName from '@/components/user/UserName'
-import { MessageCircle, Reply, Edit, Trash2, Send } from 'lucide-react'
+import { MessageCircle, Reply, Edit, Trash2 } from 'lucide-react'
 import { useAuth } from '@/hooks/queries/useAuthQueries'
 import UserAvatar from '../user/UserAvatar'
 
@@ -30,11 +30,9 @@ interface CommentWithReplies {
 }
 
 export default function Comments({ taskId, canComment }: CommentsProps) {
-  const [newComment, setNewComment] = useState('')
   const [replyToId, setReplyToId] = useState<string | null>(null)
-  const [replyText, setReplyText] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [editText, setEditText] = useState('')
+  const [editInitial, setEditInitial] = useState('')
   const { user } = useAuth()
 
   // React Query hooks
@@ -69,46 +67,18 @@ export default function Comments({ taskId, canComment }: CommentsProps) {
     }
   })
 
-  const handleCreateComment = () => {
-    if (!newComment.trim()) return
-
-    createCommentMutation.mutate({
-      task_id: taskId,
-      content: newComment
-    }, {
-      onSuccess: () => {
-        setNewComment('')
-      }
-    })
+  const handleCreateComment = async (content: string) => {
+    await createCommentMutation.mutateAsync({ task_id: taskId, content })
   }
 
-  const handleReply = (parentId: string) => {
-    if (!replyText.trim()) return
-
-    createCommentMutation.mutate({
-      task_id: taskId,
-      content: replyText,
-      parent_id: parentId
-    }, {
-      onSuccess: () => {
-        setReplyText('')
-        setReplyToId(null)
-      }
-    })
+  const handleReply = async (parentId: string, content: string) => {
+    await createCommentMutation.mutateAsync({ task_id: taskId, content, parent_id: parentId })
+    setReplyToId(null)
   }
 
-  const handleEdit = (commentId: string) => {
-    if (!editText.trim()) return
-
-    updateCommentMutation.mutate({
-      id: commentId,
-      content: editText
-    }, {
-      onSuccess: () => {
-        setEditText('')
-        setEditingId(null)
-      }
-    })
+  const handleEdit = async (commentId: string, content: string) => {
+    await updateCommentMutation.mutateAsync({ id: commentId, content })
+    setEditingId(null)
   }
 
   const handleDelete = (commentId: string) => {
@@ -119,22 +89,20 @@ export default function Comments({ taskId, canComment }: CommentsProps) {
 
   const startEdit = (comment: CommentWithReplies) => {
     setEditingId(comment.id)
-    setEditText(comment.content)
+    setEditInitial(comment.content)
   }
 
   const cancelEdit = () => {
     setEditingId(null)
-    setEditText('')
+    setEditInitial('')
   }
 
   const startReply = (commentId: string) => {
     setReplyToId(commentId)
-    setReplyText('')
   }
 
   const cancelReply = () => {
     setReplyToId(null)
-    setReplyText('')
   }
 
   const formatDate = (dateString: string) => {
@@ -174,25 +142,18 @@ export default function Comments({ taskId, canComment }: CommentsProps) {
             {isDeleted ? (
               <p className="text-slate-500 italic">This comment has been deleted</p>
             ) : isEditing ? (
-              <div className="space-y-2">
-                <Textarea
-                  value={editText}
-                  onChange={(e) => setEditText(e.target.value)}
-                  className="min-h-[60px]"
-                />
-                <div className="flex space-x-2">
-                  <Button 
-                    size="sm" 
-                    onClick={() => handleEdit(comment.id)}
-                    disabled={updateCommentMutation.isPending}
-                  >
-                    {updateCommentMutation.isPending ? 'Saving...' : 'Save'}
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={cancelEdit}>
-                    Cancel
-                  </Button>
-                </div>
-              </div>
+              <MessageForm
+                label="Edit comment"
+                initialValue={editInitial}
+                rows={2}
+                submitLabel="Save"
+                pendingLabel="Saving..."
+                pending={updateCommentMutation.isPending}
+                onSubmit={(content) => handleEdit(comment.id, content)}
+                onCancel={cancelEdit}
+                resetOnSubmit={false}
+                autoFocus
+              />
             ) : (
               <>
                 <p className="text-slate-800 dark:text-slate-200 mb-2">
@@ -237,25 +198,18 @@ export default function Comments({ taskId, canComment }: CommentsProps) {
                 )}
                 
                 {isReplying && (
-                  <div className="mt-3 space-y-2">
-                    <Textarea
-                      value={replyText}
-                      onChange={(e) => setReplyText(e.target.value)}
+                  <div className="mt-3">
+                    <MessageForm
+                      label="Reply"
                       placeholder="Write a reply..."
-                      className="min-h-[60px]"
+                      rows={2}
+                      submitLabel="Reply"
+                      pendingLabel="Posting..."
+                      pending={createCommentMutation.isPending}
+                      onSubmit={(content) => handleReply(comment.id, content)}
+                      onCancel={cancelReply}
+                      autoFocus
                     />
-                    <div className="flex space-x-2">
-                      <Button 
-                        size="sm" 
-                        onClick={() => handleReply(comment.id)}
-                        disabled={createCommentMutation.isPending}
-                      >
-                        {createCommentMutation.isPending ? 'Posting...' : 'Reply'}
-                      </Button>
-                      <Button size="sm" variant="outline" onClick={cancelReply}>
-                        Cancel
-                      </Button>
-                    </div>
                   </div>
                 )}
               </>
@@ -297,21 +251,16 @@ export default function Comments({ taskId, canComment }: CommentsProps) {
       <CardContent>
         {/* New Comment Form */}
         {canComment && (
-          <div className="mb-6 space-y-3">
-            <Textarea
-              value={newComment}
-              onChange={(e) => setNewComment(e.target.value)}
+          <div className="mb-6">
+            <MessageForm
+              label="Comment"
               placeholder="Add a comment..."
-              className="min-h-[80px]"
+              rows={3}
+              submitLabel="Post Comment"
+              pendingLabel="Posting..."
+              pending={createCommentMutation.isPending}
+              onSubmit={handleCreateComment}
             />
-            <Button 
-              onClick={handleCreateComment}
-              disabled={!newComment.trim() || createCommentMutation.isPending}
-              className="flex items-center space-x-2"
-            >
-              <Send className="h-4 w-4" />
-              <span>{createCommentMutation.isPending ? 'Posting...' : 'Post Comment'}</span>
-            </Button>
           </div>
         )}
         

@@ -1,6 +1,10 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { collaboratorFormSchema, type CollaboratorFormValues } from '@/forms/common/schema'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -27,9 +31,9 @@ export default function Collaborators({ taskId, canManage }: CollaboratorsProps)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [editingCollaborator, setEditingCollaborator] = useState<TaskCollaborator | null>(null)
   
-  const [addForm, setAddForm] = useState({
-    user_id: '',
-    role: TaskCollaboratorRole.OWNER as TaskCollaboratorRole
+  const addForm = useForm<CollaboratorFormValues>({
+    resolver: zodResolver(collaboratorFormSchema),
+    defaultValues: { user_id: '', role: 'owner' },
   })
 
   const loadCollaborators = useCallback(async () => {
@@ -48,22 +52,20 @@ export default function Collaborators({ taskId, canManage }: CollaboratorsProps)
     loadCollaborators()
   }, [loadCollaborators])
 
-  const handleAddCollaborator = async () => {
-    if (!addForm.user_id.trim()) return
-
+  const handleAddCollaborator = async (values: CollaboratorFormValues) => {
     try {
       const newCollaborator = await collaboratorsApi.add({
         task_id: taskId,
-        user_id: addForm.user_id,
-        role: addForm.role as 'assignee' | 'reviewer' | 'observer'
+        user_id: values.user_id,
+        role: values.role as 'assignee' | 'reviewer' | 'observer',
       })
-      
+
       setCollaborators(prev => [...prev, newCollaborator])
-      setAddForm({ user_id: '', role: TaskCollaboratorRole.OBSERVER })
+      addForm.reset({ user_id: '', role: 'observer' })
       setIsAddDialogOpen(false)
     } catch (error) {
       console.error('Failed to add collaborator:', error)
-      alert('Failed to add collaborator. Please try again.')
+      addForm.setError('root', { message: 'Failed to add collaborator. Please try again.' })
     }
   }
 
@@ -236,66 +238,80 @@ export default function Collaborators({ taskId, canManage }: CollaboratorsProps)
             <DialogTitle>Add Collaborator</DialogTitle>
           </DialogHeader>
           
-          <div className="space-y-4">
-            <div>
-              <label className="text-sm font-medium">User ID or Email</label>
-              <Input
-                value={addForm.user_id}
-                onChange={(e) => setAddForm(prev => ({ ...prev, user_id: e.target.value }))}
-                placeholder="Enter user ID or email..."
-                className="mt-1"
+          <Form {...addForm}>
+            <form onSubmit={addForm.handleSubmit(handleAddCollaborator)} noValidate className="space-y-4">
+              <FormField
+                control={addForm.control}
+                name="user_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>User ID or Email</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter user ID or email..." {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
-            
-            <div>
-              <label className="text-sm font-medium">Role</label>
-              <Select
-                value={addForm.role}
-                onValueChange={(value: TaskCollaboratorRole) => 
-                  setAddForm(prev => ({ ...prev, role: value }))
-                }
-              >
-                <SelectTrigger className="mt-1">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={TaskCollaboratorRole.OWNER}>
-                    <div className="flex items-center gap-2">
-                      <Users className="h-4 w-4" />
-                      Owner - Full access to task and collaborators
-                    </div>
-                  </SelectItem>
-                  <SelectItem value={TaskCollaboratorRole.ASSIGNEE}>
-                    <div className="flex items-center gap-2">
-                      <UserCheck className="h-4 w-4" />
-                      Assignee - Can edit and complete tasks
-                    </div>
-                  </SelectItem>
-                  <SelectItem value={TaskCollaboratorRole.REVIEWER}>
-                    <div className="flex items-center gap-2">
-                      <Edit className="h-4 w-4" />
-                      Reviewer - Can review and provide feedback
-                    </div>
-                  </SelectItem>
-                  <SelectItem value={TaskCollaboratorRole.OBSERVER}>
-                    <div className="flex items-center gap-2">
-                      <Eye className="h-4 w-4" />
-                      Observer - Can view task details
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleAddCollaborator} disabled={!addForm.user_id.trim()}>
-              Add Collaborator
-            </Button>
-          </DialogFooter>
+              <FormField
+                control={addForm.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Role</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value={TaskCollaboratorRole.OWNER}>
+                          <div className="flex items-center gap-2">
+                            <Users className="h-4 w-4" />
+                            Owner - Full access to task and collaborators
+                          </div>
+                        </SelectItem>
+                        <SelectItem value={TaskCollaboratorRole.ASSIGNEE}>
+                          <div className="flex items-center gap-2">
+                            <UserCheck className="h-4 w-4" />
+                            Assignee - Can edit and complete tasks
+                          </div>
+                        </SelectItem>
+                        <SelectItem value={TaskCollaboratorRole.REVIEWER}>
+                          <div className="flex items-center gap-2">
+                            <Edit className="h-4 w-4" />
+                            Reviewer - Can review and provide feedback
+                          </div>
+                        </SelectItem>
+                        <SelectItem value={TaskCollaboratorRole.OBSERVER}>
+                          <div className="flex items-center gap-2">
+                            <Eye className="h-4 w-4" />
+                            Observer - Can view task details
+                          </div>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {addForm.formState.errors.root && (
+                <p role="alert" className="text-sm text-destructive">{addForm.formState.errors.root.message}</p>
+              )}
+
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={addForm.formState.isSubmitting}>
+                  Add Collaborator
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
 

@@ -1,15 +1,14 @@
 'use client'
 
 import React, { useState, useRef, useEffect } from 'react'
+import { ChatComposer } from '@/components/forms/ChatComposer'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { 
   Bot, 
-  Send, 
   Trash2, 
   Edit2, 
   Check, 
@@ -25,7 +24,6 @@ import { JarvisMessage } from '@/types/jarvis'
 
 export function JarvisChat() {
   const [selectedConversationId, setSelectedConversationId] = useState<string | undefined>()
-  const [message, setMessage] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editTitle, setEditTitle] = useState('')
   const [showStats, setShowStats] = useState(false)
@@ -59,12 +57,11 @@ export function JarvisChat() {
     }
   }, [conversation?.messages])
 
-  const handleSendMessage = async () => {
-    if (!message.trim() || sending) return
+  const handleSendMessage = async (content: string) => {
+    if (sending) return
 
     try {
-      const result = await sendMessage(message, selectedConversationId)
-      setMessage('')
+      const result = await sendMessage(content, selectedConversationId)
       
       // If this was a new conversation, set it as selected
       if (!selectedConversationId && result.conversation) {
@@ -79,19 +76,12 @@ export function JarvisChat() {
       }
     } catch (error) {
       console.error('Failed to send message:', error)
-    }
-  }
-
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleSendMessage()
+      throw error // keep the draft in the box
     }
   }
 
   const handleNewConversation = async () => {
     setSelectedConversationId(undefined)
-    setMessage('')
   }
 
   const handleDeleteConversation = async (id: string) => {
@@ -172,14 +162,14 @@ export function JarvisChat() {
   return (
     <div className="flex h-full gap-4">
       {/* Conversations Sidebar */}
-      <div className="w-80 flex flex-col border-r border-slate-200 dark:border-slate-700">
+      <div className={`${selectedConversationId ? 'hidden lg:flex' : 'flex'} w-full lg:w-80 flex-col border-r border-slate-200 dark:border-slate-700`}>
         <div className="p-4 border-b border-slate-200 dark:border-slate-700">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Bot className="h-6 w-6 text-green-600" />
               <h2 className="font-semibold text-lg">Jarvis AI</h2>
             </div>
-            <Button size="sm" variant="outline" onClick={fetchStats}>
+            <Button size="sm" variant="outline" aria-label="Refresh usage stats" onClick={fetchStats}>
               <BarChart3 className="h-4 w-4" />
             </Button>
           </div>
@@ -225,10 +215,10 @@ export function JarvisChat() {
                           className="flex-1 px-2 py-1 text-sm border rounded"
                           autoFocus
                         />
-                        <Button size="sm" variant="ghost" onClick={() => handleSaveTitle(conv.id)}>
+                        <Button size="sm" variant="ghost" aria-label="Save title" onClick={() => handleSaveTitle(conv.id)}>
                           <Check className="h-3 w-3" />
                         </Button>
-                        <Button size="sm" variant="ghost" onClick={handleCancelEdit}>
+                        <Button size="sm" variant="ghost" aria-label="Cancel editing" onClick={handleCancelEdit}>
                           <X className="h-3 w-3" />
                         </Button>
                       </div>
@@ -243,6 +233,7 @@ export function JarvisChat() {
                               size="sm"
                               variant="ghost"
                               className="h-6 w-6 p-0"
+                              aria-label="Rename conversation"
                               onClick={() => handleEditTitle(conv.id, conv.title || '')}
                             >
                               <Edit2 className="h-3 w-3" />
@@ -251,6 +242,7 @@ export function JarvisChat() {
                               size="sm"
                               variant="ghost"
                               className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
+                              aria-label="Delete conversation"
                               onClick={() => handleDeleteConversation(conv.id)}
                             >
                               <Trash2 className="h-3 w-3" />
@@ -271,7 +263,7 @@ export function JarvisChat() {
       </div>
 
       {/* Chat Area */}
-      <div className="flex-1 flex flex-col">
+      <div className={`${selectedConversationId ? 'flex' : 'hidden lg:flex'} min-w-0 flex-1 flex-col`}>
         {selectedConversationId ? (
           <>
             {/* Chat Header */}
@@ -282,6 +274,7 @@ export function JarvisChat() {
                     size="sm" 
                     variant="ghost"
                     className="lg:hidden"
+                    aria-label="Back to conversations"
                     onClick={() => setSelectedConversationId(undefined)}
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -354,27 +347,14 @@ export function JarvisChat() {
 
         {/* Message Input */}
         <div className="p-4 border-t border-slate-200 dark:border-slate-700">
-          <div className="max-w-4xl mx-auto flex gap-2">
-            <Textarea
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              onKeyDown={handleKeyPress}
-              placeholder={selectedConversationId ? "Type your message..." : "Start a new conversation..."}
-              className="resize-none min-h-[60px]"
-              disabled={sending}
-            />
-            <Button 
-              onClick={handleSendMessage} 
-              disabled={!message.trim() || sending}
-              className="self-end"
-            >
-              {sending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Send className="h-4 w-4" />
-              )}
-            </Button>
-          </div>
+          <ChatComposer
+            className="mx-auto flex max-w-4xl gap-2"
+            multiline
+            label="Message Jarvis"
+            pending={sending}
+            placeholder={selectedConversationId ? "Type your message..." : "Start a new conversation..."}
+            onSend={handleSendMessage}
+          />
           <p className="text-xs text-slate-500 text-center mt-2">
             Press Enter to send, Shift+Enter for new line
           </p>

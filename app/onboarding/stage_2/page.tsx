@@ -6,7 +6,10 @@ import { createClient } from '@/lib/supabase/client'
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { onboardingWorkspaceSchema, type OnboardingWorkspaceValues } from '@/forms/onboarding/schema'
 import { Textarea } from '@/components/ui/textarea'
 import { Briefcase, Loader2, ArrowRight, ArrowLeft } from 'lucide-react'
 
@@ -14,12 +17,14 @@ export default function OnboardingStage2() {
     const router = useRouter()
     const supabase = createClient()
 
-    const [loading, setLoading] = useState(false)
     const [checking, setChecking] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
-    const [workspaceName, setWorkspaceName] = useState('')
-    const [workspaceDescription, setWorkspaceDescription] = useState('')
+    const form = useForm<OnboardingWorkspaceValues>({
+        resolver: zodResolver(onboardingWorkspaceSchema),
+        defaultValues: { name: '', description: '' },
+    })
+    const loading = form.formState.isSubmitting
 
     useEffect(() => {
         const checkStatus = async () => {
@@ -59,9 +64,7 @@ export default function OnboardingStage2() {
         checkStatus()
     }, [router, supabase])
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setLoading(true)
+    const onSubmit = async (values: OnboardingWorkspaceValues) => {
         setError(null)
 
         try {
@@ -72,8 +75,8 @@ export default function OnboardingStage2() {
             const { data: workspace, error: workspaceError } = await supabase
                 .from('workspaces')
                 .insert({
-                    name: workspaceName,
-                    description: workspaceDescription || null,
+                    name: values.name,
+                    description: values.description || null,
                     owner_id: user.id,
                 })
                 .select()
@@ -113,8 +116,6 @@ export default function OnboardingStage2() {
             router.push('/onboarding/stage_3')
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to create workspace')
-        } finally {
-            setLoading(false)
         }
     }
 
@@ -138,32 +139,37 @@ export default function OnboardingStage2() {
             icon={<Briefcase className="size-5" />}
             error={error}
         >
-            <form onSubmit={handleSubmit} className="space-y-6">
-                                            <div className="space-y-2">
-                                                <Label htmlFor="workspaceName">Workspace Name *</Label>
-                                                <Input
-                                                    id="workspaceName"
-                                                    placeholder="My Personal Projects"
-                                                    value={workspaceName}
-                                                    onChange={(e) => setWorkspaceName(e.target.value)}
-                                                    required
-                                                    maxLength={255}
-                                                />
-                                                <p className="text-xs text-ink-soft">Give your workspace a meaningful name</p>
-                                            </div>
-            
-                                            <div className="space-y-2">
-                                                <Label htmlFor="workspaceDescription">Description (Optional)</Label>
-                                                <Textarea
-                                                    id="workspaceDescription"
-                                                    placeholder="What will you use this workspace for?"
-                                                    value={workspaceDescription}
-                                                    onChange={(e) => setWorkspaceDescription(e.target.value)}
-                                                    rows={3}
-                                                    maxLength={500}
-                                                />
-                                            </div>
-            
+            <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
+                <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Workspace name</FormLabel>
+                            <FormControl>
+                                <Input placeholder="My Personal Projects" maxLength={255} {...field} />
+                            </FormControl>
+                            <FormDescription>Give your workspace a meaningful name</FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Description (optional)</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder="What will you use this workspace for?" rows={3} maxLength={500} {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
                                             <div className="flex gap-3">
                                                 <Button
                                                     type="button"
@@ -177,7 +183,7 @@ export default function OnboardingStage2() {
                                                 <Button
                                                     type="submit"
                                                     className="flex-1"
-                                                    disabled={loading || !workspaceName}
+                                                    disabled={loading}
                                                 >
                                                     {loading ? (
                                                         <>
@@ -193,6 +199,7 @@ export default function OnboardingStage2() {
                                                 </Button>
                                             </div>
                                         </form>
+            </Form>
         </OnboardingShell>
     )
 }

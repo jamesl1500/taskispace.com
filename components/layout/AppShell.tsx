@@ -6,6 +6,8 @@ import { isMarketingPath } from "@/lib/marketing/routes";
 import Header from "@/components/layout/Header";
 import Toolbox from "@/components/layout/Toolbox";
 import AppFooter from "@/components/layout/AppFooter";
+import SessionGuard from "@/components/layout/SessionGuard";
+import { isProtectedPath } from "@/lib/auth/redirect";
 import { useAuthWithProfile } from "@/hooks/useAuth";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -19,6 +21,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen w-full flex-col">
+      {isProtectedPath(pathname) && <SessionGuard />}
       <div className="flex flex-1 flex-col w-full">
         <Header />
         <main id="main-content" className="flex-1 pt-[70px]">

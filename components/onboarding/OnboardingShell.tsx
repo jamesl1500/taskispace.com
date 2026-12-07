@@ -34,7 +34,7 @@ export function OnboardingShell({ step, title, description, icon, error, childre
           <div className="relative">
             <p className="text-sm font-semibold uppercase tracking-widest text-mint">Step {step} of 3</p>
             <h2 className="mt-3 font-display text-4xl leading-[1.05] tracking-tight lg:text-5xl">
-              Let&apos;s get your board <span className="text-signal">moving</span>.
+              Let&apos;s get your board <span className="text-signal-deep">moving</span>.
             </h2>
             <ol className="mt-8 space-y-4" aria-label="Setup progress">
               {ONBOARDING_STEPS.map((s, i) => {

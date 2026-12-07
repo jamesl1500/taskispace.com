@@ -1,15 +1,15 @@
 'use client'
 
 import React, { useState, useEffect, useCallback } from 'react'
+import { ListDialog } from '@/components/board/ListDialog'
+import { TaskDialog } from '@/components/board/TaskDialog'
+import { AddMemberDialog } from '@/components/board/AddMemberDialog'
+import type { ListFormValues, AddMemberFormValues } from '@/forms/workspace/schema'
+import type { TaskFormValues } from '@/forms/task/schema'
 import { useParams, useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Badge } from '@/components/ui/badge'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -27,12 +27,11 @@ import {
   Users,
   Eye,
   Settings,
-  UserPlus,
-  Save
+  UserPlus
 } from 'lucide-react'
 import Link from 'next/link'
 import { List, ListMember } from '@/types/lists'
-import { Task, TaskStatus, TaskPriority, CreateTaskData, UpdateTaskData } from '@/types/tasks'
+import { Task, TaskStatus, TaskPriority } from '@/types/tasks'
 import TaskSidePanel from '@/components/tasks/TaskSidePanel'
 import UserName from '@/components/user/UserName'
 
@@ -60,25 +59,7 @@ export default function ListDetailPage() {
   const [viewingTask, setViewingTask] = useState<Task | null>(null)
   const [editingTask, setEditingTask] = useState<Task | null>(null)
   
-  // Form States
-  const [editListForm, setEditListForm] = useState({
-    name: '',
-    color: ''
-  })
-  
-  const [createTaskForm, setCreateTaskForm] = useState<CreateTaskData>({
-    title: '',
-    description: '',
-    status: TaskStatus.TODO,
-    priority: TaskPriority.MEDIUM,
-    due_date: '',
-    workspace_id: '',
-    list_id: ''
-  })
-  
-  const [editTaskForm, setEditTaskForm] = useState<UpdateTaskData>({})
-  
-  const [addMemberEmail, setAddMemberEmail] = useState('')
+  const [editListInitial, setEditListInitial] = useState<{ name: string; color: string }>({ name: '', color: '' })
 
   const loadListData = useCallback(async () => {
     setIsLoading(true)
@@ -90,9 +71,9 @@ export default function ListDetailPage() {
       if (!listResponse.ok) throw new Error('Failed to load list')
       const listData = await listResponse.json()
       setList(listData)
-      setEditListForm({
+      setEditListInitial({
         name: listData.name,
-        color: listData.color || ''
+        color: listData.color || '',
       })
 
       // Load tasks for this list
@@ -120,20 +101,19 @@ export default function ListDetailPage() {
     }
   }, [user, params.id, loadListData])
 
-  const handleUpdateList = async () => {
-    if (!editListForm.name.trim()) return
-
+  const handleUpdateList = async (values: ListFormValues) => {
     try {
       const response = await fetch(`/api/lists/${params.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(editListForm)
+        body: JSON.stringify({ name: values.name, color: values.color || undefined }),
       })
 
       if (!response.ok) throw new Error('Failed to update list')
-      
+
       const updatedList = await response.json()
       setList(updatedList)
+      setEditListInitial({ name: updatedList.name, color: updatedList.color || '' })
       setIsEditListDialogOpen(false)
     } catch (error) {
       console.error('Error updating list:', error)
@@ -141,61 +121,51 @@ export default function ListDetailPage() {
     }
   }
 
-  const handleCreateTask = async () => {
-    if (!createTaskForm.title.trim() || !list) return
+  const handleCreateTask = async (values: TaskFormValues) => {
+    if (!list) return
 
     try {
-      const taskData = {
-        ...createTaskForm,
-        list_id: params.id as string,
-        workspace_id: list.workspace_id
-      }
-
       const response = await fetch('/api/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(taskData)
+        body: JSON.stringify({
+          ...values,
+          due_date: values.due_date || undefined,
+          status: TaskStatus.TODO,
+          list_id: params.id as string,
+          workspace_id: list.workspace_id,
+        }),
       })
 
       if (!response.ok) throw new Error('Failed to create task')
-      
+
       const newTask = await response.json()
       setTasks(prev => [...prev, newTask])
       setIsCreateTaskDialogOpen(false)
-      setCreateTaskForm({
-        title: '',
-        description: '',
-        status: TaskStatus.TODO,
-        priority: TaskPriority.MEDIUM,
-        due_date: '',
-        workspace_id: list.workspace_id,
-        list_id: list.id
-      })
     } catch (error) {
       console.error('Error creating task:', error)
       setError(error instanceof Error ? error.message : 'Failed to create task')
     }
   }
 
-  const handleUpdateTask = async () => {
+  const handleUpdateTask = async (values: TaskFormValues) => {
     if (!editingTask) return
 
     try {
       const response = await fetch(`/api/tasks/${editingTask.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(editTaskForm)
+        body: JSON.stringify({ ...values, due_date: values.due_date || null }),
       })
 
       if (!response.ok) throw new Error('Failed to update task')
-      
+
       const updatedTask = await response.json()
-      setTasks(prev => prev.map(task => 
+      setTasks(prev => prev.map(task =>
         task.id === editingTask.id ? updatedTask : task
       ))
       setIsEditTaskDialogOpen(false)
       setEditingTask(null)
-      setEditTaskForm({})
     } catch (error) {
       console.error('Error updating task:', error)
       setError(error instanceof Error ? error.message : 'Failed to update task')
@@ -237,21 +207,18 @@ export default function ListDetailPage() {
     }
   }
 
-  const handleAddMember = async () => {
-    if (!addMemberEmail.trim()) return
-
+  const handleAddMember = async (values: AddMemberFormValues) => {
     try {
       const response = await fetch(`/api/lists/${params.id}/members`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: addMemberEmail })
+        body: JSON.stringify({ email: values.email }),
       })
 
       if (!response.ok) throw new Error('Failed to add member')
-      
+
       await loadListData() // Reload to get updated members
       setIsAddMemberDialogOpen(false)
-      setAddMemberEmail('')
     } catch (error) {
       console.error('Error adding member:', error)
       setError(error instanceof Error ? error.message : 'Failed to add member')
@@ -275,13 +242,6 @@ export default function ListDetailPage() {
 
   const openEditTaskDialog = (task: Task) => {
     setEditingTask(task)
-    setEditTaskForm({
-      title: task.title,
-      description: task.description,
-      priority: task.priority,
-      assignee: task.assignee,
-      due_date: task.due_date
-    })
     setIsEditTaskDialogOpen(true)
   }
 
@@ -548,211 +508,31 @@ export default function ListDetailPage() {
               </TabsContent>
             </Tabs>
 
-            {/* Edit List Dialog */}
-            <Dialog open={isEditListDialogOpen} onOpenChange={setIsEditListDialogOpen}>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Edit List</DialogTitle>
-                  <DialogDescription>
-                    Update the list name and color.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="list-name">Name *</Label>
-                    <Input
-                      id="list-name"
-                      value={editListForm.name}
-                      onChange={(e) => setEditListForm(prev => ({ ...prev, name: e.target.value }))}
-                      placeholder="List name"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="list-color">Color</Label>
-                    <Input
-                      id="list-color"
-                      type="color"
-                      value={editListForm.color}
-                      onChange={(e) => setEditListForm(prev => ({ ...prev, color: e.target.value }))}
-                    />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsEditListDialogOpen(false)}>
-                    Cancel
-                  </Button>
-                  <Button onClick={handleUpdateList} disabled={!editListForm.name.trim()}>
-                    <Save className="h-4 w-4 mr-2" />
-                    Save Changes
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <ListDialog
+              mode="edit"
+              withColor
+              open={isEditListDialogOpen}
+              onOpenChange={setIsEditListDialogOpen}
+              initialValues={editListInitial}
+              onSubmit={handleUpdateList}
+            />
 
-            {/* Create Task Dialog */}
-            <Dialog open={isCreateTaskDialogOpen} onOpenChange={setIsCreateTaskDialogOpen}>
-              <DialogContent className="max-w-md">
-                <DialogHeader>
-                  <DialogTitle>Create New Task</DialogTitle>
-                  <DialogDescription>
-                    Add a new task to this list.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="task-title">Title *</Label>
-                    <Input
-                      id="task-title"
-                      value={createTaskForm.title}
-                      onChange={(e) => setCreateTaskForm(prev => ({ ...prev, title: e.target.value }))}
-                      placeholder="Task title"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="task-description">Description</Label>
-                    <Textarea
-                      id="task-description"
-                      value={createTaskForm.description}
-                      onChange={(e) => setCreateTaskForm(prev => ({ ...prev, description: e.target.value }))}
-                      placeholder="Task description"
-                      rows={3}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="task-priority">Priority</Label>
-                    <Select
-                      value={createTaskForm.priority}
-                      onValueChange={(value) => setCreateTaskForm(prev => ({ ...prev, priority: value as TaskPriority }))}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={TaskPriority.LOW}>Low</SelectItem>
-                        <SelectItem value={TaskPriority.MEDIUM}>Medium</SelectItem>
-                        <SelectItem value={TaskPriority.HIGH}>High</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label htmlFor="task-due-date">Due Date</Label>
-                    <Input
-                      id="task-due-date"
-                      type="date"
-                      value={createTaskForm.due_date}
-                      onChange={(e) => setCreateTaskForm(prev => ({ ...prev, due_date: e.target.value }))}
-                    />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsCreateTaskDialogOpen(false)}>
-                    Cancel
-                  </Button>
-                  <Button onClick={handleCreateTask} disabled={!createTaskForm.title.trim()}>
-                    Create Task
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <TaskDialog mode="create" open={isCreateTaskDialogOpen} onOpenChange={setIsCreateTaskDialogOpen} onSubmit={handleCreateTask} />
 
-            {/* Edit Task Dialog */}
-            <Dialog open={isEditTaskDialogOpen} onOpenChange={setIsEditTaskDialogOpen}>
-              <DialogContent className="max-w-md">
-                <DialogHeader>
-                  <DialogTitle>Edit Task</DialogTitle>
-                  <DialogDescription>
-                    Update task details.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="edit-task-title">Title *</Label>
-                    <Input
-                      id="edit-task-title"
-                      value={editTaskForm.title || ''}
-                      onChange={(e) => setEditTaskForm(prev => ({ ...prev, title: e.target.value }))}
-                      placeholder="Task title"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="edit-task-description">Description</Label>
-                    <Textarea
-                      id="edit-task-description"
-                      value={editTaskForm.description || ''}
-                      onChange={(e) => setEditTaskForm(prev => ({ ...prev, description: e.target.value }))}
-                      placeholder="Task description"
-                      rows={3}
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="edit-task-priority">Priority</Label>
-                    <Select
-                      value={editTaskForm.priority}
-                      onValueChange={(value) => setEditTaskForm(prev => ({ ...prev, priority: value as TaskPriority }))}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={TaskPriority.LOW}>Low</SelectItem>
-                        <SelectItem value={TaskPriority.MEDIUM}>Medium</SelectItem>
-                        <SelectItem value={TaskPriority.HIGH}>High</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label htmlFor="edit-task-due-date">Due Date</Label>
-                    <Input
-                      id="edit-task-due-date"
-                      type="date"
-                      value={editTaskForm.due_date || ''}
-                      onChange={(e) => setEditTaskForm(prev => ({ ...prev, due_date: e.target.value }))}
-                    />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsEditTaskDialogOpen(false)}>
-                    Cancel
-                  </Button>
-                  <Button onClick={handleUpdateTask} disabled={!editTaskForm.title?.trim()}>
-                    Update Task
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <TaskDialog
+              mode="edit"
+              open={isEditTaskDialogOpen}
+              onOpenChange={setIsEditTaskDialogOpen}
+              initialValues={editingTask ? {
+                title: editingTask.title,
+                description: editingTask.description ?? '',
+                priority: (editingTask.priority as TaskFormValues['priority']) ?? 'medium',
+                due_date: editingTask.due_date ? String(editingTask.due_date).slice(0, 10) : '',
+              } : undefined}
+              onSubmit={handleUpdateTask}
+            />
 
-            {/* Add Member Dialog */}
-            <Dialog open={isAddMemberDialogOpen} onOpenChange={setIsAddMemberDialogOpen}>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Add Member</DialogTitle>
-                  <DialogDescription>
-                    Add a member to this list by their email address.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="member-email">Email Address *</Label>
-                    <Input
-                      id="member-email"
-                      type="email"
-                      value={addMemberEmail}
-                      onChange={(e) => setAddMemberEmail(e.target.value)}
-                      placeholder="user@example.com"
-                    />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsAddMemberDialogOpen(false)}>
-                    Cancel
-                  </Button>
-                  <Button onClick={handleAddMember} disabled={!addMemberEmail.trim()}>
-                    <UserPlus className="h-4 w-4 mr-2" />
-                    Add Member
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <AddMemberDialog open={isAddMemberDialogOpen} onOpenChange={setIsAddMemberDialogOpen} onSubmit={handleAddMember} />
           </div>
         </div>
 

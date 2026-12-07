@@ -2,10 +2,8 @@
  * Example ConversationMessages component showing how to use realtime messages
  * This component automatically updates when new messages are received in real-time
  */
-import { useState } from 'react'
 import { useConversationMessages, useSendMessage } from '@/hooks/queries/useConversationQueries'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { ChatComposer } from '@/components/forms/ChatComposer'
 import { Card } from '@/components/ui/card'
 
 interface ConversationMessagesProps {
@@ -13,24 +11,9 @@ interface ConversationMessagesProps {
 }
 
 export function ConversationMessages({ conversationId }: ConversationMessagesProps) {
-  const [newMessage, setNewMessage] = useState('')
-  
   // This hook now automatically includes realtime updates!
   const { data: messages, isLoading, error } = useConversationMessages(conversationId)
   const sendMessage = useSendMessage(conversationId)
-
-  const handleSendMessage = async () => {
-    if (!newMessage.trim()) return
-    
-    try {
-      await sendMessage.mutateAsync({
-        content: newMessage.trim()
-      })
-      setNewMessage('') // Clear input after sending
-    } catch (error) {
-      console.error('Error sending message:', error)
-    }
-  }
 
   if (isLoading) {
     return <div>Loading messages...</div>
@@ -62,26 +45,12 @@ export function ConversationMessages({ conversationId }: ConversationMessagesPro
 
       {/* Message input */}
       <div className="border-t p-4">
-        <div className="flex gap-2">
-          <Input
-            value={newMessage}
-            onChange={(e) => setNewMessage(e.target.value)}
-            placeholder="Type a message..."
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault()
-                handleSendMessage()
-              }
-            }}
-            disabled={sendMessage.isPending}
-          />
-          <Button 
-            onClick={handleSendMessage}
-            disabled={sendMessage.isPending || !newMessage.trim()}
-          >
-            {sendMessage.isPending ? 'Sending...' : 'Send'}
-          </Button>
-        </div>
+        <ChatComposer
+          pending={sendMessage.isPending}
+          onSend={async (content) => {
+            await sendMessage.mutateAsync({ content })
+          }}
+        />
       </div>
     </div>
   )

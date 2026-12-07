@@ -3,7 +3,10 @@
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { conversationFormSchema, type ConversationFormValues } from "@/forms/conversation/schema"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -43,8 +46,10 @@ interface CreateConversationDialogProps {
 }
 
 export function CreateConversationDialog({ open, onOpenChange, preSelectedUser }: CreateConversationDialogProps) {
-  const [title, setTitle] = useState("")
-  const [description, setDescription] = useState("")
+  const form = useForm<ConversationFormValues>({
+    resolver: zodResolver(conversationFormSchema),
+    defaultValues: { title: "", description: "", member_ids: [] },
+  })
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedUsers, setSelectedUsers] = useState<ProfileSearchResult[]>([])
   const [showUserSearch, setShowUserSearch] = useState(false)
@@ -68,31 +73,19 @@ export function CreateConversationDialog({ open, onOpenChange, preSelectedUser }
         // Use setTimeout to defer state updates to avoid cascading renders
         setTimeout(() => {
           setSelectedUsers([foundUser])
-          setTitle(`Chat with ${foundUser.display_name || foundUser.user_name}`)
+          form.setValue("member_ids", [foundUser.id], { shouldValidate: true })
+          form.setValue("title", `Chat with ${foundUser.display_name || foundUser.user_name}`)
         }, 0)
       }
     }
-  }, [preSelectedUser, searchResults, open, selectedUsers, user])
+  }, [preSelectedUser, searchResults, open, selectedUsers, user, form])
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    if (!title.trim() && !description.trim()) {
-      toast.error("Please provide a title or description")
-      return
-    }
-
-    // Prevent creating conversations with only yourself
-    if (selectedUsers.length === 0) {
-      toast.error("Please add at least one other person to the conversation")
-      return
-    }
-
+  const onSubmit = (values: ConversationFormValues) => {
     createConversation(
-      { 
-        title: title.trim() || undefined, 
-        description: description.trim() || undefined,
-        member_ids: selectedUsers.map(user => user.id)
+      {
+        title: values.title?.trim() || undefined,
+        description: values.description?.trim() || undefined,
+        member_ids: values.member_ids,
       },
       {
         onSuccess: () => {
@@ -107,8 +100,7 @@ export function CreateConversationDialog({ open, onOpenChange, preSelectedUser }
   }
 
   const resetForm = () => {
-    setTitle("")
-    setDescription("")
+    form.reset({ title: "", description: "", member_ids: [] })
     setSearchQuery("")
     setSelectedUsers([])
     setShowUserSearch(false)
@@ -127,14 +119,18 @@ export function CreateConversationDialog({ open, onOpenChange, preSelectedUser }
     }
     
     if (!selectedUsers.some(u => u.id === profileUser.id)) {
-      setSelectedUsers([...selectedUsers, profileUser])
+      const next = [...selectedUsers, profileUser]
+      setSelectedUsers(next)
+      form.setValue("member_ids", next.map(u => u.id), { shouldValidate: true })
     }
     setSearchQuery("")
     setShowUserSearch(false)
   }
 
   const removeUser = (userId: string) => {
-    setSelectedUsers(selectedUsers.filter(u => u.id !== userId))
+    const next = selectedUsers.filter(u => u.id !== userId)
+    setSelectedUsers(next)
+    form.setValue("member_ids", next.map(u => u.id), { shouldValidate: true })
   }
 
   const getInitials = (name: string | null, username: string) => {
@@ -161,21 +157,26 @@ export function CreateConversationDialog({ open, onOpenChange, preSelectedUser }
             Start a new conversation and add participants.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex flex-col h-full">
+        <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col h-full">
           <div className="grid gap-4 py-4 flex-1 overflow-auto">
-            <div className="grid gap-2">
-              <Label htmlFor="title">Title</Label>
-              <Input
-                id="title"
-                placeholder="Enter conversation title..."
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-              />
-            </div>
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Title</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter conversation title..." {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* Participants Section */}
             <div className="grid gap-2">
-              <Label>Participants</Label>
+              <span className="text-sm font-medium leading-none">Participants</span>
               
               {/* Selected Users */}
               {selectedUsers.length > 0 && (
@@ -192,6 +193,7 @@ export function CreateConversationDialog({ open, onOpenChange, preSelectedUser }
                       <button
                         type="button"
                         onClick={() => removeUser(user.id)}
+                        aria-label={`Remove ${user.display_name || user.user_name}`}
                         className="ml-1 hover:text-destructive"
                       >
                         <X className="h-3 w-3" />
@@ -257,16 +259,29 @@ export function CreateConversationDialog({ open, onOpenChange, preSelectedUser }
               </Popover>
             </div>
 
-            <div className="grid gap-2">
-              <Label htmlFor="description">Description (optional)</Label>
-              <Textarea
-                id="description"
-                placeholder="Enter a brief description..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={3}
-              />
-            </div>
+            <FormField
+              control={form.control}
+              name="member_ids"
+              render={() => (
+                <FormItem className="-mt-2">
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description (optional)</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Enter a brief description..." rows={3} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
           <DialogFooter className="mt-4">
             <Button type="button" variant="outline" onClick={handleCancel}>
@@ -277,6 +292,7 @@ export function CreateConversationDialog({ open, onOpenChange, preSelectedUser }
             </Button>
           </DialogFooter>
         </form>
+        </Form>
       </DialogContent>
     </Dialog>
   )

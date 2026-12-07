@@ -1,17 +1,19 @@
 'use client'
 
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { workspaceFormSchema, type WorkspaceFormValues } from '@/forms/workspace/schema'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { ArrowLeft, Loader2, AlertCircle, CheckCircle2, Briefcase } from 'lucide-react'
 import Link from 'next/link'
-import { CreateWorkspaceData } from '@/types/workspaces'
 
 const PRESET_COLORS = [
   { name: 'Blue', value: '#3b82f6' },
@@ -32,19 +34,19 @@ export default function CreateWorkspacePage() {
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
   
-  const [formData, setFormData] = useState<CreateWorkspaceData>({
-    name: '',
-    description: '',
-    color: '#3b82f6',
-    owner_id: ''
+  const form = useForm<WorkspaceFormValues>({
+    resolver: zodResolver(workspaceFormSchema),
+    defaultValues: { name: '', description: '', color: '#3b82f6' },
   })
-  
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const color = form.watch('color')
+  const name = form.watch('name')
+  const description = form.watch('description') ?? ''
+
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
+  const isSubmitting = form.formState.isSubmitting
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const onSubmit = async (values: WorkspaceFormValues) => {
     setError(null)
     setSuccess(false)
 
@@ -53,45 +55,25 @@ export default function CreateWorkspacePage() {
       return
     }
 
-    if (!formData.name.trim()) {
-      setError('Workspace name is required')
-      return
-    }
-
-    setIsSubmitting(true)
-
     try {
       const response = await fetch('/api/workspaces', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...formData,
-          owner_id: user.id
-        })
+        body: JSON.stringify({ ...values, owner_id: user.id }),
       })
 
       if (!response.ok) {
-        const data = await response.json()
+        const data = await response.json().catch(() => ({}))
         throw new Error(data.error || 'Failed to create workspace')
       }
 
       const newWorkspace = await response.json()
       setSuccess(true)
-      
-      // Redirect to the new workspace after a short delay
-      setTimeout(() => {
-        router.push(`/workspaces/${newWorkspace.id}`)
-      }, 1500)
+      setTimeout(() => router.push(`/workspaces/${newWorkspace.id}`), 1200)
     } catch (err) {
       console.error('Error creating workspace:', err)
       setError(err instanceof Error ? err.message : 'Failed to create workspace')
-    } finally {
-      setIsSubmitting(false)
     }
-  }
-
-  const handleColorSelect = (color: string) => {
-    setFormData(prev => ({ ...prev, color }))
   }
 
   if (authLoading) {
@@ -108,8 +90,8 @@ export default function CreateWorkspacePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
-      <div className="container mx-auto px-4 max-w-2xl">
+    <div className="py-10">
+      <div className="mx-auto w-full max-w-2xl px-5 sm:px-8">
         {/* Header */}
         <div className="mb-6">
           <Link href="/workspaces">
@@ -126,7 +108,7 @@ export default function CreateWorkspacePage() {
             <div className="flex items-center gap-3">
               <div 
                 className="h-12 w-12 rounded-lg flex items-center justify-center"
-                style={{ backgroundColor: formData.color }}
+                style={{ backgroundColor: color }}
               >
                 <Briefcase className="h-6 w-6 text-white" />
               </div>
@@ -140,94 +122,89 @@ export default function CreateWorkspacePage() {
           </CardHeader>
 
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Workspace Name */}
-              <div className="space-y-2">
-                <Label htmlFor="name">
-                  Workspace Name <span className="text-red-500">*</span>
-                </Label>
-                <Input
-                  id="name"
-                  placeholder="e.g., Marketing Team, Personal Projects, Q1 2025"
-                  value={formData.name}
-                  onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                  disabled={isSubmitting}
-                  maxLength={100}
-                />
-                <p className="text-xs text-gray-500">
-                  {formData.name.length}/100 characters
-                </p>
-              </div>
+            <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
+              <FormField
+                control={form.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Workspace name <span className="text-red-600">*</span></FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Marketing Team, Personal Projects, Q1 2027" maxLength={100} disabled={isSubmitting} {...field} />
+                    </FormControl>
+                    <FormDescription>{name.length}/100 characters</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-              {/* Description */}
-              <div className="space-y-2">
-                <Label htmlFor="description">Description (Optional)</Label>
-                <Textarea
-                  id="description"
-                  placeholder="Describe the purpose of this workspace..."
-                  value={formData.description || ''}
-                  onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                  disabled={isSubmitting}
-                  rows={4}
-                  maxLength={500}
-                />
-                <p className="text-xs text-gray-500">
-                  {(formData.description || '').length}/500 characters
-                </p>
-              </div>
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description (optional)</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Describe the purpose of this workspace..." rows={4} maxLength={500} disabled={isSubmitting} {...field} />
+                    </FormControl>
+                    <FormDescription>{description.length}/500 characters</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-              {/* Color Selection */}
-              <div className="space-y-3">
-                <Label>Workspace Color</Label>
-                <div className="grid grid-cols-6 gap-3">
-                  {PRESET_COLORS.map((color) => (
-                    <button
-                      key={color.value}
-                      type="button"
-                      className={`h-12 rounded-lg transition-all relative ${
-                        formData.color === color.value
-                          ? 'ring-2 ring-offset-2 ring-gray-900 dark:ring-white scale-110'
-                          : 'hover:scale-105'
-                      }`}
-                      style={{ backgroundColor: color.value }}
-                      onClick={() => handleColorSelect(color.value)}
-                      disabled={isSubmitting}
-                      title={color.name}
-                    >
-                      {formData.color === color.value && (
-                        <CheckCircle2 className="h-5 w-5 text-white absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2" />
-                      )}
-                    </button>
-                  ))}
-                </div>
-                <p className="text-xs text-gray-500">
-                  Selected color: {PRESET_COLORS.find(c => c.value === formData.color)?.name || 'Custom'}
-                </p>
-              </div>
-
-              {/* Custom Color */}
-              <div className="space-y-2">
-                <Label htmlFor="custom-color">Custom Color (Optional)</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="custom-color"
-                    type="color"
-                    value={formData.color}
-                    onChange={(e) => setFormData(prev => ({ ...prev, color: e.target.value }))}
-                    disabled={isSubmitting}
-                    className="h-12 w-24 cursor-pointer"
-                  />
-                  <Input
-                    type="text"
-                    value={formData.color}
-                    onChange={(e) => setFormData(prev => ({ ...prev, color: e.target.value }))}
-                    disabled={isSubmitting}
-                    placeholder="#3b82f6"
-                    maxLength={7}
-                    className="font-mono"
-                  />
-                </div>
-              </div>
+              <FormField
+                control={form.control}
+                name="color"
+                render={({ field }) => (
+                  <FormItem className="space-y-3">
+                    <FormLabel>Workspace color</FormLabel>
+                    <div role="radiogroup" aria-label="Workspace color" className="grid grid-cols-6 gap-3">
+                      {PRESET_COLORS.map((preset) => (
+                        <button
+                          key={preset.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={field.value === preset.value}
+                          aria-label={preset.name}
+                          className={`relative h-12 rounded-lg transition-all ${
+                            field.value === preset.value ? 'scale-110 ring-2 ring-ink ring-offset-2' : 'hover:scale-105'
+                          }`}
+                          style={{ backgroundColor: preset.value }}
+                          onClick={() => field.onChange(preset.value)}
+                          disabled={isSubmitting}
+                        >
+                          {field.value === preset.value && (
+                            <CheckCircle2 className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 text-white" />
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex gap-2">
+                      <Input
+                        type="color"
+                        aria-label="Pick a custom color"
+                        value={field.value}
+                        onChange={(e) => field.onChange(e.target.value)}
+                        disabled={isSubmitting}
+                        className="h-12 w-24 cursor-pointer p-1"
+                      />
+                      <Input
+                        type="text"
+                        aria-label="Color hex value"
+                        value={field.value}
+                        onChange={(e) => field.onChange(e.target.value)}
+                        disabled={isSubmitting}
+                        placeholder="#3b82f6"
+                        maxLength={7}
+                        className="font-mono"
+                      />
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               {/* Error Alert */}
               {error && (
@@ -251,7 +228,7 @@ export default function CreateWorkspacePage() {
               <div className="flex gap-3 pt-4">
                 <Button
                   type="submit"
-                  disabled={isSubmitting || !formData.name.trim()}
+                  disabled={isSubmitting || !name.trim()}
                   className="flex-1"
                 >
                   {isSubmitting ? (
@@ -276,6 +253,7 @@ export default function CreateWorkspacePage() {
                 </Button>
               </div>
             </form>
+            </Form>
           </CardContent>
         </Card>
 

@@ -6,62 +6,42 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import type { z } from "zod"
+import { newPasswordFormSchema } from "@/forms/auth/schema"
 import { Eye, EyeOff, Lock, CheckCircle, AlertCircle } from "lucide-react"
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams()
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [formData, setFormData] = useState({
-    password: "",
-    confirmPassword: "",
-  })
   const [isLoading, setIsLoading] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
-  
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const form = useForm<z.infer<typeof newPasswordFormSchema>>({
+    resolver: zodResolver(newPasswordFormSchema),
+    defaultValues: { password: "", confirm_password: "" },
+  })
+
   // Initialize token state from search params
   const token = searchParams.get('token')
   const isValidToken = !!token
 
-  const handleChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
-    if (formData.password !== formData.confirmPassword) {
-      alert("Passwords don't match!")
-      return
-    }
-
-    if (formData.password.length < 8) {
-      alert("Password must be at least 8 characters long")
-      return
-    }
-    
+  const onSubmit = async (values: z.infer<typeof newPasswordFormSchema>) => {
     setIsLoading(true)
-    
+    setSubmitError(null)
     try {
       const { createClient } = await import('@/lib/supabase/client')
-      const supabase = createClient()
-      
-      const { error } = await supabase.auth.updateUser({
-        password: formData.password
-      })
-      
-      if (error) {
-        console.error('Password update error:', error.message)
-        alert(error.message)
-        setIsLoading(false)
-      } else {
-        setIsLoading(false)
-        setIsSuccess(true)
-      }
+      const { error } = await createClient().auth.updateUser({ password: values.password })
+      if (error) setSubmitError(error.message)
+      else setIsSuccess(true)
     } catch (error) {
       console.error('Unexpected error:', error)
-      alert('An unexpected error occurred')
+      setSubmitError('An unexpected error occurred. Please try again.')
+    } finally {
       setIsLoading(false)
     }
   }
@@ -80,7 +60,7 @@ function ResetPasswordForm() {
         </CardHeader>
         <CardFooter>
           <Link href="/auth/forgot-password" className="w-full">
-            <Button className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 font-medium">Request new reset link</Button>
+            <Button className="w-full ">Request new reset link</Button>
           </Link>
         </CardFooter>
       </Card>
@@ -101,7 +81,7 @@ function ResetPasswordForm() {
         </CardHeader>
         <CardFooter>
           <Link href="/auth/login" className="w-full">
-            <Button className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 font-medium">Continue to login</Button>
+            <Button className="w-full ">Continue to login</Button>
           </Link>
         </CardFooter>
       </Card>
@@ -116,59 +96,65 @@ function ResetPasswordForm() {
           Enter a new password for your Kanbanflo account
         </CardDescription>
       </CardHeader>
-      <form onSubmit={handleSubmit}>
+      <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
         <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="password" className="text-gray-700 dark:text-gray-300 font-medium">New Password</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter your new password"
-                value={formData.password}
-                onChange={(e) => handleChange("password", e.target.value)}
-                className="pl-10 pr-10 border-gray-200 dark:border-gray-700 focus:border-gray-400 dark:focus:border-gray-500"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              Password must be at least 8 characters long
-            </p>
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="confirmPassword" className="text-gray-700 dark:text-gray-300 font-medium">Confirm New Password</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <Input
-                id="confirmPassword"
-                type={showConfirmPassword ? "text" : "password"}
-                placeholder="Confirm your new password"
-                value={formData.confirmPassword}
-                onChange={(e) => handleChange("confirmPassword", e.target.value)}
-                className="pl-10 pr-10 border-gray-200 dark:border-gray-700 focus:border-gray-400 dark:focus:border-gray-500"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-              >
-                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
+          {submitError && (
+            <Alert variant="destructive">
+              <AlertDescription>{submitError}</AlertDescription>
+            </Alert>
+          )}
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>New password</FormLabel>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                    <FormControl>
+                      <Input type={showPassword ? "text" : "password"} placeholder="Enter your new password" autoComplete="new-password" className="pl-10 pr-10" {...field} />
+                    </FormControl>
+                    <button
+                      type="button"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="confirm_password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Confirm new password</FormLabel>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                    <FormControl>
+                      <Input type={showConfirmPassword ? "text" : "password"} placeholder="Confirm your new password" autoComplete="new-password" className="pl-10 pr-10" {...field} />
+                    </FormControl>
+                    <button
+                      type="button"
+                      aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    >
+                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
         </CardContent>
         <CardFooter className="flex flex-col space-y-4">
-          <Button type="submit" className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 font-medium" disabled={isLoading}>
+          <Button type="submit" className="w-full " disabled={isLoading}>
             {isLoading ? "Updating password..." : "Update password"}
           </Button>
           
@@ -179,6 +165,7 @@ function ResetPasswordForm() {
           </Link>
         </CardFooter>
       </form>
+      </Form>
     </Card>
   )
 }

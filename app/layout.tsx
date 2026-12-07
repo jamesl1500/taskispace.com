@@ -43,7 +43,6 @@ export const metadata: Metadata = {
   authors: [{ name: SITE.creator.name, url: SITE.creator.url }],
   creator: SITE.creator.name,
   publisher: SITE.creator.name,
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: SITE.name,
