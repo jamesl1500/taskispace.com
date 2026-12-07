@@ -1,6 +1,6 @@
 import React from "react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Bricolage_Grotesque } from "next/font/google";
+import { Geist, Geist_Mono, Bricolage_Grotesque, Playfair_Display } from "next/font/google";
 
 import AppProviders from "@/components/providers/AppProviders";
 import AppShell from "@/components/layout/AppShell";
@@ -26,6 +26,13 @@ const geistMono = Geist_Mono({
 
 const display = Bricolage_Grotesque({
   variable: "--font-display",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+// Editorial serif used for the app's page titles and big numbers.
+const serif = Playfair_Display({
+  variable: "--font-playfair",
   subsets: ["latin"],
   display: "swap",
 });
@@ -77,7 +84,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${display.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${serif.variable} antialiased`}
       >
         <a
           href="#main-content"
