@@ -245,11 +245,11 @@ export default function FeedPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900">
+    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900">
       <div className=" mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-700 via-pink-700 to-orange-700 bg-clip-text text-transparent mb-2">
+          <h1 className="text-4xl font-bold font-display text-ink mb-2">
             Your Feed
           </h1>
           <p className="text-gray-600 dark:text-gray-400">Stay connected with your community</p>
@@ -259,9 +259,9 @@ export default function FeedPage() {
           {/* Main Feed - Left/Center Column */}
           <div className="lg:col-span-2 space-y-6">
             {/* Create Post */}
-            <Card className="shadow-md border-purple-100 bg-white/80 backdrop-blur-sm">
+            <Card className="shadow-md">
               <CardHeader>
-                <h2 className="text-lg font-semibold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-4">Create a Post</h2>
+                <h2 className="text-lg font-semibold font-display text-ink mb-4">Create a Post</h2>
                 <div className="flex items-start gap-4">
                   <Avatar>
                     <AvatarImage
@@ -292,7 +292,7 @@ export default function FeedPage() {
                       <Button
                         type="submit"
                         disabled={posting || !newPostContent.trim()}
-                        className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
+                        className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
                       >
                         {posting ? (
                           <>
@@ -350,9 +350,9 @@ export default function FeedPage() {
           {/* Sidebar - Right Column */}
           <div className="space-y-6">
             {/* Recent Activity */}
-            <Card className="border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg">
+            <Card>
               <CardHeader>
-                <h3 className="font-semibold text-purple-700 dark:text-purple-400">Recent Activity</h3>
+                <h3 className="font-semibold text-ink dark:text-orbit">Recent Activity</h3>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground text-center py-4">
@@ -360,9 +360,9 @@ export default function FeedPage() {
                 </p>
               </CardContent>
             </Card>
-            <Card className="border-orange-100 bg-white/80 backdrop-blur-sm shadow-lg">
+            <Card>
               <CardHeader>
-                <h3 className="font-semibold text-orange-700 dark:text-orange-400">Friend Requests</h3>
+                <h3 className="font-semibold text-signal-deep dark:text-signal">Friend Requests</h3>
               </CardHeader>
               <CardContent>
                 <p className="text-sm text-muted-foreground text-center py-4">

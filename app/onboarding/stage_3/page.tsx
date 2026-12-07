@@ -143,19 +143,19 @@ export default function OnboardingStage3() {
 
     if (checking) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:to-gray-800">
-                <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            <div className="min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800">
+                <Loader2 className="h-8 w-8 animate-spin text-orbit" />
             </div>
         )
     }
 
     if (completing) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:to-gray-800 p-4">
-                <Card className="w-full max-w-md text-center border-purple-100 bg-white/80 backdrop-blur-sm">
+            <div className="min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800 p-4">
+                <Card className="w-full max-w-md text-center">
                     <CardHeader>
                         <div className="flex justify-center mb-4">
-                            <div className="rounded-full bg-gradient-to-br from-purple-500 to-pink-500 p-3">
+                            <div className="rounded-full bg-signal text-ink hover:bg-signal-deep border-2 border-ink p-3">
                                 <Sparkles className="h-8 w-8 text-white" />
                             </div>
                         </div>
@@ -169,7 +169,7 @@ export default function OnboardingStage3() {
                             Redirecting you to your workspace...
                         </p>
                         <div className="flex justify-center">
-                            <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+                            <Loader2 className="h-8 w-8 animate-spin text-orbit" />
                         </div>
                     </CardContent>
                 </Card>
@@ -178,13 +178,13 @@ export default function OnboardingStage3() {
     }
 
     return (
-        <div className="onboarding-page min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:to-gray-800 p-4">
+        <div className="onboarding-page min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800 p-4">
             <div className="onboarding-page-inner w-full h-full flex items-center justify-center p-4">
                 <div className="w-full max-w-2xl">
-                    <Card className="border-purple-100 bg-white backdrop-blur-sm">
+                    <Card>
                         <div className="px-6 pb-4">
                             <div className="flex justify-between items-center mb-2">
-                                <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                                <h1 className="text-2xl font-bold font-display text-ink">
                                     Create Your First Task ✨
                                 </h1>
                                 <span className="text-sm text-gray-600 dark:text-gray-400">
@@ -201,7 +201,7 @@ export default function OnboardingStage3() {
                         )}
                         <CardHeader>
                             <div className="flex items-center gap-2">
-                                <CheckSquare className="h-6 w-6 text-purple-600" />
+                                <CheckSquare className="h-6 w-6 text-orbit" />
                                 <CardTitle>Create Your First Task</CardTitle>
                             </div>
                             <CardDescription>
@@ -255,7 +255,7 @@ export default function OnboardingStage3() {
                                     </Button>
                                     <Button
                                         type="submit"
-                                        className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+                                        className="flex-1 bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
                                         disabled={loading || !taskTitle}
                                     >
                                         {loading ? (

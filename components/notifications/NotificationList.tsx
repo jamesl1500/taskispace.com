@@ -55,9 +55,9 @@ const notificationIcons: Record<NotificationType, React.ComponentType<{ classNam
 const notificationColors: Record<NotificationType, string> = {
   task_assigned: 'text-blue-600',
   task_comment: 'text-green-600',
-  task_due_soon: 'text-orange-600',
+  task_due_soon: 'text-signal-deep',
   task_overdue: 'text-red-600',
-  workspace_invitation: 'text-purple-600',
+  workspace_invitation: 'text-orbit',
   list_shared: 'text-indigo-600',
   conversation_message: 'text-teal-600',
   subtask_completed: 'text-emerald-600',

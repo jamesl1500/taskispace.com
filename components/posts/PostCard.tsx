@@ -150,7 +150,7 @@ export function PostCard({ post, currentUserId, onUpdate, onDelete }: PostCardPr
   }
 
   return (
-    <Card className="hover:shadow-md transition-shadow border-purple-100">
+    <Card className="hover:shadow-md transition-shadow border-ink/15">
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-3">

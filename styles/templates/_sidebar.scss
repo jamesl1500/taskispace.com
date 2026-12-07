@@ -5,29 +5,31 @@
 .sidebar-primary{
 
     .sidebar-content-primary {
-        background-color: #eee;
-        border-right: 1px solid #ccc;
+        background-color: #f1ebe0;
+        border-right: 2px solid #101828;
 
         .sidebar-menu-primary{
 
             li{
-                
+
                 a{
-                    color: #333;
-                    border: 1px solid transparent;
+                    color: #101828;
+                    border: 2px solid transparent;
                     transition: all 0.2s ease-in-out;
-                    border-radius: 5px;
+                    border-radius: 12px;
+                    font-weight: 500;
 
                     &:hover{
                         background-color: #fff;
-                        color: #000;
-                        border: 1px solid rgba(0,0,0,.1);
+                        color: #101828;
+                        border-color: #101828;
                     }
 
                     &[data-active="true"]{
-                        background-color: #fff;
-                        color: #000;
-                        border: 1px solid rgba(0,0,0,.1);
+                        background-color: #ff5b3a;
+                        color: #101828;
+                        border-color: #101828;
+                        font-weight: 600;
                     }
                 }
             }

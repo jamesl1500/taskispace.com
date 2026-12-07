@@ -55,7 +55,7 @@ function SearchPageContent() {
       case 'user':
         return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400'
       case 'workspace':
-        return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400'
+        return 'bg-paper-deep text-ink dark:bg-purple-900/30 dark:text-orbit'
       case 'task':
         return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
       default:
@@ -64,10 +64,10 @@ function SearchPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:bg-gray-900 p-6">
+    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:bg-gray-900 p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-700 via-pink-700 to-orange-700 bg-clip-text text-transparent mb-2">
+          <h1 className="text-4xl font-bold font-display text-ink mb-2">
             Search
           </h1>
           <p className="text-gray-700 dark:text-slate-400">
@@ -76,10 +76,10 @@ function SearchPageContent() {
         </div>
 
         {/* Search Form */}
-        <Card className="mb-6 border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg">
+        <Card className="mb-6">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <Search className="h-5 w-5 text-purple-600" />
+              <Search className="h-5 w-5 text-orbit" />
               Search Query
             </CardTitle>
           </CardHeader>

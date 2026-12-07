@@ -175,20 +175,20 @@ export default function OnboardingStage1() {
 
     if (checking) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:to-gray-800">
-                <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            <div className="min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800">
+                <Loader2 className="h-8 w-8 animate-spin text-orbit" />
             </div>
         )
     }
 
     return (
-        <div className="onboarding-page min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:to-gray-800 p-4">
+        <div className="onboarding-page min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800 p-4">
             <div className="onboarding-page-inner w-full h-full flex items-center justify-center p-4">
                 <div className="w-full max-w-2xl">
-                    <Card className="border-purple-100 bg-white backdrop-blur-sm">
+                    <Card>
                         <div className="px-6 pb-4">
                             <div className="flex justify-between items-center mb-2">
-                                <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                                <h1 className="text-2xl font-bold font-display text-ink">
                                     Welcome to Taskispace! 🎉
                                 </h1>
                                 <span className="text-sm text-gray-600 dark:text-gray-400">
@@ -206,7 +206,7 @@ export default function OnboardingStage1() {
 
                         <CardHeader className="">
                             <div className="flex items-center gap-2">
-                                <User className="h-6 w-6 text-purple-600" />
+                                <User className="h-6 w-6 text-orbit" />
                                 <CardTitle>Set Up Your Profile</CardTitle>
                             </div>
                             <CardDescription>
@@ -218,7 +218,7 @@ export default function OnboardingStage1() {
                                 <div className="flex justify-center mb-4">
                                     <Avatar className="h-24 w-24">
                                         <AvatarImage src={avatarPreview} />
-                                        <AvatarFallback className="text-2xl bg-gradient-to-br from-purple-500 to-pink-500 text-white">
+                                        <AvatarFallback className="text-2xl bg-signal text-ink hover:bg-signal-deep border-2 border-ink">
                                             {username.charAt(0).toUpperCase() || '?'}
                                         </AvatarFallback>
                                     </Avatar>
@@ -281,7 +281,7 @@ export default function OnboardingStage1() {
 
                                 <Button
                                     type="submit"
-                                    className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+                                    className="w-full bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
                                     disabled={loading || !username}
                                 >
                                     {loading ? (

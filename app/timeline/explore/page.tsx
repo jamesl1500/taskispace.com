@@ -131,16 +131,16 @@ export default function ExplorePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900">
+    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900">
       <div className="mx-auto space-y-6">
         {/* Top Banner */}
-        <Card className="bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 text-white border-none shadow-lg">
+        <Card className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink border-none shadow-lg">
           <CardHeader>
             <CardTitle className="text-3xl flex items-center gap-3">
               <Users className="h-8 w-8" />
               Discover the Community
             </CardTitle>
-            <CardDescription className="text-purple-100 text-lg">
+            <CardDescription className="text-paper text-lg">
               Connect with new members and see what everyone is working on
             </CardDescription>
           </CardHeader>
@@ -148,9 +148,9 @@ export default function ExplorePage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* New Members */}
-          <Card className="border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg">
+          <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-purple-700 dark:text-purple-400">
+              <CardTitle className="flex items-center gap-2 text-ink dark:text-orbit">
                 <UserPlus className="h-5 w-5" />
                 New Members
               </CardTitle>
@@ -207,9 +207,9 @@ export default function ExplorePage() {
         </Card>
 
           {/* Most Active Users */}
-          <Card className="border-pink-100 bg-white/80 backdrop-blur-sm shadow-lg">
+          <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-pink-700 dark:text-pink-400">
+              <CardTitle className="flex items-center gap-2 text-signal-deep dark:text-signal-deep">
                 <TrendingUp className="h-5 w-5" />
                 Most Active
               </CardTitle>
@@ -350,9 +350,9 @@ export default function ExplorePage() {
       </Card>
 
         {/* Suggestions */}
-        <Card className="border-orange-100 bg-white/80 backdrop-blur-sm shadow-lg">
+        <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-orange-700 dark:text-orange-400">
+            <CardTitle className="flex items-center gap-2 text-signal-deep dark:text-signal">
               <Users className="h-5 w-5" />
               Suggested Connections
             </CardTitle>

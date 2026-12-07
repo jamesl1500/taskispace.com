@@ -111,10 +111,10 @@ function VerifyRequiredContent() {
   }
 
   return (
-      <Card className="w-full max-w-md shadow-xl border-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md ring-1 ring-gray-200/50 dark:ring-gray-700/50">
+      <Card className="w-full max-w-md">
         <CardHeader className="space-y-1 text-center">
-          <div className="mx-auto w-16 h-16 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center mb-4">
-            <AlertCircle className="w-8 h-8 text-orange-600 dark:text-orange-400" />
+          <div className="mx-auto w-16 h-16 bg-paper-deep dark:bg-orange-900/30 rounded-full flex items-center justify-center mb-4">
+            <AlertCircle className="w-8 h-8 text-signal-deep dark:text-signal" />
           </div>
           <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">
             Email verification required

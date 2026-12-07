@@ -41,8 +41,8 @@ export default function OnboardingPage() {
   }, [router, supabase])
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:to-gray-800">
-      <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+    <div className="min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800">
+      <Loader2 className="h-8 w-8 animate-spin text-orbit" />
     </div>
   )
 }

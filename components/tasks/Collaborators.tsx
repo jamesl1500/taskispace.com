@@ -117,7 +117,7 @@ export default function Collaborators({ taskId, canManage }: CollaboratorsProps)
   const getRoleColor = (role: TaskCollaboratorRole) => {
     switch (role) {
       case TaskCollaboratorRole.OWNER:
-        return 'bg-purple-100 text-purple-800'
+        return 'bg-paper-deep text-ink'
       case TaskCollaboratorRole.ASSIGNEE:
         return 'bg-blue-100 text-blue-800'
       case TaskCollaboratorRole.REVIEWER:

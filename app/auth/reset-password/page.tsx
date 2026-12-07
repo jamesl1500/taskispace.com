@@ -68,7 +68,7 @@ function ResetPasswordForm() {
 
   if (!isValidToken) {
     return (
-      <Card className="w-full shadow-xl border-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md ring-1 ring-gray-200/50 dark:ring-gray-700/50">
+      <Card className="w-full">
         <CardHeader className="space-y-1 text-center">
           <div className="mx-auto w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mb-4">
             <AlertCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
@@ -89,7 +89,7 @@ function ResetPasswordForm() {
 
   if (isSuccess) {
     return (
-      <Card className="w-full shadow-xl border-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md ring-1 ring-gray-200/50 dark:ring-gray-700/50">
+      <Card className="w-full">
         <CardHeader className="space-y-1 text-center">
           <div className="mx-auto w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mb-4">
             <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
@@ -109,7 +109,7 @@ function ResetPasswordForm() {
   }
 
   return (
-    <Card className="w-full shadow-xl border-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md ring-1 ring-gray-200/50 dark:ring-gray-700/50">
+    <Card className="w-full">
       <CardHeader className="space-y-1 text-center">
         <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">Reset your password</CardTitle>
         <CardDescription className="text-gray-600 dark:text-gray-400">
@@ -186,7 +186,7 @@ function ResetPasswordForm() {
 export default function ResetPasswordPage() {
   return (
     <Suspense fallback={
-      <Card className="w-full shadow-xl border-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-md ring-1 ring-gray-200/50 dark:ring-gray-700/50">
+      <Card className="w-full">
         <CardHeader className="space-y-1 text-center">
           <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">Loading...</CardTitle>
         </CardHeader>

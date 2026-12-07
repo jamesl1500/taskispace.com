@@ -152,7 +152,7 @@ export function WorkspaceInvitations({ workspaceId }: WorkspaceInvitationsProps)
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
+            <Button className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink">
               <UserPlus className="w-4 h-4 mr-2" />
               Invite Member
             </Button>
@@ -214,7 +214,7 @@ export function WorkspaceInvitations({ workspaceId }: WorkspaceInvitationsProps)
 
       {loading ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-purple-600" />
+          <Loader2 className="w-6 h-6 animate-spin text-orbit" />
         </div>
       ) : invitations.length === 0 ? (
         <Card>
@@ -232,7 +232,7 @@ export function WorkspaceInvitations({ workspaceId }: WorkspaceInvitationsProps)
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3">
-                      <Mail className="w-4 h-4 text-purple-600" />
+                      <Mail className="w-4 h-4 text-orbit" />
                       <div>
                         <p className="font-medium">{invitation.email}</p>
                         <p className="text-sm text-muted-foreground">

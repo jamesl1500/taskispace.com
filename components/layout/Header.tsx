@@ -17,6 +17,7 @@ import { useState, useEffect, useRef } from 'react'
 import { SearchBar } from '@/components/search/SearchBar'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { Jarvis } from './Jarvis'
+import { Logo } from '@/components/brand/Logo'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 
 export default function Header() {
@@ -63,14 +64,7 @@ export default function Header() {
       <header className="header-main">
         <div className="px-3 sm:px-4 lg:px-6">
           <div className="flex justify-between items-center h-14">
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-7 h-7 bg-gradient-to-br from-purple-600 via-pink-600 to-orange-600 rounded-lg flex items-center justify-center shadow-md">
-                <span className="text-white font-bold text-sm">T</span>
-              </div>
-              <h1 className="text-lg font-bold bg-gradient-to-r from-purple-700 via-pink-700 to-orange-700 bg-clip-text text-transparent hidden sm:block">
-                TaskiSpace
-              </h1>
-            </Link>
+            <Logo size={28} />
           </div>
         </div>
       </header>
@@ -86,37 +80,16 @@ export default function Header() {
             {loading ? (
               // Loading state - preserve layout
               <>
-                <div className="w-9 h-9 bg-purple-100 dark:bg-slate-700 rounded-md animate-pulse"></div>
-                <Link href="/" className="flex items-center gap-2">
-                  <div className="w-7 h-7 bg-gradient-to-br from-purple-600 via-pink-600 to-orange-600 rounded-lg flex items-center justify-center shadow-md">
-                    <span className="text-white font-bold text-sm">T</span>
-                  </div>
-                  <h1 className="text-lg font-bold bg-gradient-to-r from-purple-700 via-pink-700 to-orange-700 bg-clip-text text-transparent hidden sm:block">
-                    TaskiSpace
-                  </h1>
-                </Link>
+                <div className="w-9 h-9 bg-paper-deep dark:bg-slate-700 rounded-md animate-pulse"></div>
+                <Logo size={28} />
               </>
             ) : user ? (
               <>
                 <SidebarTrigger />
-                <Link href="/" className="flex items-center gap-2">
-                  <div className="w-7 h-7 bg-gradient-to-br from-purple-600 via-pink-600 to-orange-600 rounded-lg flex items-center justify-center shadow-md">
-                    <span className="text-white font-bold text-sm">T</span>
-                  </div>
-                  <h1 className="text-lg font-bold bg-gradient-to-r from-purple-700 via-pink-700 to-orange-700 bg-clip-text text-transparent hidden sm:block">
-                    TaskiSpace
-                  </h1>
-                </Link>
+                <Logo size={28} />
               </>
             ) : (
-              <Link href="/" className="flex items-center space-x-2">
-                <div className="w-6 h-6 bg-gradient-to-br from-purple-600 via-pink-600 to-orange-600 rounded flex items-center justify-center shadow-md">
-                  <span className="text-white font-bold text-xs">T</span>
-                </div>
-                <h1 className="text-lg font-bold bg-gradient-to-r from-purple-700 via-pink-700 to-orange-700 bg-clip-text text-transparent hidden sm:block">
-                  TaskiSpace
-                </h1>
-              </Link>
+              <Logo size={28} />
             )}
           </div>
 
@@ -147,21 +120,21 @@ export default function Header() {
                   <Button 
                     size="sm" 
                     onClick={() => setCreateNewOpen(!createNewOpen)}
-                    className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-md"
+                    className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink shadow-md"
                   >
                     <Plus className="h-4 w-4 mr-1" />
                     <span className="hidden lg:inline">New</span>
                   </Button>
 
                   {createNewOpen && (
-                    <div className="absolute top-12 right-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-md shadow-xl py-1 z-50 border border-purple-100 dark:border-slate-700">
+                    <div className="absolute top-12 right-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-md shadow-xl py-1 z-50 border border-ink/15 dark:border-slate-700">
                       <Link href="/tasks/new" onClick={() => setCreateNewOpen(false)}>
-                        <Button variant="ghost" className="w-full text-left justify-start text-sm px-3 py-2 hover:bg-purple-50">
+                        <Button variant="ghost" className="w-full text-left justify-start text-sm px-3 py-2 hover:bg-paper-deep">
                           New Task
                         </Button>
                       </Link>
                       <Link href="/workspaces/new" onClick={() => setCreateNewOpen(false)}>
-                        <Button variant="ghost" className="w-full text-left justify-start text-sm px-3 py-2 hover:bg-purple-50">
+                        <Button variant="ghost" className="w-full text-left justify-start text-sm px-3 py-2 hover:bg-paper-deep">
                           New Workspace
                         </Button>
                       </Link>
@@ -182,7 +155,7 @@ export default function Header() {
                             src={profile?.avatar_url || user?.user_metadata?.avatar_url}
                             alt={profile?.display_name || user?.user_metadata?.full_name}
                           />
-                          <AvatarFallback className="bg-gradient-to-br from-purple-600 via-pink-600 to-orange-600 text-white text-xs">
+                          <AvatarFallback className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink text-xs">
                             {getInitials(
                               profile?.display_name ||
                               user?.user_metadata?.full_name ||
@@ -227,12 +200,12 @@ export default function Header() {
               // Unauthenticated User Navigation
               <div className="flex items-center gap-2">
                 <Link href="/auth/login">
-                  <Button variant="ghost" size="sm" className="text-purple-700 hover:text-purple-800 hover:bg-purple-50">
+                  <Button variant="ghost" size="sm" className="text-ink hover:text-ink hover:bg-paper-deep">
                     Sign In
                   </Button>
                 </Link>
                 <Link href="/auth/signup">
-                  <Button size="sm" className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-md">
+                  <Button size="sm" className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink shadow-md">
                     Sign Up
                   </Button>
                 </Link>

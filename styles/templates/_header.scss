@@ -2,7 +2,7 @@
 * Header styles
 * This file contains styles specific to the header component.
 */
-.header-main{
+.header-main {
     position: fixed;
     top: 0;
     left: 0;
@@ -10,10 +10,10 @@
     width: calc(100% - 20px);
     margin: 10px;
 
-    border-radius: 12px;
+    border-radius: 16px;
 
-    background: white;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    background: #faf7f2;
+    box-shadow: 4px 4px 0 0 #101828;
     z-index: 1000;
-    border: 1px solid rgba(0, 0, 0, 0.2);
+    border: 2px solid #101828;
 }

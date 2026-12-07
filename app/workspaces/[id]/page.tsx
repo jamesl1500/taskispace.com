@@ -420,7 +420,7 @@ export default function WorkspaceDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
+      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
         <div className="container mx-auto p-6">
           <div className="animate-pulse space-y-4">
             <div className="h-8 bg-gray-200 rounded w-1/4"></div>
@@ -434,7 +434,7 @@ export default function WorkspaceDetailPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
+      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
         <div className="container mx-auto p-6">
           <div className="bg-red-50 border border-red-200 rounded-md p-4">
             <div className="flex">
@@ -551,7 +551,7 @@ export default function WorkspaceDetailPage() {
                       {/* Tasks List */}
                       <div 
                         className={`flex-1 overflow-y-auto p-3 space-y-2 transition-colors ${
-                          dragOverListId === list.id ? 'bg-purple-50 dark:bg-purple-900/20 ring-2 ring-purple-300 dark:ring-purple-700' : ''
+                          dragOverListId === list.id ? 'bg-paper-deep dark:bg-purple-900/20 ring-2 ring-orbit/40 dark:ring-purple-700' : ''
                         }`}
                         onDragOver={(e) => handleDragOver(e, list.id)}
                         onDragLeave={handleDragLeave}

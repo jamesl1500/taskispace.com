@@ -408,11 +408,11 @@ export function JarvisChat() {
                     <p className="text-sm text-slate-600 dark:text-slate-400">Messages</p>
                     <p className="text-2xl font-bold">{stats.total_messages}</p>
                   </div>
-                  <div className="p-3 bg-purple-50 dark:bg-purple-950 rounded-lg">
+                  <div className="p-3 bg-paper-deep dark:bg-purple-950 rounded-lg">
                     <p className="text-sm text-slate-600 dark:text-slate-400">Total Tokens</p>
                     <p className="text-2xl font-bold">{stats.total_tokens.toLocaleString()}</p>
                   </div>
-                  <div className="p-3 bg-orange-50 dark:bg-orange-950 rounded-lg">
+                  <div className="p-3 bg-paper-deep dark:bg-orange-950 rounded-lg">
                     <p className="text-sm text-slate-600 dark:text-slate-400">Avg/Message</p>
                     <p className="text-2xl font-bold">{stats.avg_tokens_per_message}</p>
                   </div>

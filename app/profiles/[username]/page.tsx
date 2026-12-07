@@ -112,7 +112,7 @@ export default function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
+      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
         <div className="container mx-auto px-4 py-8 max-w-4xl">
           <Card>
             <CardHeader>
@@ -179,10 +179,10 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-950 dark:to-gray-950">
+    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-950 dark:to-gray-950">
       <div className="container mx-auto px-4 py-8 max-w-6xl space-y-6">
         {/* Main Profile Card */}
-        <Card className="border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg">
+        <Card>
           <CardHeader>
             <div className="flex items-start justify-between">
               <div className="flex items-center space-x-4">
@@ -258,14 +258,14 @@ export default function ProfilePage() {
         </Card>
 
         {/* Tabs Navigation */}
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-xl shadow-lg border border-purple-100 dark:border-gray-700 p-2 border-gray-200">
+        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-xl shadow-lg border border-ink/15 dark:border-gray-700 p-2 border-gray-200">
           <div className="flex justify-center space-x-2">
             <Button
               variant={activeTab === 'posts' ? 'default' : 'ghost'}
               onClick={() => setActiveTab('posts')}
               className={cn(
                 "flex items-center gap-2",
-                activeTab === 'posts' && "bg-gradient-to-r from-purple-600 to-pink-600 text-white"
+                activeTab === 'posts' && "bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
               )}
             >
               <FileText className="h-4 w-4" />
@@ -276,7 +276,7 @@ export default function ProfilePage() {
               onClick={() => setActiveTab('tasks')}
               className={cn(
                 "flex items-center gap-2",
-                activeTab === 'tasks' && "bg-gradient-to-r from-purple-600 to-pink-600 text-white"
+                activeTab === 'tasks' && "bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
               )}
             >
               <CheckSquare className="h-4 w-4" />
@@ -287,7 +287,7 @@ export default function ProfilePage() {
               onClick={() => setActiveTab('workspaces')}
               className={cn(
                 "flex items-center gap-2",
-                activeTab === 'workspaces' && "bg-gradient-to-r from-purple-600 to-pink-600 text-white"
+                activeTab === 'workspaces' && "bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
               )}
             >
               <Briefcase className="h-4 w-4" />
@@ -297,7 +297,7 @@ export default function ProfilePage() {
         </div>
 
         {/* Tab Content */}
-        <Card className="border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg">
+        <Card>
           <CardContent>
             {/* Posts */}
             {activeTab === 'posts' && (
@@ -358,7 +358,7 @@ export default function ProfilePage() {
                 ) : (
                   <div className="space-y-3">
                     {tasks.map((task) => (
-                      <Card key={task.id} className="border-pink-100">
+                      <Card key={task.id} className="border-ink/15">
                         <CardContent className="pt-4">
                           <div className="flex items-start justify-between">
                             <div className="flex-1">
@@ -413,7 +413,7 @@ export default function ProfilePage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {workspaces.map((workspace) => (
                       <Link key={workspace.id} href={`/workspaces/${workspace.id}`}>
-                        <Card className="border-orange-100 hover:shadow-lg transition-shadow cursor-pointer">
+                        <Card className="border-ink/15 hover:shadow-lg transition-shadow cursor-pointer">
                           <CardContent className="pt-6">
                             <h4 className="font-semibold mb-2">{workspace.name}</h4>
                             {workspace.description && (

@@ -111,7 +111,7 @@ export default function TasksPage() {
 
   if (loading || isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 p-6">
+      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 p-6">
         <div className="max-w-7xl mx-auto">
           <div className="animate-pulse space-y-6">
             <div className="h-8 bg-slate-200 dark:bg-slate-700 rounded w-1/3"></div>
@@ -162,10 +162,10 @@ export default function TasksPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 p-6">
+    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-700 via-pink-700 to-orange-700 bg-clip-text text-transparent mb-2">
+          <h1 className="text-4xl font-bold font-display text-ink mb-2">
             All Tasks
           </h1>
           <p className="text-gray-700 dark:text-slate-400">
@@ -174,10 +174,10 @@ export default function TasksPage() {
         </div>
 
         {/* Filters */}
-        <Card className="mb-6 border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg">
+        <Card className="mb-6">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <Search className="h-5 w-5 text-purple-600" />
+              <Search className="h-5 w-5 text-orbit" />
               Filter & Search
             </CardTitle>
           </CardHeader>
@@ -268,9 +268,9 @@ export default function TasksPage() {
         {/* Tasks List */}
         <div className="space-y-4 flex flex-row flex-wrap gap-4">
           {filteredAndSortedTasks.length === 0 ? (
-            <Card className="border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg w-full">
+            <Card className="w-full">
               <CardContent className="py-12 text-center">
-                <CheckCircle className="h-12 w-12 text-purple-400 mx-auto mb-4" />
+                <CheckCircle className="h-12 w-12 text-orbit mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
                   No tasks found
                 </h3>
@@ -280,13 +280,13 @@ export default function TasksPage() {
                     : "You don't have any tasks yet."}
                 </p>
                 <Link href="/workspaces">
-                  <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white">View Workspaces</Button>
+                  <Button className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink">View Workspaces</Button>
                 </Link>
               </CardContent>
             </Card>
           ) : (
             filteredAndSortedTasks.map((task) => (
-              <Card key={task.id} className="hover:shadow-xl transition-all border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg flex-1">
+              <Card key={task.id} className="hover:shadow-xl transition-all border-ink/15 bg-white/80 backdrop-blur-sm shadow-lg flex-1">
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start space-x-4 flex-1">

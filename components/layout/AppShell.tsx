@@ -13,8 +13,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { user, profile, loading } = useAuthWithProfile();
 
-  // The public marketing site renders its own header/footer, outside the app shell.
-  if (isMarketingPath(pathname)) {
+  // The public marketing site and the auth pages render their own chrome, outside the app shell.
+  if (isMarketingPath(pathname) || pathname?.startsWith("/auth")) {
     return <>{children}</>;
   }
 

@@ -114,10 +114,10 @@ function AcceptInvitationContent() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardContent className="py-12 text-center">
-            <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-purple-600" />
+            <Loader2 className="w-12 h-12 animate-spin mx-auto mb-4 text-orbit" />
             <p className="text-muted-foreground">Loading invitation details...</p>
           </CardContent>
         </Card>
@@ -127,7 +127,7 @@ function AcceptInvitationContent() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center p-4">
         <Card className="w-full max-w-md border-red-200">
           <CardHeader>
             <div className="flex items-center gap-2 text-red-600">
@@ -148,7 +148,7 @@ function AcceptInvitationContent() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center p-4">
         <Card className="w-full max-w-md border-green-200">
           <CardHeader>
             <div className="flex items-center gap-2 text-green-600">
@@ -171,10 +171,10 @@ function AcceptInvitationContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md shadow-xl border-purple-100">
+    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md shadow-xl border-ink/15">
         <CardHeader>
-          <div className="flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 rounded-2xl shadow-xl mb-4 mx-auto">
+          <div className="flex items-center justify-center w-16 h-16 bg-signal text-ink hover:bg-signal-deep border-2 border-ink rounded-2xl mb-4 mx-auto">
             <Mail className="w-8 h-8 text-white" />
           </div>
           <CardTitle className="text-center text-2xl">Workspace Invitation</CardTitle>
@@ -187,8 +187,8 @@ function AcceptInvitationContent() {
             <>
               {/* Workspace Details */}
               <div className="space-y-4">
-                <div className="flex items-center gap-3 p-4 bg-purple-50 dark:bg-purple-950/30 rounded-lg border border-purple-100 dark:border-purple-900">
-                  <Building2 className="w-10 h-10 text-purple-600" />
+                <div className="flex items-center gap-3 p-4 bg-paper-deep dark:bg-purple-950/30 rounded-lg border border-ink/15 dark:border-purple-900">
+                  <Building2 className="w-10 h-10 text-orbit" />
                   <div className="flex-1">
                     <p className="font-semibold text-lg">{invitation.workspace.name}</p>
                     {invitation.workspace.description && (
@@ -228,7 +228,7 @@ function AcceptInvitationContent() {
                   </Alert>
                   <Button 
                     onClick={handleAcceptInvitation}
-                    className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+                    className="w-full bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
                   >
                     Create Account & Accept
                   </Button>
@@ -242,7 +242,7 @@ function AcceptInvitationContent() {
                 <Button 
                   onClick={handleAcceptInvitation}
                   disabled={accepting}
-                  className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
+                  className="w-full bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
                 >
                   {accepting ? (
                     <>
@@ -276,8 +276,8 @@ function AcceptInvitationContent() {
 export default function AcceptInvitationPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
+      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-orbit" />
       </div>
     }>
       <AcceptInvitationContent />
