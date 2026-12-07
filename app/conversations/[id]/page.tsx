@@ -1,15 +1,15 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useState, useRef, useEffect } from "react";
+import { useRef, useEffect } from "react";
+import { ChatComposer } from "@/components/forms/ChatComposer";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { useConversation, useConversationMessages, useSendMessage, useConversationMembers } from "@/hooks/queries/useConversationQueries";
 import { useAuth } from "@/hooks/queries/useAuthQueries";
-import { Send, Users, ArrowLeft } from "lucide-react";
+import { Users, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export default function ConversationPage() {
@@ -19,8 +19,7 @@ export default function ConversationPage() {
   const { data: conversation, isLoading: convLoading, error: convError } = useConversation(conversationId);
   const { data: messages, isLoading: msgsLoading, error: msgsError } = useConversationMessages(conversationId);
   const { data: members } = useConversationMembers(conversationId);
-  const [text, setText] = useState("");
-  const { mutate: sendMessage, isPending } = useSendMessage(conversationId || "");
+  const { mutateAsync: sendMessage, isPending } = useSendMessage(conversationId || "");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -31,24 +30,11 @@ export default function ConversationPage() {
     scrollToBottom();
   }, [messages]);
 
-  const onSend = () => {
-    if (!conversationId || !text.trim()) return;
-    sendMessage({ content: text.trim() });
-    setText("");
-  };
-
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      onSend();
-    }
-  };
-
   const isLoading = convLoading || msgsLoading;
   const memberCount = members?.length || 0;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
+    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950">
       <main className="flex flex-col h-[calc(100vh-4rem)] max-w-4xl mx-auto w-full">
         {/* Header */}
         <div className="p-4 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-gray-800 border-b shadow-sm">
@@ -143,23 +129,13 @@ export default function ConversationPage() {
 
         {/* Message Input */}
         <div className="p-4 border-t border-slate-200 dark:border-slate-700">
-          <div className="flex gap-2">
-            <Input
-              placeholder="Type a message..."
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={handleKeyPress}
-              className="flex-1"
-            />
-            <Button
-              onClick={onSend}
-              disabled={!text.trim() || isPending}
-              className="gap-2"
-            >
-              <Send className="h-4 w-4" />
-              {isPending ? 'Sending...' : 'Send'}
-            </Button>
-          </div>
+          <ChatComposer
+            pending={isPending}
+            onSend={async (content) => {
+              if (!conversationId) return;
+              await sendMessage({ content });
+            }}
+          />
         </div>
       </main>
     </div>

@@ -29,9 +29,10 @@ export async function GET(request: NextRequest) {
       query = query.eq('list_id', list_id)
     }
     
-    // Filter by workspace_id if provided
+    // Tasks belong to lists, and lists to workspaces: filter through the workspace's lists
     if (workspace_id) {
-      query = query.eq('workspace_id', workspace_id)
+      const { data: workspaceLists } = await supabase.from('lists').select('id').eq('workspace_id', workspace_id)
+      query = query.in('list_id', (workspaceLists || []).map((l) => l.id))
     }
 
     // Apply filters
@@ -99,7 +100,6 @@ export async function POST(request: NextRequest) {
       .from('workspaces')
       .select('id')
       .eq('id', workspace_id)
-      .eq('owner_id', user.id)
       .single()
 
     if (workspaceError || !workspace) {
@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
         priority: priority || 'medium',
         list_id,
         created_by: user.id,
-        assignee_id,
+        assignee: assignee_id || null,
         due_date,
       })
       .select()

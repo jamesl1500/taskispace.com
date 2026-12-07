@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
+import { MessageForm } from '@/components/forms/MessageForm'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   DropdownMenu,
@@ -14,12 +14,9 @@ import {
 import {
   Heart,
   MessageCircle,
-  Send,
   Trash2,
   Edit,
   MoreVertical,
-  X,
-  Check,
 } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
 import Link from 'next/link'
@@ -37,7 +34,6 @@ export function PostCard({ post, currentUserId, onUpdate, onDelete }: PostCardPr
   const [editContent, setEditContent] = useState('')
   const [showComments, setShowComments] = useState(false)
   const [comments, setComments] = useState<PostComment[]>([])
-  const [commentContent, setCommentContent] = useState('')
   const [loadingComments, setLoadingComments] = useState(false)
 
   // Toggle like
@@ -75,28 +71,19 @@ export function PostCard({ post, currentUserId, onUpdate, onDelete }: PostCardPr
     }
   }
 
-  // Update post
-  const handleUpdate = async () => {
-    if (!editContent.trim()) return
+  // Update post. Throws on failure so the form keeps what was typed.
+  const handleUpdate = async (content: string) => {
+    const response = await fetch(`/api/posts/${post.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content }),
+    })
+    if (!response.ok) throw new Error('Failed to update post')
 
-    try {
-      const response = await fetch(`/api/posts/${post.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: editContent })
-      })
-
-      if (response.ok) {
-        const updatedPost = await response.json()
-        if (onUpdate) {
-          onUpdate(post.id, updatedPost)
-        }
-        setEditingPostId(null)
-        setEditContent('')
-      }
-    } catch (error) {
-      console.error('Error updating post:', error)
-    }
+    const updatedPost = await response.json()
+    onUpdate?.(post.id, updatedPost)
+    setEditingPostId(null)
+    setEditContent('')
   }
 
   // Fetch comments
@@ -115,30 +102,18 @@ export function PostCard({ post, currentUserId, onUpdate, onDelete }: PostCardPr
     }
   }
 
-  // Add comment
-  const handleAddComment = async () => {
-    if (!commentContent.trim()) return
+  // Add comment. Throws on failure so the form keeps what was typed.
+  const handleAddComment = async (content: string) => {
+    const response = await fetch(`/api/posts/${post.id}/comments`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content }),
+    })
+    if (!response.ok) throw new Error('Failed to add comment')
 
-    try {
-      const response = await fetch(`/api/posts/${post.id}/comments`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: commentContent })
-      })
-
-      if (response.ok) {
-        const newComment = await response.json()
-        setComments([...comments, newComment])
-        setCommentContent('')
-        if (onUpdate) {
-          onUpdate(post.id, {
-            comments_count: (post.comments_count || 0) + 1
-          })
-        }
-      }
-    } catch (error) {
-      console.error('Error adding comment:', error)
-    }
+    const newComment = await response.json()
+    setComments([...comments, newComment])
+    onUpdate?.(post.id, { comments_count: (post.comments_count || 0) + 1 })
   }
 
   // Toggle comments
@@ -150,7 +125,7 @@ export function PostCard({ post, currentUserId, onUpdate, onDelete }: PostCardPr
   }
 
   return (
-    <Card className="hover:shadow-md transition-shadow border-purple-100">
+    <Card className="hover:shadow-md transition-shadow border-ink/15">
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="flex items-start gap-3">
@@ -204,31 +179,20 @@ export function PostCard({ post, currentUserId, onUpdate, onDelete }: PostCardPr
       </CardHeader>
       <CardContent className="space-y-4">
         {editingPostId === post.id ? (
-          <div className="space-y-2">
-            <Textarea
-              value={editContent}
-              onChange={(e) => setEditContent(e.target.value)}
-              rows={4}
-              maxLength={5000}
-            />
-            <div className="flex gap-2">
-              <Button size="sm" onClick={handleUpdate}>
-                <Check className="mr-2 h-4 w-4" />
-                Save
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setEditingPostId(null)
-                  setEditContent('')
-                }}
-              >
-                <X className="mr-2 h-4 w-4" />
-                Cancel
-              </Button>
-            </div>
-          </div>
+          <MessageForm
+            label="Edit post"
+            initialValue={editContent}
+            rows={4}
+            submitLabel="Save"
+            pendingLabel="Saving..."
+            onSubmit={handleUpdate}
+            onCancel={() => {
+              setEditingPostId(null)
+              setEditContent('')
+            }}
+            resetOnSubmit={false}
+            autoFocus
+          />
         ) : (
           <p className="whitespace-pre-wrap text-base leading-relaxed">{post.content}</p>
         )}
@@ -259,23 +223,15 @@ export function PostCard({ post, currentUserId, onUpdate, onDelete }: PostCardPr
           <div className="space-y-4 pt-4 border-t">
             {/* Add Comment */}
             {currentUserId && (
-              <div className="flex gap-2">
-                <Textarea
-                  placeholder="Write a comment..."
-                  value={commentContent}
-                  onChange={(e) => setCommentContent(e.target.value)}
-                  rows={2}
-                  maxLength={1000}
-                  className="resize-none"
-                />
-                <Button
-                  size="sm"
-                  onClick={handleAddComment}
-                  disabled={!commentContent.trim()}
-                >
-                  <Send className="h-4 w-4" />
-                </Button>
-              </div>
+              <MessageForm
+                label="Comment"
+                placeholder="Write a comment..."
+                rows={2}
+                maxLength={1000}
+                submitLabel="Comment"
+                pendingLabel="Posting..."
+                onSubmit={handleAddComment}
+              />
             )}
 
             {/* Comments List */}

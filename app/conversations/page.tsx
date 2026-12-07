@@ -24,16 +24,17 @@ export default function ConversationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:bg-gray-900">
-      <main className="p-4 max-w-4xl mx-auto w-full">
-        <div className="flex items-center justify-between mb-6">
+    <div>
+      <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center justify-between mb-6">
         <div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-700 via-pink-700 to-orange-700 bg-clip-text text-transparent">Conversations</h1>
-          <p className="text-gray-700 dark:text-slate-400 mt-1">
+          <p className="eyebrow mb-3">Stay in the loop</p>
+          <h1 className="font-display text-4xl text-ink sm:text-5xl">Conversations</h1>
+          <p className="mt-2 text-ink-soft">
             Connect and collaborate with your team
           </p>
         </div>
-        <Button onClick={handleCreateClick} className="gap-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-lg">
+        <Button onClick={handleCreateClick} className="gap-2 bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10 shadow-lg">
           <Plus className="h-4 w-4" />
           New Conversation
         </Button>
@@ -59,7 +60,7 @@ export default function ConversationPage() {
           <p className="text-slate-600 dark:text-slate-400 mb-4 max-w-sm mx-auto">
             Start your first conversation to begin collaborating with your team.
           </p>
-          <Button onClick={handleCreateClick} className="gap-2">
+          <Button onClick={handleCreateClick} className="h-auto gap-2 whitespace-normal py-2">
             <Plus className="h-4 w-4" />
             Create Your First Conversation
           </Button>

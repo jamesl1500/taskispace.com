@@ -1,6 +1,16 @@
 import { createClient } from '@/lib/supabase/server'
 import { supabaseAdminClient } from '@/lib/supabase/auth'
-import Stripe from 'stripe'
+import type Stripe from 'stripe'
+import { getStripe } from '@/lib/stripe/server'
+import {
+  isPlanId,
+  periodFromSubscription,
+  resolvePriceId,
+  subscriptionIdFromInvoice,
+  type BillingPeriod,
+} from '@/lib/stripe/helpers'
+import { SITE } from '@/lib/marketing/site'
+import { sendPaymentFailedEmail, sendProWelcomeEmail } from '@/lib/email/notify'
 import type { 
   Subscription, 
   SubscriptionPlan, 
@@ -8,11 +18,6 @@ import type {
   SubscriptionLimits 
 } from '@/types/subscriptions'
 import { isUnlimited, isLimitReached } from '@/types/subscriptions'
-
-// Initialize Stripe
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-10-29.clover'
-})
 
 export class SubscriptionService {
   /**
@@ -224,26 +229,35 @@ export class SubscriptionService {
   }
 
   /**
-   * Create Stripe checkout session for Pro subscription
+   * Create a Stripe Checkout session for a subscription.
+   *
+   * `planRef` may be a plan id (uuid) or a plan name such as "pro". With
+   * `embedded: true` the session is rendered on our own /checkout page (needs
+   * the publishable key) and a `clientSecret` is returned; otherwise the caller
+   * redirects to the hosted Checkout `url`.
    */
-  async createCheckoutSession(userId: string, planId: string, billingPeriod: 'monthly' | 'yearly'): Promise<{ url: string | null; error?: string }> {
+  async createCheckoutSession(
+    userId: string,
+    planRef: string,
+    billingPeriod: BillingPeriod,
+    options: { embedded?: boolean } = {}
+  ): Promise<{ url: string | null; clientSecret?: string | null; error?: string }> {
     try {
+      const stripe = getStripe()
       const supabase = await createClient()
-      // Get the plan
+
       const { data: plan } = await supabase
         .from('subscription_plans')
         .select('*')
-        .eq('id', planId)
+        .eq(isPlanId(planRef) ? 'id' : 'name', planRef)
+        .eq('is_active', true)
         .single()
 
       if (!plan) {
         return { url: null, error: 'Plan not found' }
       }
 
-      const priceId = billingPeriod === 'monthly' 
-        ? plan.stripe_price_id_monthly 
-        : plan.stripe_price_id_yearly
-
+      const priceId = resolvePriceId(plan, billingPeriod)
       if (!priceId) {
         return { url: null, error: 'Price ID not configured' }
       }
@@ -253,7 +267,6 @@ export class SubscriptionService {
       let customerId = subscription?.stripe_customer_id
 
       if (!customerId) {
-        // Get user email
         const { data: { user } } = await supabase.auth.getUser()
         if (!user?.email) {
           return { url: null, error: 'User email not found' }
@@ -265,28 +278,36 @@ export class SubscriptionService {
         })
         customerId = customer.id
 
-        // Save customer ID
-        await supabase
+        // Service role: users may read, but never write, their own subscription row.
+        await supabaseAdminClient()
           .from('subscriptions')
           .update({ stripe_customer_id: customerId })
           .eq('user_id', userId)
       }
 
-      // Create checkout session
-      const session = await stripe.checkout.sessions.create({
+      const base: Stripe.Checkout.SessionCreateParams = {
         customer: customerId,
         mode: 'subscription',
-        payment_method_types: ['card'],
-        line_items: [{
-          price: priceId,
-          quantity: 1,
-        }],
-        success_url: `${process.env.NEXT_PUBLIC_APP_URL}/settings?success=true&tab=subscription`,
-        cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/pricing?canceled=true`,
-        metadata: {
-          user_id: userId,
-          plan_id: planId,
-        }
+        line_items: [{ price: priceId, quantity: 1 }],
+        client_reference_id: userId,
+        allow_promotion_codes: true,
+        metadata: { user_id: userId, plan_id: plan.id },
+        subscription_data: { metadata: { user_id: userId, plan_id: plan.id } },
+      }
+
+      if (options.embedded) {
+        const session = await stripe.checkout.sessions.create({
+          ...base,
+          ui_mode: 'embedded_page',
+          return_url: `${SITE.url}/settings?success=true&tab=subscription&session_id={CHECKOUT_SESSION_ID}`,
+        })
+        return { url: null, clientSecret: session.client_secret }
+      }
+
+      const session = await stripe.checkout.sessions.create({
+        ...base,
+        success_url: `${SITE.url}/settings?success=true&tab=subscription&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${SITE.url}/pricing?canceled=true`,
       })
 
       return { url: session.url }
@@ -307,9 +328,9 @@ export class SubscriptionService {
         return { url: null, error: 'No Stripe customer found' }
       }
 
-      const session = await stripe.billingPortal.sessions.create({
+      const session = await getStripe().billingPortal.sessions.create({
         customer: subscription.stripe_customer_id,
-        return_url: `${process.env.NEXT_PUBLIC_APP_URL}/settings?tab=subscription`,
+        return_url: `${SITE.url}/settings?tab=subscription`,
       })
 
       return { url: session.url }
@@ -399,6 +420,7 @@ export class SubscriptionService {
         console.error('Error creating subscription after checkout:', error)
       } else {
         console.log('✅ Created new subscription for user:', userId)
+        await sendProWelcomeEmail({ userId, sessionId: session.id })
       }
       return
     }
@@ -419,6 +441,7 @@ export class SubscriptionService {
       console.error('Error updating subscription after checkout:', error)
     } else {
       console.log('✅ Updated subscription for user:', userId)
+      await sendProWelcomeEmail({ userId, sessionId: session.id })
     }
   }
 
@@ -427,27 +450,39 @@ export class SubscriptionService {
    */
   private async handleSubscriptionUpdate(stripeSubscription: Stripe.Subscription): Promise<void> {
     const supabase = supabaseAdminClient() // Use admin client to bypass RLS
-    const { data: subscription } = await supabase
+    const customerId = typeof stripeSubscription.customer === 'string' ? stripeSubscription.customer : stripeSubscription.customer.id
+
+    // The subscription event can arrive before checkout.session.completed, so fall
+    // back to the customer id that was saved when checkout was created.
+    let { data: subscription } = await supabase
       .from('subscriptions')
       .select('*')
       .eq('stripe_subscription_id', stripeSubscription.id)
-      .single()
+      .maybeSingle()
+
+    if (!subscription) {
+      const byCustomer = await supabase
+        .from('subscriptions')
+        .select('*')
+        .eq('stripe_customer_id', customerId)
+        .maybeSingle()
+      subscription = byCustomer.data
+    }
 
     if (!subscription) {
       console.error('Subscription not found for Stripe subscription:', stripeSubscription.id)
       return
     }
 
+    const period = periodFromSubscription(stripeSubscription)
+
     const { error } = await supabase
       .from('subscriptions')
       .update({
+        stripe_subscription_id: stripeSubscription.id,
         status: stripeSubscription.status as Subscription['status'],
-        current_period_start: 'current_period_start' in stripeSubscription && typeof stripeSubscription.current_period_start === 'number'
-          ? new Date(stripeSubscription.current_period_start * 1000).toISOString()
-          : null,
-        current_period_end: 'current_period_end' in stripeSubscription && typeof stripeSubscription.current_period_end === 'number'
-          ? new Date(stripeSubscription.current_period_end * 1000).toISOString()
-          : null,
+        current_period_start: period.start,
+        current_period_end: period.end,
         cancel_at_period_end: stripeSubscription.cancel_at_period_end,
         canceled_at: stripeSubscription.canceled_at ? new Date(stripeSubscription.canceled_at * 1000).toISOString() : null,
       })
@@ -505,7 +540,7 @@ export class SubscriptionService {
    */
   private async handlePaymentSucceeded(invoice: Stripe.Invoice): Promise<void> {
     const supabase = supabaseAdminClient() // Use admin client to bypass RLS
-    const subscriptionId = 'subscription' in invoice && typeof invoice.subscription === 'string' ? invoice.subscription : null
+    const subscriptionId = subscriptionIdFromInvoice(invoice)
     if (!subscriptionId) return
 
     const { data: subscription } = await supabase
@@ -532,16 +567,23 @@ export class SubscriptionService {
    */
   private async handlePaymentFailed(invoice: Stripe.Invoice): Promise<void> {
     const supabase = supabaseAdminClient() // Use admin client to bypass RLS
-    const subscriptionId = 'subscription' in invoice && typeof invoice.subscription === 'string' ? invoice.subscription : null
+    const subscriptionId = subscriptionIdFromInvoice(invoice)
     if (!subscriptionId) return
 
-    const { error } = await supabase
+    const { data: updated, error } = await supabase
       .from('subscriptions')
       .update({ status: 'past_due' })
       .eq('stripe_subscription_id', subscriptionId as string)
+      .select('user_id')
+      .maybeSingle()
 
     if (error) {
       console.error('Error updating subscription status to past_due:', error)
+      return
+    }
+
+    if (updated?.user_id && invoice.id) {
+      await sendPaymentFailedEmail({ userId: updated.user_id, invoiceId: invoice.id })
     }
   }
 }

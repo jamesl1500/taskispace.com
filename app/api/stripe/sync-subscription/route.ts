@@ -1,10 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import Stripe from 'stripe'
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-10-29.clover'
-})
+import { supabaseAdminClient } from '@/lib/supabase/auth'
+import { getStripe } from '@/lib/stripe/server'
+import { periodFromSubscription } from '@/lib/stripe/helpers'
 
 /**
  * POST /api/stripe/sync-subscription
@@ -35,11 +33,12 @@ export async function POST() {
     console.log('Syncing subscription for customer:', subscription.stripe_customer_id)
 
     // Get subscriptions from Stripe for this customer
-    const stripeSubscriptions = await stripe.subscriptions.list({
+    const stripeSubscriptions = await getStripe().subscriptions.list({
       customer: subscription.stripe_customer_id,
       limit: 1,
-      status: 'active'
+      status: 'all'
     })
+    stripeSubscriptions.data = stripeSubscriptions.data.filter((s) => s.status === 'active' || s.status === 'trialing')
 
     if (stripeSubscriptions.data.length === 0) {
       return NextResponse.json({ 
@@ -61,23 +60,18 @@ export async function POST() {
       return NextResponse.json({ error: 'Pro plan not found' }, { status: 500 })
     }
 
-    // Update subscription in database
-    const currentPeriodStart = 'current_period_start' in stripeSubscription && typeof stripeSubscription.current_period_start === 'number' 
-      ? new Date(stripeSubscription.current_period_start * 1000).toISOString()
-      : new Date().toISOString()
-    
-    const currentPeriodEnd = 'current_period_end' in stripeSubscription && typeof stripeSubscription.current_period_end === 'number'
-      ? new Date(stripeSubscription.current_period_end * 1000).toISOString()
-      : new Date().toISOString()
+    const period = periodFromSubscription(stripeSubscription)
 
-    const { error: updateError } = await supabase
+    // Verified against Stripe above, so it is safe to write with the service role.
+    const { error: updateError } = await supabaseAdminClient()
       .from('subscriptions')
       .update({
         plan_id: proPlan.id,
         stripe_subscription_id: stripeSubscription.id,
-        status: 'active',
-        current_period_start: currentPeriodStart,
-        current_period_end: currentPeriodEnd,
+        status: stripeSubscription.status,
+        current_period_start: period.start,
+        current_period_end: period.end,
+        cancel_at_period_end: stripeSubscription.cancel_at_period_end,
       })
       .eq('user_id', user.id)
 

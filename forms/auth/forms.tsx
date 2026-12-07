@@ -17,6 +17,7 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert'
 import { AlertCircleIcon } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
+import { safeRedirectPath } from '@/lib/auth/redirect'
 
 import ActivityService from '@/lib/services/activity-service'
 
@@ -39,6 +40,8 @@ export const LoginForm = () => {
     const [error, setError] = useState<string | null>(null)
 
     const router = useRouter()
+    const loginParams = useSearchParams()
+    const sessionExpired = loginParams.get('reason') === 'expired'
 
     // Initialize React Hook Form with Zod schema
     const form = useForm<z.infer<typeof loginFormSchema>>({
@@ -108,7 +111,7 @@ export const LoginForm = () => {
                         await activityService.logActivity('login')
 
                         // Redirect to timeline or intended page
-                        router.push('/timeline')
+                        router.push(safeRedirectPath(loginParams.get('redirectTo')))
                     }
                 }
             } catch (error) {
@@ -125,6 +128,13 @@ export const LoginForm = () => {
 
     return (
         <Form {...form}>
+            {sessionExpired && !error && (
+                <Alert className="mb-4 border-amber-300 bg-amber-50 text-amber-900">
+                    <AlertCircleIcon className="h-4 w-4 mr-2" />
+                    <AlertTitle>Your session expired</AlertTitle>
+                    <AlertDescription>Please sign in again to pick up where you left off.</AlertDescription>
+                </Alert>
+            )}
             {error && (
                 <Alert variant="destructive" className="mb-4">
                     <AlertCircleIcon className="h-4 w-4 mr-2" />
@@ -228,19 +238,7 @@ export const SignupForm = () => {
                     // Handle specific error cases
                     setError(error.message)
                 } else if (signupData.user) {
-                    // Create user profile
-                    const { error: profileError } = await supabase
-                        .from('profiles')
-                        .insert({
-                            id: signupData.user.id,
-                            display_name: data.full_name,
-                        })
-
-                    if (profileError) {
-                        console.error('Profile creation error:', profileError.message)
-                        setError('Error creating user profile')
-                        return
-                    }
+                    // The profile row is created by the on_auth_user_created database trigger.
 
                     // Check if there's an invitation token to accept
                     const invitationToken = sessionStorage.getItem('invitation_token')

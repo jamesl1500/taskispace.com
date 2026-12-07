@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
 import { ProfileUpdatePayload } from '@/types/user'
+import { jsonNoStore } from '@/lib/api/response'
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
@@ -19,10 +20,10 @@ export async function GET(request: NextRequest) {
         .single()
 
       if (error) {
-        return NextResponse.json({ error: error.message }, { status: 404 })
+        return jsonNoStore({ error: error.message }, { status: 404 })
       }
 
-      return NextResponse.json(profile)
+      return jsonNoStore(profile)
     } else if (userId) {
       // Get profile by user ID
       const { data: profile, error } = await supabase
@@ -32,21 +33,21 @@ export async function GET(request: NextRequest) {
         .single()
 
       if (error) {
-        return NextResponse.json({ error: error.message }, { status: 404 })
+        return jsonNoStore({ error: error.message }, { status: 404 })
       }
 
-      return NextResponse.json(profile)
+      return jsonNoStore(profile)
     } else {
       // Get current user's profile
       const { data: { user }, error: authError } = await supabase.auth.getUser()
       
       if (authError) {
         console.error('Auth error in profile API:', authError)
-        return NextResponse.json({ error: 'Authentication error' }, { status: 401 })
+        return jsonNoStore({ error: 'Authentication error' }, { status: 401 })
       }
       
       if (!user) {
-        return NextResponse.json({ error: 'Not authenticated' }, { status: 401 })
+        return jsonNoStore({ error: 'Not authenticated' }, { status: 401 })
       }
 
       const { data: profile, error } = await supabase
@@ -61,18 +62,18 @@ export async function GET(request: NextRequest) {
         if (error.code === 'PGRST116') {
           console.log('No profile found, attempting to create one for user:', user.id)
           // The trigger should have created this, but let's handle the case where it didn't
-          return NextResponse.json({ 
+          return jsonNoStore({ 
             error: 'Profile not found. Please try signing out and signing back in to create your profile.' 
           }, { status: 404 })
         }
-        return NextResponse.json({ error: error.message }, { status: 500 })
+        return jsonNoStore({ error: error.message }, { status: 500 })
       }
 
-      return NextResponse.json(profile)
+      return jsonNoStore(profile)
     }
   } catch (error) {
     console.error('Error fetching profile:', error)
-    return NextResponse.json(
+    return jsonNoStore(
       { error: 'Internal server error' },
       { status: 500 }
     )
@@ -85,7 +86,7 @@ export async function PUT(request: NextRequest) {
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     
     if (authError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return jsonNoStore({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const body: ProfileUpdatePayload = await request.json()
@@ -94,7 +95,7 @@ export async function PUT(request: NextRequest) {
     if (body.user_name) {
       // Check username format
       if (!/^[a-zA-Z0-9_-]{3,30}$/.test(body.user_name)) {
-        return NextResponse.json(
+        return jsonNoStore(
           { error: 'Username must be 3-30 characters long and contain only letters, numbers, underscores, and hyphens' },
           { status: 400 }
         )
@@ -109,11 +110,11 @@ export async function PUT(request: NextRequest) {
         .single()
 
       if (checkError && checkError.code !== 'PGRST116') {
-        return NextResponse.json({ error: 'Error checking username availability' }, { status: 500 })
+        return jsonNoStore({ error: 'Error checking username availability' }, { status: 500 })
       }
 
       if (existingProfile) {
-        return NextResponse.json({ error: 'Username is already taken' }, { status: 409 })
+        return jsonNoStore({ error: 'Username is already taken' }, { status: 409 })
       }
     }
 
@@ -126,13 +127,13 @@ export async function PUT(request: NextRequest) {
       .single()
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 })
+      return jsonNoStore({ error: error.message }, { status: 400 })
     }
 
-    return NextResponse.json(profile)
+    return jsonNoStore(profile)
   } catch (error) {
     console.error('Error updating profile:', error)
-    return NextResponse.json(
+    return jsonNoStore(
       { error: 'Internal server error' },
       { status: 500 }
     )

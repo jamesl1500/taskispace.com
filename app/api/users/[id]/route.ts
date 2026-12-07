@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { UserService } from '@/lib/services/user-service'
 
 interface RouteParams {
   params: Promise<{
@@ -24,8 +23,12 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: 'User ID is required' }, { status: 400 })
     }
 
-    const userService = new UserService()
-    const profile = await userService.getUserById(userId)
+    // Profiles are readable by any signed-in user (RLS), so no admin client is needed.
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('id, display_name, user_name, avatar_url, created_at')
+      .eq('id', userId)
+      .maybeSingle()
 
     if (!profile) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
@@ -34,8 +37,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     // Return safe user data from profiles table
     return NextResponse.json({
       id: profile.id,
-      email: profile.email,
-      display_name: profile.display_name || profile.username || profile.email?.split('@')[0] || 'User',
+      display_name: profile.display_name || profile.user_name || 'User',
       avatar_url: profile.avatar_url,
       created_at: profile.created_at
     })

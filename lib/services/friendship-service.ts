@@ -6,6 +6,7 @@
  * @module services/friendship-service
  */
 import { createClient } from '@/lib/supabase/server'
+import { sendNudgeEmail } from '@/lib/email/notify'
 import type { Nudge, FriendRequest, FriendWithStats } from '@/types/friendships'
 
 export class FriendshipService {
@@ -492,6 +493,18 @@ export class FriendshipService {
       console.error('Error sending nudge:', error)
       throw new Error(`Failed to send nudge: ${error.message}`)
     }
+
+    // Best-effort email; sendNudgeEmail never throws and respects the recipient's preferences.
+    const fromProfile = nudge.from_user_profile as { display_name?: string | null; user_name?: string | null } | null
+    const nudgedTask = nudge.task as { id: string; title: string } | null
+    await sendNudgeEmail({
+      toUserId: friendId,
+      fromName: fromProfile?.display_name || fromProfile?.user_name || 'A friend',
+      taskId: nudgedTask?.id ?? taskId ?? null,
+      taskTitle: nudgedTask?.title ?? null,
+      message: message ?? null,
+      nudgeId: nudge.id,
+    })
 
     return nudge
   }

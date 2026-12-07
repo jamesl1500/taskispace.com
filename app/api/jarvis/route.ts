@@ -6,7 +6,7 @@
  * and returns AI-generated replies with conversation history.
  * 
  * Token optimization strategies:
- * - Uses gpt-4o-mini (60% cheaper than gpt-3.5-turbo)
+ * - Uses Claude Sonnet 5.5 at low effort
  * - Sliding window: Only last N messages sent for context
  * - Persistent storage: Conversations saved in database
  * - Token tracking: Monitor usage per message

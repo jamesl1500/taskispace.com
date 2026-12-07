@@ -14,7 +14,6 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { UserService } from '@/lib/services/user-service'
 import Image from 'next/image'
 import { AvatarImage } from '@/components/ui/avatar'
 
@@ -24,13 +23,13 @@ interface UserAvatarProps {
 }
 
 export default function UserAvatar({ userId, size = 40 }: UserAvatarProps) {
-  const us = new UserService()
   const { data: user, isLoading, error } = useQuery({
     queryKey: ['user', userId],
     queryFn: async () => {
       if (!userId) return null
-      const { user } = await us.getUserById(userId)
-      return user
+      const response = await fetch(`/api/users/${userId}`)
+      if (!response.ok) throw new Error('Failed to load user')
+      return (await response.json()) as { display_name?: string; avatar_url?: string | null }
     }
   })
 
@@ -56,7 +55,6 @@ export default function UserAvatar({ userId, size = 40 }: UserAvatarProps) {
       width={size}
       height={size}
       className="rounded-full object-cover"
-      unoptimized
     />
   )
 }

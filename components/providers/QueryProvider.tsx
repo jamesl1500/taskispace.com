@@ -17,21 +17,19 @@ interface QueryProviderProps {
 }
 
 export default function QueryProvider({ children }: QueryProviderProps) {
-  // Create a new QueryClient instance for each provider instance
-  // This ensures that each client-side navigation creates a fresh client
-  const [queryClient] = useState(() => new QueryClient({
-    defaultOptions: {
-      queries: {
-        // With SSR, we usually want to set some default stale time
-        // above 0 to avoid refetching immediately on the client
-        staleTime: 60 * 1000, // 1 minute
-        retry: (failureCount) => {
-          // Retry up to 3 times for any errors
-          return failureCount < 3
-        }
-      }
-    }
-  }))
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 60 * 1000, // 1 minute
+            refetchOnWindowFocus: false,
+            refetchOnReconnect: true,
+            retry: (failureCount) => failureCount < 3,
+          },
+        },
+      })
+  )
 
   return (
     <QueryClientProvider client={queryClient}>

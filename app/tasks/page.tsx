@@ -111,8 +111,8 @@ export default function TasksPage() {
 
   if (loading || isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 p-6">
-        <div className="max-w-7xl mx-auto">
+      <div>
+        <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
           <div className="animate-pulse space-y-6">
             <div className="h-8 bg-slate-200 dark:bg-slate-700 rounded w-1/3"></div>
             <div className="space-y-4">
@@ -162,22 +162,23 @@ export default function TasksPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 p-6">
+    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-700 via-pink-700 to-orange-700 bg-clip-text text-transparent mb-2">
+          <p className="eyebrow mb-3">Across every board</p>
+          <h1 className="font-display text-4xl text-ink sm:text-5xl">
             All Tasks
           </h1>
-          <p className="text-gray-700 dark:text-slate-400">
+          <p className="mt-2 text-ink-soft">
             View and manage all your tasks across workspaces
           </p>
         </div>
 
         {/* Filters */}
-        <Card className="mb-6 border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg">
+        <Card className="mb-6">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <Search className="h-5 w-5 text-purple-600" />
+              <Search className="h-5 w-5 text-orbit" />
               Filter & Search
             </CardTitle>
           </CardHeader>
@@ -198,7 +199,7 @@ export default function TasksPage() {
               <Select value={filters.status || "all"} onValueChange={(value) => 
                 setFilters(prev => ({ ...prev, status: value === "all" ? undefined : value as TaskStatus }))
               }>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Filter by status">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -213,7 +214,7 @@ export default function TasksPage() {
               <Select value={filters.priority || "all"} onValueChange={(value) => 
                 setFilters(prev => ({ ...prev, priority: value === "all" ? undefined : value as TaskPriority }))
               }>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Filter by priority">
                   <SelectValue placeholder="All Priorities" />
                 </SelectTrigger>
                 <SelectContent>
@@ -236,7 +237,7 @@ export default function TasksPage() {
                   }))
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Sort tasks">
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent>
@@ -268,9 +269,9 @@ export default function TasksPage() {
         {/* Tasks List */}
         <div className="space-y-4 flex flex-row flex-wrap gap-4">
           {filteredAndSortedTasks.length === 0 ? (
-            <Card className="border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg w-full">
+            <Card className="w-full">
               <CardContent className="py-12 text-center">
-                <CheckCircle className="h-12 w-12 text-purple-400 mx-auto mb-4" />
+                <CheckCircle className="h-12 w-12 text-orbit mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
                   No tasks found
                 </h3>
@@ -280,18 +281,18 @@ export default function TasksPage() {
                     : "You don't have any tasks yet."}
                 </p>
                 <Link href="/workspaces">
-                  <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white">View Workspaces</Button>
+                  <Button className="bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10">View Workspaces</Button>
                 </Link>
               </CardContent>
             </Card>
           ) : (
             filteredAndSortedTasks.map((task) => (
-              <Card key={task.id} className="hover:shadow-xl transition-all border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg flex-1">
+              <Card key={task.id} className="hover:shadow-xl transition-all border-ink/15 bg-white/80 backdrop-blur-sm shadow-lg flex-1">
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between">
                     <div className="flex items-start space-x-4 flex-1">
                       {/* Checkbox */}
-                      <Checkbox
+                      <Checkbox aria-label="Mark task complete"
                         checked={task.status === TaskStatus.COMPLETED}
                         onCheckedChange={() => handleToggleTaskStatus(task)}
                         className="mt-1"

@@ -97,7 +97,7 @@ export const useConversationMessages = (
       return data.messages;
     },
     enabled: !!conversationId && !loading && !!user?.id,
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
   });
 };
 

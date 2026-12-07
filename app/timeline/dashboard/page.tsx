@@ -150,7 +150,7 @@ export default function DashboardPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 flex items-center justify-center">
         <Card className="max-w-md mx-auto">
           <CardContent className="pt-6 text-center">
             <p className="mb-4">Please log in to view your dashboard</p>
@@ -443,15 +443,15 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900">
+    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900">
       <div className="mx-auto space-y-6">
         {/* Header with Reset Button */}
         <div className="flex justify-between items-center">
           <div>
-            <h2 className="text-4xl font-bold tracking-tight bg-gradient-to-r from-purple-700 via-pink-700 to-orange-700 bg-clip-text text-transparent mb-2">Your Dashboard</h2>
+            <h2 className="text-4xl tracking-tight font-display text-ink mb-2">Your Dashboard</h2>
             <p className="text-gray-600 dark:text-gray-400">Drag and drop cards to customize your layout</p>
           </div>
-          <Button variant="outline" size="sm" onClick={resetCardOrder} className="border-purple-200 hover:bg-purple-50 dark:hover:bg-purple-950">
+          <Button variant="outline" size="sm" onClick={resetCardOrder} className="border-ink/15 hover:bg-paper-deep dark:hover:bg-purple-950">
             <RotateCcw className="mr-2 h-4 w-4" />
             Reset Layout
           </Button>
@@ -459,7 +459,7 @@ export default function DashboardPage() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Card className="border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg hover:shadow-xl transition-shadow">
+          <Card className="transition-transform hover:-translate-y-0.5">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Tasks</CardTitle>
             <ListTodo className="h-4 w-4 text-muted-foreground" />
@@ -472,7 +472,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-          <Card className="border-pink-100 bg-white/80 backdrop-blur-sm shadow-lg hover:shadow-xl transition-shadow">
+          <Card className="transition-transform hover:-translate-y-0.5">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Completed Today</CardTitle>
               <CheckCircle2 className="h-4 w-4 text-green-600" />
@@ -485,7 +485,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className={`${overdueTasks.length > 0 ? "border-red-200 dark:border-red-900" : "border-orange-100"} bg-white/80 backdrop-blur-sm shadow-lg hover:shadow-xl transition-shadow`}>
+          <Card className={`${overdueTasks.length > 0 ? "border-red-200 dark:border-red-900" : "border-ink/15"} bg-white/80 backdrop-blur-sm shadow-lg hover:shadow-xl transition-shadow`}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Overdue</CardTitle>
               <AlertTriangle className={`h-4 w-4 ${overdueTasks.length > 0 ? 'text-red-600' : 'text-muted-foreground'}`} />
@@ -498,7 +498,7 @@ export default function DashboardPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-purple-100 bg-white/80 backdrop-blur-sm shadow-lg hover:shadow-xl transition-shadow">
+          <Card className="transition-transform hover:-translate-y-0.5">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Completion Rate</CardTitle>
               <Target className="h-4 w-4 text-muted-foreground" />

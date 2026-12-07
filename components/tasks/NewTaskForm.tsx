@@ -11,34 +11,41 @@
 
 import React, { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { Loader2, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { TaskPriority, TaskStatus } from '@/types/tasks'
+import { newTaskFormSchema, type NewTaskFormValues } from '@/forms/task/schema'
 
 export const NewTaskForm: React.FC = () => {
   const router = useRouter()
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [workspaces, setWorkspaces] = useState<Array<{ id: string; name: string }>>([])
   const [lists, setLists] = useState<Array<{ id: string; name: string }>>([])
   const [isLoadingWorkspaces, setIsLoadingWorkspaces] = useState(true)
   const [isLoadingLists, setIsLoadingLists] = useState(false)
 
-  // Form fields
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [dueDate, setDueDate] = useState('')
-  const [priority, setPriority] = useState<string>(TaskPriority.MEDIUM)
-  const [status, setStatus] = useState<string>(TaskStatus.TODO)
-  const [workspaceId, setWorkspaceId] = useState('')
-  const [listId, setListId] = useState('')
+  const form = useForm<NewTaskFormValues>({
+    resolver: zodResolver(newTaskFormSchema),
+    defaultValues: {
+      workspace_id: '',
+      list_id: '',
+      title: '',
+      description: '',
+      status: 'todo',
+      priority: 'medium',
+      due_date: '',
+    },
+  })
+  const workspaceId = form.watch('workspace_id')
+  const isSubmitting = form.formState.isSubmitting
 
   // Load workspaces on mount
   useEffect(() => {
@@ -62,7 +69,6 @@ export const NewTaskForm: React.FC = () => {
   useEffect(() => {
     if (!workspaceId) {
       setLists([])
-      setListId('')
       return
     }
 
@@ -83,38 +89,21 @@ export const NewTaskForm: React.FC = () => {
     fetchLists()
   }, [workspaceId])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const onSubmit = async (values: NewTaskFormValues) => {
     setError('')
-
-    // Validation
-    if (!title.trim()) {
-      setError('Task title is required')
-      return
-    }
-    if (!workspaceId) {
-      setError('Please select a workspace')
-      return
-    }
-    if (!listId) {
-      setError('Please select a list')
-      return
-    }
-
-    setIsSubmitting(true)
 
     try {
       const response = await fetch('/api/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          title: title.trim(),
-          description: description.trim() || undefined,
-          status,
-          priority,
-          workspace_id: workspaceId,
-          list_id: listId,
-          due_date: dueDate || undefined,
+          title: values.title.trim(),
+          description: values.description?.trim() || undefined,
+          status: values.status,
+          priority: values.priority,
+          workspace_id: values.workspace_id,
+          list_id: values.list_id,
+          due_date: values.due_date || undefined,
         }),
       })
 
@@ -139,15 +128,12 @@ export const NewTaskForm: React.FC = () => {
         icon: <CheckCircle2 className="w-4 h-4" />,
       })
 
-      // Redirect to the task detail page or list
       router.push(`/tasks/${data.id}`)
     } catch (err) {
       console.error('Error creating task:', err)
       const errorMessage = err instanceof Error ? err.message : 'Failed to create task'
       setError(errorMessage)
       toast.error(errorMessage)
-    } finally {
-      setIsSubmitting(false)
     }
   }
 
@@ -155,182 +141,205 @@ export const NewTaskForm: React.FC = () => {
     <Card>
       <CardHeader>
         <CardTitle>Task Details</CardTitle>
-        <CardDescription>
-          Fill in the details below to create a new task
-        </CardDescription>
+        <CardDescription>Fill in the details below to create a new task</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {error && (
-            <Alert variant="destructive">
-              <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-
-          {/* Workspace Selection */}
-          <div className="space-y-2">
-            <Label htmlFor="workspace">Workspace *</Label>
-            <Select
-              value={workspaceId}
-              onValueChange={setWorkspaceId}
-              disabled={isLoadingWorkspaces || isSubmitting}
-            >
-              <SelectTrigger id="workspace">
-                <SelectValue placeholder="Select a workspace" />
-              </SelectTrigger>
-              <SelectContent>
-                {isLoadingWorkspaces ? (
-                  <SelectItem value="loading" disabled>
-                    Loading workspaces...
-                  </SelectItem>
-                ) : workspaces.length === 0 ? (
-                  <SelectItem value="none" disabled>
-                    No workspaces available
-                  </SelectItem>
-                ) : (
-                  workspaces.map((workspace) => (
-                    <SelectItem key={workspace.id} value={workspace.id}>
-                      {workspace.name}
-                    </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* List Selection */}
-          <div className="space-y-2">
-            <Label htmlFor="list">List *</Label>
-            <Select
-              value={listId}
-              onValueChange={setListId}
-              disabled={!workspaceId || isLoadingLists || isSubmitting}
-            >
-              <SelectTrigger id="list">
-                <SelectValue placeholder="Select a list" />
-              </SelectTrigger>
-              <SelectContent>
-                {isLoadingLists ? (
-                  <SelectItem value="loading" disabled>
-                    Loading lists...
-                  </SelectItem>
-                ) : lists.length === 0 ? (
-                  <SelectItem value="none" disabled>
-                    {workspaceId ? 'No lists in this workspace' : 'Select a workspace first'}
-                  </SelectItem>
-                ) : (
-                  lists.map((list) => (
-                    <SelectItem key={list.id} value={list.id}>
-                      {list.name}
-                    </SelectItem>
-                  ))
-                )}
-              </SelectContent>
-            </Select>
-            {workspaceId && lists.length === 0 && !isLoadingLists && (
-              <p className="text-sm text-muted-foreground">
-                No lists found. Create a list in this workspace first.
-              </p>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
+            {error && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
             )}
-          </div>
 
-          {/* Title */}
-          <div className="space-y-2">
-            <Label htmlFor="title">Title *</Label>
-            <Input
-              id="title"
-              placeholder="Enter task title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              disabled={isSubmitting}
-              maxLength={255}
-              required
+            <FormField
+              control={form.control}
+              name="workspace_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Workspace</FormLabel>
+                  <Select
+                    value={field.value}
+                    onValueChange={(value) => {
+                      field.onChange(value)
+                      form.setValue('list_id', '')
+                    }}
+                    disabled={isLoadingWorkspaces || isSubmitting}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select a workspace" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {isLoadingWorkspaces ? (
+                        <SelectItem value="loading" disabled>Loading workspaces...</SelectItem>
+                      ) : workspaces.length === 0 ? (
+                        <SelectItem value="none" disabled>No workspaces available</SelectItem>
+                      ) : (
+                        workspaces.map((workspace) => (
+                          <SelectItem key={workspace.id} value={workspace.id}>
+                            {workspace.name}
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
 
-          {/* Description */}
-          <div className="space-y-2">
-            <Label htmlFor="description">Description</Label>
-            <Textarea
-              id="description"
-              placeholder="Enter task description (optional)"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              disabled={isSubmitting}
-              rows={4}
-              className="resize-none"
+            <FormField
+              control={form.control}
+              name="list_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>List</FormLabel>
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={!workspaceId || isLoadingLists || isSubmitting}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select a list" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {isLoadingLists ? (
+                        <SelectItem value="loading" disabled>Loading lists...</SelectItem>
+                      ) : lists.length === 0 ? (
+                        <SelectItem value="none" disabled>
+                          {workspaceId ? 'No lists in this workspace' : 'Select a workspace first'}
+                        </SelectItem>
+                      ) : (
+                        lists.map((list) => (
+                          <SelectItem key={list.id} value={list.id}>
+                            {list.name}
+                          </SelectItem>
+                        ))
+                      )}
+                    </SelectContent>
+                  </Select>
+                  {workspaceId && lists.length === 0 && !isLoadingLists && (
+                    <p className="text-sm text-muted-foreground">No lists found. Create a list in this workspace first.</p>
+                  )}
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Status */}
-            <div className="space-y-2">
-              <Label htmlFor="status">Status</Label>
-              <Select value={status} onValueChange={setStatus} disabled={isSubmitting}>
-                <SelectTrigger id="status">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={TaskStatus.TODO}>To Do</SelectItem>
-                  <SelectItem value={TaskStatus.IN_PROGRESS}>In Progress</SelectItem>
-                  <SelectItem value={TaskStatus.IN_REVIEW}>In Review</SelectItem>
-                  <SelectItem value={TaskStatus.COMPLETED}>Completed</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Title</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter task title" maxLength={200} disabled={isSubmitting} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-            {/* Priority */}
-            <div className="space-y-2">
-              <Label htmlFor="priority">Priority</Label>
-              <Select value={priority} onValueChange={setPriority} disabled={isSubmitting}>
-                <SelectTrigger id="priority">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={TaskPriority.LOW}>Low</SelectItem>
-                  <SelectItem value={TaskPriority.MEDIUM}>Medium</SelectItem>
-                  <SelectItem value={TaskPriority.HIGH}>High</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Enter task description (optional)" rows={4} className="resize-none" disabled={isSubmitting} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-            {/* Due Date */}
-            <div className="space-y-2">
-              <Label htmlFor="dueDate">Due Date</Label>
-              <Input
-                id="dueDate"
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                disabled={isSubmitting}
-                min={new Date().toISOString().split('T')[0]}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Status</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange} disabled={isSubmitting}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="todo">To Do</SelectItem>
+                        <SelectItem value="in_progress">In Progress</SelectItem>
+                        <SelectItem value="in_review">In Review</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="priority"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Priority</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange} disabled={isSubmitting}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="low">Low</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="high">High</SelectItem>
+                        <SelectItem value="urgent">Urgent</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="due_date"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Due date</FormLabel>
+                    <FormControl>
+                      <Input type="date" disabled={isSubmitting} min={new Date().toISOString().split('T')[0]} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
             </div>
-          </div>
 
-          {/* Form Actions */}
-          <div className="flex items-center justify-end gap-4 pt-4 border-t">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.back()}
-              disabled={isSubmitting}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Creating...
-                </>
-              ) : (
-                'Create Task'
-              )}
-            </Button>
-          </div>
-        </form>
+            <div className="flex items-center justify-end gap-4 border-t pt-4">
+              <Button type="button" variant="outline" onClick={() => router.back()} disabled={isSubmitting}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  'Create Task'
+                )}
+              </Button>
+            </div>
+          </form>
+        </Form>
       </CardContent>
     </Card>
   )

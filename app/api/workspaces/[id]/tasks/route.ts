@@ -31,17 +31,18 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       .from('workspaces')
       .select('id')
       .eq('id', resolvedParams.id)
-      .eq('owner_id', user.id)
       .single()
 
     if (workspaceError || !workspace) {
       return NextResponse.json({ error: 'Workspace not found or access denied' }, { status: 404 })
     }
 
+    // Tasks belong to lists, and lists to workspaces
+    const { data: workspaceLists } = await supabase.from('lists').select('id').eq('workspace_id', resolvedParams.id)
     let query = supabase
       .from('tasks')
       .select('*')
-      .eq('workspace_id', resolvedParams.id)
+      .in('list_id', (workspaceLists || []).map((l) => l.id))
 
     // Apply filters
     if (search) {
@@ -54,7 +55,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       query = query.eq('priority', priority)
     }
     if (assignee) {
-      query = query.eq('assignee_id', assignee)
+      query = query.eq('assignee', assignee)
     }
 
     // Apply sorting
@@ -98,7 +99,6 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       .from('workspaces')
       .select('id')
       .eq('id', resolvedParams.id)
-      .eq('owner_id', user.id)
       .single()
 
     if (workspaceError || !workspace) {
@@ -112,16 +112,31 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: 'Task title is required' }, { status: 400 })
     }
 
+    // A task lives in a list: use the requested one, or the workspace's first list
+    let listId = (body as { list_id?: string }).list_id
+    if (!listId) {
+      const { data: firstList } = await supabase
+        .from('lists')
+        .select('id')
+        .eq('workspace_id', resolvedParams.id)
+        .order('created_at', { ascending: true })
+        .limit(1)
+        .maybeSingle()
+      listId = firstList?.id
+    }
+    if (!listId) {
+      return NextResponse.json({ error: 'Create a list in this workspace first' }, { status: 400 })
+    }
+
     const taskData = {
       title: body.title.trim(),
       description: body.description?.trim() || null,
       status: body.status || 'todo',
       priority: body.priority || 'medium',
-      workspace_id: resolvedParams.id,
-      assignee_id: body.assignee_id || null,
+      list_id: listId,
+      assignee: body.assignee_id || null,
       created_by: user.id,
       due_date: body.due_date || null,
-      tags: body.tags || []
     }
 
     const { data: task, error } = await supabase

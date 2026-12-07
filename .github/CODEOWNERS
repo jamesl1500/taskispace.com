@@ -1,0 +1,7 @@
+# Changes to build/CI/config surfaces need an explicit owner review.
+/.github/            @jamesl1500
+/scripts/            @jamesl1500
+/postcss.config.mjs  @jamesl1500
+/next.config.ts      @jamesl1500
+/proxy.ts            @jamesl1500
+/package.json        @jamesl1500

@@ -3,8 +3,8 @@
  * Configures global mocks and test environment for the entire test suite
  */
 
-import '@testing-library/jest-dom'
-import { beforeAll, vi } from 'vitest'
+import '@testing-library/jest-dom/vitest'
+import { vi } from 'vitest'
 
 // ============================================================================
 // Next.js Mocks
@@ -123,11 +123,9 @@ vi.mock('@tanstack/react-query', () => ({
 // Browser API Mocks
 // ============================================================================
 
-beforeAll(() => {
-  // Mock ResizeObserver
-  global.ResizeObserver = vi.fn().mockImplementation(() => ({
-    observe: vi.fn(),
-    unobserve: vi.fn(),
-    disconnect: vi.fn(),
-  }))
-})
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+global.ResizeObserver = ResizeObserverStub as unknown as typeof ResizeObserver

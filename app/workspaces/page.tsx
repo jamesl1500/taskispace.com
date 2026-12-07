@@ -93,10 +93,10 @@ export default function WorkspacesPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:bg-gray-900 p-6">
+      <div>
         <div className="max-w-7xl mx-auto">
           <div className="animate-pulse space-y-6">
-            <div className="h-8 bg-purple-200 dark:bg-slate-700 rounded w-1/3"></div>
+            <div className="h-8 bg-paper-deep dark:bg-slate-700 rounded w-1/3"></div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="h-48 bg-slate-200 dark:bg-slate-700 rounded-lg"></div>
@@ -110,7 +110,7 @@ export default function WorkspacesPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center">
+      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center">
         <Card className="w-full max-w-md">
           <CardHeader>
             <CardTitle>Access Denied</CardTitle>
@@ -130,25 +130,23 @@ export default function WorkspacesPage() {
 
   const handleCreateWorkspace = async () => {
     try {
-      // TODO: Replace with actual API call
-      const newWorkspace: Workspace = {
+      const payload = {
         ...createForm,
         owner_id: user!.id,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
       }
 
       const response = await fetch('/api/workspaces', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newWorkspace)
+        body: JSON.stringify(payload)
       })
 
       if (!response.ok) {
         throw new Error('Failed to create workspace')
       }
 
-      setWorkspaces(prev => [...prev, newWorkspace])
+      const created: Workspace = await response.json()
+      setWorkspaces(prev => [...prev, created])
       setCreateForm({ name: '', description: '', color: '#3b82f6', owner_id: user!.id })
       setIsCreateModalOpen(false)
     } catch (error) {
@@ -159,7 +157,6 @@ export default function WorkspacesPage() {
   const handleEditWorkspace = async () => {
     if (!editingWorkspace) return
     try {
-      // TODO: Replace with actual API call
       const updatedWorkspace = {
         ...editingWorkspace,
         ...editForm,
@@ -191,7 +188,6 @@ export default function WorkspacesPage() {
   const handleDeleteWorkspace = async (workspace: Workspace) => {
     if (!confirm(`Are you sure you want to delete "${workspace.name}"? This action cannot be undone.`)) return
     try {
-      // TODO: Replace with actual API call
       const response = await fetch(`/api/workspaces/${workspace.id}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' }
@@ -221,21 +217,22 @@ export default function WorkspacesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 p-6">
+      <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 space-y-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-700 via-pink-700 to-orange-700 bg-clip-text text-transparent">
+            <p className="eyebrow mb-3">Your boards</p>
+          <h1 className="font-display text-4xl text-ink sm:text-5xl">
               Workspaces
             </h1>
-            <p className="text-gray-700 dark:text-slate-400">
+            <p className="mt-2 text-ink-soft">
               Organize your tasks into focused workspaces
             </p>
           </div>
           <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-lg">
+              <Button className="bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10 shadow-lg">
                 <Plus className="h-4 w-4 mr-2" />
                 Create Workspace
               </Button>
@@ -294,10 +291,10 @@ export default function WorkspacesPage() {
         </div>
 
         {/* Filters and Search */}
-        <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-white/80 backdrop-blur-sm dark:bg-slate-800 p-4 rounded-lg border border-purple-100 shadow-lg">
+        <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-white/80 backdrop-blur-sm dark:bg-slate-800 p-4 rounded-lg border border-ink/15 shadow-lg">
           <div className="flex-1 max-w-md">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-purple-500" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-orbit" />
               <Input
                 placeholder="Search workspaces..."
                 value={filters.search}
@@ -314,7 +311,7 @@ export default function WorkspacesPage() {
                 setFilters(prev => ({...prev, sortBy: sortBy as WorkspaceFilters['sortBy'], sortOrder: sortOrder as WorkspaceFilters['sortOrder']}))
               }}
             >
-              <SelectTrigger className="w-48">
+              <SelectTrigger aria-label="Sort workspaces" className="w-48">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>
@@ -353,7 +350,7 @@ export default function WorkspacesPage() {
         {!isLoading && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {workspaces.map((workspace) => (
-              <Card key={workspace.id} className="hover:shadow-xl transition-all border-purple-100 bg-white/80 backdrop-blur-sm group hover:scale-105">
+              <Card key={workspace.id} className="hover:shadow-xl transition-all border-ink/15 bg-white/80 backdrop-blur-sm group hover:scale-105">
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
@@ -365,7 +362,7 @@ export default function WorkspacesPage() {
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm">
+                        <Button variant="ghost" size="sm" aria-label={`Actions for ${workspace.name}`}>
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>

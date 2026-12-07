@@ -8,6 +8,16 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+  --color-ink: #101828;
+  --color-ink-soft: #344054;
+  --color-paper: #faf7f2;
+  --color-paper-deep: #f1ebe0;
+  --color-signal: #ff5b3a;
+  --color-signal-deep: #c4381b;
+  --color-orbit: #5b4bff;
+  --color-mint: #2dd4a7;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -44,38 +54,38 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.147 0.004 49.25);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.147 0.004 49.25);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.147 0.004 49.25);
-  --primary: oklch(0.216 0.006 56.043);
-  --primary-foreground: oklch(0.985 0.001 106.423);
-  --secondary: oklch(0.97 0.001 106.424);
-  --secondary-foreground: oklch(0.216 0.006 56.043);
-  --muted: oklch(0.97 0.001 106.424);
-  --muted-foreground: oklch(0.553 0.013 58.071);
-  --accent: oklch(0.97 0.001 106.424);
-  --accent-foreground: oklch(0.216 0.006 56.043);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.923 0.003 48.717);
-  --input: oklch(0.923 0.003 48.717);
-  --ring: oklch(0.709 0.01 56.259);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0.001 106.423);
-  --sidebar-foreground: oklch(0.147 0.004 49.25);
-  --sidebar-primary: oklch(0.216 0.006 56.043);
-  --sidebar-primary-foreground: oklch(0.985 0.001 106.423);
-  --sidebar-accent: oklch(0.97 0.001 106.424);
-  --sidebar-accent-foreground: oklch(0.216 0.006 56.043);
-  --sidebar-border: oklch(0.923 0.003 48.717);
-  --sidebar-ring: oklch(0.709 0.01 56.259);
+  --radius: 1rem;
+  --background: #faf7f2;
+  --foreground: #101828;
+  --card: #ffffff;
+  --card-foreground: #101828;
+  --popover: #ffffff;
+  --popover-foreground: #101828;
+  --primary: #101828;
+  --primary-foreground: #faf7f2;
+  --secondary: #f1ebe0;
+  --secondary-foreground: #101828;
+  --muted: #f1ebe0;
+  --muted-foreground: #475467;
+  --accent: #f1ebe0;
+  --accent-foreground: #101828;
+  --destructive: #d92d20;
+  --border: rgb(16 24 40 / 0.10);
+  --input: rgb(16 24 40 / 0.15);
+  --ring: #5b4bff;
+  --chart-1: #ff5b3a;
+  --chart-2: #5b4bff;
+  --chart-3: #2dd4a7;
+  --chart-4: #101828;
+  --chart-5: #f5b942;
+  --sidebar: rgb(255 255 255 / 0.6);
+  --sidebar-foreground: #101828;
+  --sidebar-primary: #ff5b3a;
+  --sidebar-primary-foreground: #101828;
+  --sidebar-accent: #faf7f2;
+  --sidebar-accent-foreground: #101828;
+  --sidebar-border: rgb(16 24 40 / 0.08);
+  --sidebar-ring: #5b4bff;
 }
 
 .dark {
@@ -118,5 +128,63 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Soft color washes + a faint dot grid give the app depth without noise. */
+    background-image:
+      radial-gradient(60rem 36rem at 105% -10%, rgb(91 75 255 / 0.16), transparent 60%),
+      radial-gradient(48rem 30rem at -10% 0%, rgb(255 91 58 / 0.14), transparent 60%),
+      radial-gradient(42rem 28rem at 50% 115%, rgb(45 212 167 / 0.16), transparent 60%),
+      radial-gradient(rgb(16 24 40 / 0.07) 1px, transparent 1px);
+    background-size: auto, auto, auto, 22px 22px;
+    background-attachment: fixed;
   }
 }
+
+/* ---------- Marketing site ---------- */
+@keyframes mk-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes mk-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes mk-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.mk-float { animation: mk-float 6s ease-in-out infinite; }
+.mk-float-delay { animation: mk-float 7s ease-in-out -2s infinite; }
+.mk-rise { animation: mk-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.mk-orbit-spin { animation: mk-orbit 40s linear infinite; }
+
+.mk-grain {
+  background-image: radial-gradient(rgba(16, 24, 40, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-float, .mk-float-delay, .mk-rise, .mk-orbit-spin { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- Kanbanflo signature ---------- */
+/* Serif display type: calmer weight and tighter tracking than the sans it replaced. */
+.font-display { font-weight: 600; letter-spacing: -0.02em; }
+.font-display em, .accent-serif { font-style: italic; font-weight: 500; color: var(--color-signal-deep); }
+
+/* The "flow line": four lane colors, the brand's answer to a divider. */
+.flow-line {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff5b3a 0 25%, #f5b942 25% 50%, #2dd4a7 50% 75%, #5b4bff 75% 100%);
+}
+.flow-line-soft { opacity: 0.55; height: 2px; }
+
+/* Tiny tracked eyebrow with a lane-colored dot. */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.eyebrow::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 999px; background: var(--color-signal); box-shadow: 0.7rem 0 0 var(--color-orbit), 1.4rem 0 0 var(--color-mint); margin-right: 1.4rem; }

@@ -1,6 +1,13 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import {
+  settingsProfileSchema, settingsEmailSchema, settingsPasswordSchema,
+  type SettingsProfileValues, type SettingsEmailValues, type SettingsPasswordValues,
+} from '@/forms/settings/schema'
 import { useAuthWithProfile } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -40,27 +47,29 @@ export default function SettingsPage() {
   const { user, profile, loading } = useAuthWithProfile()
   const supabase = createClient()
 
-  // Profile form state
-  const [profileForm, setProfileForm] = useState({
-    display_name: '',
-    user_name: '',
-    bio: ''
+  // Profile form
+  const profileForm = useForm<SettingsProfileValues>({
+    resolver: zodResolver(settingsProfileSchema),
+    defaultValues: { display_name: '', user_name: '', bio: '' },
   })
+  const profileValues = profileForm.watch()
 
   // Avatar state
   const [avatarFile, setAvatarFile] = useState<File | null>(null)
   const [avatarPreview, setAvatarPreview] = useState<string>('')
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
 
-  // Email state
+  // Email form
   const [email, setEmail] = useState('')
-  const [newEmail, setNewEmail] = useState('')
+  const emailForm = useForm<SettingsEmailValues>({
+    resolver: zodResolver(settingsEmailSchema),
+    defaultValues: { email: '' },
+  })
 
-  // Password state
-  const [passwordForm, setPasswordForm] = useState({
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: ''
+  // Password form
+  const passwordForm = useForm<SettingsPasswordValues>({
+    resolver: zodResolver(settingsPasswordSchema),
+    defaultValues: { password: '', confirm_password: '' },
   })
 
   // Notification settings
@@ -99,22 +108,36 @@ export default function SettingsPage() {
   // Initialize form data
   useEffect(() => {
     if (profile) {
-      setProfileForm({
+      profileForm.reset({
         display_name: profile.display_name || '',
         user_name: profile.user_name || '',
-        bio: profile.bio || ''
+        bio: profile.bio || '',
       })
       setAvatarPreview(profile.avatar_url || '')
     }
     if (user) {
       setEmail(user.email || '')
     }
-  }, [profile, user])
+  }, [profile, user, profileForm])
+
+  // Open the requested tab (e.g. returning from checkout)
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab')
+    if (tab) setActiveTab(tab)
+  }, [])
 
   // Fetch subscription data
   useEffect(() => {
     const fetchSubscription = async () => {
       try {
+        // Returning from Stripe Checkout: sync now rather than waiting for the webhook.
+        if (new URLSearchParams(window.location.search).get('success') === 'true') {
+          const sync = await fetch('/api/stripe/sync-subscription', { method: 'POST' })
+            .then((r) => r.json())
+            .catch(() => null)
+          if (sync?.synced) toast.success('Welcome to Pro! Your subscription is active.')
+          window.history.replaceState(null, '', '/settings?tab=subscription')
+        }
         const response = await fetch('/api/subscription')
         if (response.ok) {
           const data = await response.json()
@@ -274,8 +297,7 @@ export default function SettingsPage() {
     }
   }
 
-  const handleProfileUpdate = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleProfileUpdate = async (values: SettingsProfileValues) => {
     setSaveStatus('saving')
     setErrorMessage('')
 
@@ -284,10 +306,10 @@ export default function SettingsPage() {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          display_name: profileForm.display_name || undefined,
-          user_name: profileForm.user_name,
-          bio: profileForm.bio || undefined
-        })
+          display_name: values.display_name || undefined,
+          user_name: values.user_name,
+          bio: values.bio || undefined,
+        }),
       })
 
       const data = await response.json()
@@ -304,14 +326,13 @@ export default function SettingsPage() {
     }
   }
 
-  const handleEmailUpdate = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleEmailUpdate = async (values: SettingsEmailValues) => {
     setSaveStatus('saving')
     setErrorMessage('')
 
-    if (!newEmail || newEmail === email) {
-      setErrorMessage('Please enter a new email address')
-      setSaveStatus('error')
+    if (values.email === email) {
+      emailForm.setError('email', { message: 'That is already your email address' })
+      setSaveStatus('idle')
       return
     }
 
@@ -319,7 +340,7 @@ export default function SettingsPage() {
       const response = await fetch('/api/settings/account/email', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: newEmail })
+        body: JSON.stringify({ email: values.email }),
       })
 
       const data = await response.json()
@@ -330,7 +351,7 @@ export default function SettingsPage() {
 
       setSaveStatus('success')
       setErrorMessage(data.message || 'Verification email sent to your new address')
-      setNewEmail('')
+      emailForm.reset({ email: '' })
       setTimeout(() => setSaveStatus('idle'), 3000)
     } catch (error) {
       setSaveStatus('error')
@@ -338,31 +359,18 @@ export default function SettingsPage() {
     }
   }
 
-  const handlePasswordChange = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handlePasswordChange = async (values: SettingsPasswordValues) => {
     setSaveStatus('saving')
     setErrorMessage('')
-
-    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      setErrorMessage('Passwords do not match')
-      setSaveStatus('error')
-      return
-    }
-
-    if (passwordForm.newPassword.length < 8) {
-      setErrorMessage('Password must be at least 8 characters')
-      setSaveStatus('error')
-      return
-    }
 
     try {
       const response = await fetch('/api/settings/security/password', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          newPassword: passwordForm.newPassword,
-          confirmPassword: passwordForm.confirmPassword
-        })
+          newPassword: values.password,
+          confirmPassword: values.confirm_password,
+        }),
       })
 
       const data = await response.json()
@@ -372,7 +380,7 @@ export default function SettingsPage() {
       }
 
       setSaveStatus('success')
-      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' })
+      passwordForm.reset({ password: '', confirm_password: '' })
       setTimeout(() => setSaveStatus('idle'), 3000)
     } catch (error) {
       setSaveStatus('error')
@@ -456,7 +464,7 @@ export default function SettingsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center">
+      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
     </div>
   )
@@ -761,38 +769,38 @@ function UsageItem({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 py-10">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
+    <div>
+      <div className="mx-auto w-full max-w-4xl px-5 py-10 sm:px-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">Settings</h1>
-          <p className="text-muted-foreground">Manage your account settings and preferences</p>
+          <h1 className="font-display text-4xl text-ink sm:text-5xl">Settings</h1>
+          <p className="mt-2 text-ink-soft">Manage your account settings and preferences</p>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-6 shadow-sm border-b border-border mb-4">
             <TabsTrigger value="profile" className="flex items-center gap-2">
               <User className="h-4 w-4" />
-              <span className="hidden sm:inline">Profile</span>
+              <span className="sr-only sm:not-sr-only">Profile</span>
             </TabsTrigger>
             <TabsTrigger value="account" className="flex items-center gap-2">
               <Mail className="h-4 w-4" />
-              <span className="hidden sm:inline">Account</span>
+              <span className="sr-only sm:not-sr-only">Account</span>
             </TabsTrigger>
             <TabsTrigger value="security" className="flex items-center gap-2">
               <Lock className="h-4 w-4" />
-              <span className="hidden sm:inline">Security</span>
+              <span className="sr-only sm:not-sr-only">Security</span>
             </TabsTrigger>
             <TabsTrigger value="subscription" className="flex items-center gap-2">
               <Crown className="h-4 w-4" />
-              <span className="hidden sm:inline">Subscription</span>
+              <span className="sr-only sm:not-sr-only">Subscription</span>
             </TabsTrigger>
             <TabsTrigger value="notifications" className="flex items-center gap-2">
               <Bell className="h-4 w-4" />
-              <span className="hidden sm:inline">Notifications</span>
+              <span className="sr-only sm:not-sr-only">Notifications</span>
             </TabsTrigger>
             <TabsTrigger value="danger" className="flex items-center gap-2">
               <Trash2 className="h-4 w-4" />
-              <span className="hidden sm:inline">Danger</span>
+              <span className="sr-only sm:not-sr-only">Danger</span>
             </TabsTrigger>
           </TabsList>
 
@@ -804,16 +812,17 @@ function UsageItem({
                 <CardDescription>Update your personal information and bio</CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleProfileUpdate} className="space-y-6">
+                <Form {...profileForm}>
+                <form onSubmit={profileForm.handleSubmit(handleProfileUpdate)} noValidate className="space-y-6">
                   {/* Avatar Upload */}
                   <div className="space-y-4">
                     <Label>Profile Picture</Label>
                     <div className="flex items-center gap-6">
                       <Avatar className="h-24 w-24">
-                        <AvatarImage src={avatarPreview} alt={profileForm.display_name || 'Avatar'} />
+                        <AvatarImage src={avatarPreview} alt={profileValues.display_name || 'Avatar'} />
                         <AvatarFallback className="text-2xl">
-                          {profileForm.display_name?.charAt(0)?.toUpperCase() || 
-                           profileForm.user_name?.charAt(0)?.toUpperCase() || 
+                          {profileValues.display_name?.charAt(0)?.toUpperCase() ||
+                           profileValues.user_name?.charAt(0)?.toUpperCase() ||
                            'U'}
                         </AvatarFallback>
                       </Avatar>
@@ -879,45 +888,51 @@ function UsageItem({
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="display_name">Full Name</Label>
-                    <Input
-                      id="display_name"
-                      value={profileForm.display_name}
-                      onChange={(e) => setProfileForm({ ...profileForm, display_name: e.target.value })}
-                      placeholder="John Doe"
-                    />
-                  </div>
+                  <FormField
+                    control={profileForm.control}
+                    name="display_name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Full name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="John Doe" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                  <div className="space-y-2">
-                    <Label htmlFor="user_name">Username</Label>
-                    <Input
-                      id="user_name"
-                      value={profileForm.user_name}
-                      onChange={(e) => setProfileForm({ ...profileForm, user_name: e.target.value })}
-                      placeholder="johndoe"
-                      pattern="[a-zA-Z0-9_-]{3,30}"
-                      title="Username must be 3-30 characters and can only contain letters, numbers, hyphens, and underscores"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Your unique username (3-30 characters, letters, numbers, hyphens, and underscores only)
-                    </p>
-                  </div>
+                  <FormField
+                    control={profileForm.control}
+                    name="user_name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Username</FormLabel>
+                        <FormControl>
+                          <Input placeholder="johndoe" autoComplete="username" {...field} />
+                        </FormControl>
+                        <FormDescription>
+                          Your unique username (3-30 characters, letters, numbers, hyphens, and underscores only)
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                  <div className="space-y-2">
-                    <Label htmlFor="bio">Bio</Label>
-                    <Textarea
-                      id="bio"
-                      value={profileForm.bio}
-                      onChange={(e) => setProfileForm({ ...profileForm, bio: e.target.value })}
-                      placeholder="Tell us about yourself..."
-                      rows={4}
-                      maxLength={500}
-                    />
-                    <p className="text-xs text-muted-foreground text-right">
-                      {profileForm.bio.length}/500
-                    </p>
-                  </div>
+                  <FormField
+                    control={profileForm.control}
+                    name="bio"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Bio</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="Tell us about yourself..." rows={4} maxLength={500} {...field} />
+                        </FormControl>
+                        <FormDescription className="text-right">{(profileValues.bio ?? '').length}/500</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                   {saveStatus === 'error' && errorMessage && (
                     <Alert variant="destructive">
@@ -947,6 +962,7 @@ function UsageItem({
                     )}
                   </Button>
                 </form>
+                </Form>
               </CardContent>
             </Card>
           </TabsContent>
@@ -959,7 +975,8 @@ function UsageItem({
                 <CardDescription>Manage your email address</CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handleEmailUpdate} className="space-y-6">
+                <Form {...emailForm}>
+                <form onSubmit={emailForm.handleSubmit(handleEmailUpdate)} noValidate className="space-y-6">
                   <div className="space-y-2">
                     <Label htmlFor="current_email">Current Email</Label>
                     <Input
@@ -970,19 +987,20 @@ function UsageItem({
                     />
                   </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="new_email">New Email Address</Label>
-                    <Input
-                      id="new_email"
-                      type="email"
-                      value={newEmail}
-                      onChange={(e) => setNewEmail(e.target.value)}
-                      placeholder="newemail@example.com"
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      You&apos;ll receive a verification email at your new address
-                    </p>
-                  </div>
+                  <FormField
+                    control={emailForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>New email address</FormLabel>
+                        <FormControl>
+                          <Input type="email" autoComplete="email" placeholder="newemail@example.com" {...field} />
+                        </FormControl>
+                        <FormDescription>You&apos;ll receive a verification email at your new address</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                   {saveStatus === 'error' && errorMessage && (
                     <Alert variant="destructive">
@@ -998,7 +1016,7 @@ function UsageItem({
                     </Alert>
                   )}
 
-                  <Button type="submit" disabled={saveStatus === 'saving' || !newEmail}>
+                  <Button type="submit" disabled={saveStatus === 'saving'}>
                     {saveStatus === 'saving' ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -1012,6 +1030,7 @@ function UsageItem({
                     )}
                   </Button>
                 </form>
+                </Form>
               </CardContent>
             </Card>
           </TabsContent>
@@ -1024,33 +1043,36 @@ function UsageItem({
                 <CardDescription>Update your password to keep your account secure</CardDescription>
               </CardHeader>
               <CardContent>
-                <form onSubmit={handlePasswordChange} className="space-y-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="new_password">New Password</Label>
-                    <Input
-                      id="new_password"
-                      type="password"
-                      value={passwordForm.newPassword}
-                      onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                      placeholder="Enter new password"
-                      minLength={8}
-                    />
-                    <p className="text-xs text-muted-foreground">
-                      Must be at least 8 characters
-                    </p>
-                  </div>
+                <Form {...passwordForm}>
+                <form onSubmit={passwordForm.handleSubmit(handlePasswordChange)} noValidate className="space-y-6">
+                  <FormField
+                    control={passwordForm.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>New password</FormLabel>
+                        <FormControl>
+                          <Input type="password" autoComplete="new-password" placeholder="Enter new password" {...field} />
+                        </FormControl>
+                        <FormDescription>At least 8 characters with upper and lower case, a number and a symbol</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                  <div className="space-y-2">
-                    <Label htmlFor="confirm_password">Confirm New Password</Label>
-                    <Input
-                      id="confirm_password"
-                      type="password"
-                      value={passwordForm.confirmPassword}
-                      onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                      placeholder="Confirm new password"
-                      minLength={8}
-                    />
-                  </div>
+                  <FormField
+                    control={passwordForm.control}
+                    name="confirm_password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Confirm new password</FormLabel>
+                        <FormControl>
+                          <Input type="password" autoComplete="new-password" placeholder="Confirm new password" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                   {saveStatus === 'error' && errorMessage && (
                     <Alert variant="destructive">
@@ -1068,7 +1090,7 @@ function UsageItem({
 
                   <Button 
                     type="submit" 
-                    disabled={saveStatus === 'saving' || !passwordForm.newPassword || !passwordForm.confirmPassword}
+                    disabled={saveStatus === 'saving'}
                   >
                     {saveStatus === 'saving' ? (
                       <>
@@ -1083,6 +1105,7 @@ function UsageItem({
                     )}
                   </Button>
                 </form>
+                </Form>
               </CardContent>
             </Card>
           </TabsContent>

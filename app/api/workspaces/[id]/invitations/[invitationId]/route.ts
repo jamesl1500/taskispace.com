@@ -4,8 +4,9 @@ import { NextRequest, NextResponse } from 'next/server'
 // DELETE - Revoke an invitation
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string; invitationId: string } }
+  context: { params: Promise<{ id: string; invitationId: string }> }
 ) {
+  const params = await context.params
   try {
     const supabase = await createClient()
     

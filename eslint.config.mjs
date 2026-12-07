@@ -9,10 +9,21 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".next-verify/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
   ]),
+  // React Compiler-era rules introduced by eslint-plugin-react-hooks 7. Existing
+  // fetch-in-effect code predates them; tracked as warnings until migrated to
+  // React Query / server components.
+  {
+    rules: {
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/immutability': 'warn',
+      'react-hooks/purity': 'warn',
+    },
+  },
   // Allow 'any' type in test files for mocking purposes
   {
     files: ['**/*.test.ts', '**/*.test.tsx', 'test/**/*.ts', 'test/**/*.tsx'],

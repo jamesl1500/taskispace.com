@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { Input } from '@/components/ui/input'
 
 describe('components/ui/input', () => {
@@ -53,8 +53,7 @@ describe('components/ui/input', () => {
       render(<Input onChange={(e) => { value = e.target.value }} />)
       const input = screen.getByRole('textbox') as HTMLInputElement
       
-      input.value = 'new value'
-      input.dispatchEvent(new Event('change', { bubbles: true }))
+      fireEvent.change(input, { target: { value: 'new value' } })
       
       expect(value).toBe('new value')
     })
@@ -68,14 +67,14 @@ describe('components/ui/input', () => {
     it('should have correct base styles', () => {
       render(<Input />)
       const input = screen.getByRole('textbox')
-      expect(input.className).toContain('rounded-md')
+      expect(input.className).toContain('rounded-xl')
       expect(input.className).toContain('border')
     })
 
     it('should handle focus styles', () => {
       render(<Input />)
       const input = screen.getByRole('textbox')
-      expect(input.className).toContain('focus-visible:border-ring')
+      expect(input.className).toContain('focus-visible:border-orbit/60')
     })
 
     it('should handle required attribute', () => {

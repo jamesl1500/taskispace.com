@@ -141,7 +141,7 @@ export function NotificationPreferences() {
                 Browser Notification Permission
               </Label>
               <div className="text-sm text-muted-foreground">
-                Allow TaskiSpace to show desktop notifications
+                Allow Kanbanflo to show desktop notifications
               </div>
             </div>
             <Button

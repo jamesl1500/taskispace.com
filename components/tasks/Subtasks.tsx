@@ -1,6 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import { useForm, type UseFormReturn } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { subtaskFormSchema, type SubtaskFormValues } from '@/forms/common/schema'
 import { useSubtasks, useCreateSubtask, useUpdateSubtask, useDeleteSubtask } from '@/hooks/queries/useTaskManagementQueries'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -17,19 +21,77 @@ interface SubtasksProps {
   canEdit: boolean
 }
 
+function SubtaskForm({
+  form,
+  onSubmit,
+  submitLabel,
+  pendingLabel,
+  pending,
+  onCancel,
+}: {
+  form: UseFormReturn<SubtaskFormValues>
+  onSubmit: (values: SubtaskFormValues) => void
+  submitLabel: string
+  pendingLabel: string
+  pending: boolean
+  onCancel: () => void
+}) {
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
+        <FormField
+          control={form.control}
+          name="title"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Title</FormLabel>
+              <FormControl>
+                <Input placeholder="Subtask title..." maxLength={200} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="description"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Description (optional)</FormLabel>
+              <FormControl>
+                <Textarea placeholder="Additional details..." rows={3} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <div className="flex space-x-2 pt-2">
+          <Button type="submit" disabled={pending} className="flex items-center space-x-1">
+            <Check className="h-4 w-4" />
+            <span>{pending ? pendingLabel : submitLabel}</span>
+          </Button>
+          <Button type="button" variant="outline" onClick={onCancel}>
+            <X className="h-4 w-4" />
+            Cancel
+          </Button>
+        </div>
+      </form>
+    </Form>
+  )
+}
+
 export default function Subtasks({ taskId, canEdit }: SubtasksProps) {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
   const [editingSubtask, setEditingSubtask] = useState<Subtask | null>(null)
   
-  const [createForm, setCreateForm] = useState({
-    title: '',
-    description: ''
+  const createForm = useForm<SubtaskFormValues>({
+    resolver: zodResolver(subtaskFormSchema),
+    defaultValues: { title: '', description: '' },
   })
-  
-  const [editForm, setEditForm] = useState({
-    title: '',
-    description: ''
+  const editForm = useForm<SubtaskFormValues>({
+    resolver: zodResolver(subtaskFormSchema),
+    defaultValues: { title: '', description: '' },
   })
 
   // React Query hooks
@@ -43,36 +105,34 @@ export default function Subtasks({ taskId, canEdit }: SubtasksProps) {
   const updateSubtaskMutation = useUpdateSubtask()
   const deleteSubtaskMutation = useDeleteSubtask()
 
-  const handleCreateSubtask = () => {
-    if (!createForm.title.trim()) return
-
+  const handleCreateSubtask = (values: SubtaskFormValues) => {
     createSubtaskMutation.mutate({
       task_id: taskId,
-      title: createForm.title,
-      description: createForm.description || undefined
+      title: values.title,
+      description: values.description || undefined,
     }, {
       onSuccess: () => {
-        setCreateForm({ title: '', description: '' })
+        createForm.reset({ title: '', description: '' })
         setIsCreateDialogOpen(false)
-      }
+      },
     })
   }
 
-  const handleEditSubtask = () => {
-    if (!editingSubtask || !editForm.title.trim()) return
+  const handleEditSubtask = (values: SubtaskFormValues) => {
+    if (!editingSubtask) return
 
     updateSubtaskMutation.mutate({
       id: editingSubtask.id,
       data: {
-        title: editForm.title,
-        description: editForm.description
-      }
+        title: values.title,
+        description: values.description ?? '',
+      },
     }, {
       onSuccess: () => {
-        setEditForm({ title: '', description: '' })
+        editForm.reset({ title: '', description: '' })
         setEditingSubtask(null)
         setIsEditDialogOpen(false)
-      }
+      },
     })
   }
 
@@ -93,9 +153,9 @@ export default function Subtasks({ taskId, canEdit }: SubtasksProps) {
 
   const startEdit = (subtask: Subtask) => {
     setEditingSubtask(subtask)
-    setEditForm({
+    editForm.reset({
       title: subtask.title,
-      description: subtask.description || ''
+      description: subtask.description || '',
     })
     setIsEditDialogOpen(true)
   }
@@ -148,44 +208,14 @@ export default function Subtasks({ taskId, canEdit }: SubtasksProps) {
                   </DialogDescription>
                 </DialogHeader>
                 
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium">Title</label>
-                    <Input
-                      value={createForm.title}
-                      onChange={(e) => setCreateForm(prev => ({ ...prev, title: e.target.value }))}
-                      placeholder="Subtask title..."
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="text-sm font-medium">Description (Optional)</label>
-                    <Textarea
-                      value={createForm.description}
-                      onChange={(e) => setCreateForm(prev => ({ ...prev, description: e.target.value }))}
-                      placeholder="Additional details..."
-                      rows={3}
-                    />
-                  </div>
-                  
-                  <div className="flex space-x-2 pt-4">
-                    <Button 
-                      onClick={handleCreateSubtask}
-                      disabled={!createForm.title.trim() || createSubtaskMutation.isPending}
-                      className="flex items-center space-x-1"
-                    >
-                      <Check className="h-4 w-4" />
-                      <span>{createSubtaskMutation.isPending ? 'Creating...' : 'Create'}</span>
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      onClick={() => setIsCreateDialogOpen(false)}
-                    >
-                      <X className="h-4 w-4" />
-                      Cancel
-                    </Button>
-                  </div>
-                </div>
+                <SubtaskForm
+                  form={createForm}
+                  onSubmit={handleCreateSubtask}
+                  submitLabel="Create"
+                  pendingLabel="Creating..."
+                  pending={createSubtaskMutation.isPending}
+                  onCancel={() => setIsCreateDialogOpen(false)}
+                />
               </DialogContent>
             </Dialog>
           )}
@@ -194,7 +224,7 @@ export default function Subtasks({ taskId, canEdit }: SubtasksProps) {
       
       <CardContent>
         {loading ? (
-          <div className="space-y-3">
+          <div className="space-y-3" role="status" aria-label="Loading subtasks">
             {[1, 2, 3].map((i) => (
               <div key={i} className="animate-pulse flex items-center space-x-3">
                 <div className="w-4 h-4 bg-slate-200 dark:bg-slate-700 rounded"></div>
@@ -291,44 +321,14 @@ export default function Subtasks({ taskId, canEdit }: SubtasksProps) {
               </DialogDescription>
             </DialogHeader>
             
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-medium">Title</label>
-                <Input
-                  value={editForm.title}
-                  onChange={(e) => setEditForm(prev => ({ ...prev, title: e.target.value }))}
-                  placeholder="Subtask title..."
-                />
-              </div>
-              
-              <div>
-                <label className="text-sm font-medium">Description (Optional)</label>
-                <Textarea
-                  value={editForm.description}
-                  onChange={(e) => setEditForm(prev => ({ ...prev, description: e.target.value }))}
-                  placeholder="Additional details..."
-                  rows={3}
-                />
-              </div>
-              
-              <div className="flex space-x-2 pt-4">
-                <Button 
-                  onClick={handleEditSubtask}
-                  disabled={!editForm.title.trim() || updateSubtaskMutation.isPending}
-                  className="flex items-center space-x-1"
-                >
-                  <Check className="h-4 w-4" />
-                  <span>{updateSubtaskMutation.isPending ? 'Saving...' : 'Save'}</span>
-                </Button>
-                <Button 
-                  variant="outline" 
-                  onClick={() => setIsEditDialogOpen(false)}
-                >
-                  <X className="h-4 w-4" />
-                  Cancel
-                </Button>
-              </div>
-            </div>
+            <SubtaskForm
+              form={editForm}
+              onSubmit={handleEditSubtask}
+              submitLabel="Save"
+              pendingLabel="Saving..."
+              pending={updateSubtaskMutation.isPending}
+              onCancel={() => setIsEditDialogOpen(false)}
+            />
           </DialogContent>
         </Dialog>
       </CardContent>

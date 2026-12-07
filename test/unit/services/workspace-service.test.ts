@@ -1,154 +1,97 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { createSupabaseMock } from '../../helpers/supabase-mock'
 import { WorkspaceService } from '@/lib/services/workspace-service'
-import type { CreateWorkspaceData, UpdateWorkspaceData, WorkspaceFilters } from '@/types/workspaces'
 
-// Mock Supabase server client
+const state = vi.hoisted(() => ({ mock: null as null | { from: (t: string) => unknown } }))
+
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: vi.fn(() => ({
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        eq: vi.fn(() => ({
-          order: vi.fn(() => Promise.resolve({
-            data: mockWorkspaces,
-            error: null
-          })),
-          single: vi.fn(() => Promise.resolve({
-            data: mockWorkspaces[0],
-            error: null
-          }))
-        }))
-      })),
-      insert: vi.fn(() => ({
-        select: vi.fn(() => ({
-          single: vi.fn(() => Promise.resolve({
-            data: { id: 'new-ws', name: 'New Workspace' },
-            error: null
-          }))
-        }))
-      })),
-      update: vi.fn(() => ({
-        eq: vi.fn(() => ({
-          select: vi.fn(() => ({
-            single: vi.fn(() => Promise.resolve({
-              data: { id: 'ws1', name: 'Updated Workspace' },
-              error: null
-            }))
-          }))
-        }))
-      })),
-      delete: vi.fn(() => ({
-        eq: vi.fn(() => Promise.resolve({ error: null }))
-      }))
-    }))
-  }))
+  createClient: async () => ({ from: (t: string) => state.mock?.from(t) }),
 }))
 
-const mockWorkspaces = [
-  {
-    id: 'ws1',
-    name: 'My Workspace',
-    description: 'Test workspace',
-    owner_id: 'user1',
-    color: '#3b82f6',
-    icon: '💼',
-    created_at: new Date().toISOString()
-  },
-  {
-    id: 'ws2',
-    name: 'Team Workspace',
-    description: 'Team collaboration',
-    owner_id: 'user1',
-    color: '#10b981',
-    icon: '👥',
-    created_at: new Date().toISOString()
-  }
+async function load(tables: Parameters<typeof createSupabaseMock>[0]) {
+  const mock = createSupabaseMock(tables)
+  state.mock = mock
+  return { service: new WorkspaceService(), ...mock }
+}
+
+const workspaces = [
+  { id: 'ws1', name: 'Mine', owner_id: 'user1' },
+  { id: 'ws2', name: 'Team', owner_id: 'user1' },
 ]
 
-describe('lib/services/workspace-service', () => {
-  let workspaceService: WorkspaceService
-
+describe('WorkspaceService', () => {
   beforeEach(() => {
-    workspaceService = new WorkspaceService()
-    vi.clearAllMocks()
+    vi.spyOn(console, 'log').mockImplementation(() => {})
   })
 
-  describe('WorkspaceService', () => {
-    it('should get workspaces for a user', async () => {
-      const workspaces = await workspaceService.getWorkspaces('user1')
-      
-      expect(workspaces).toBeDefined()
-      expect(Array.isArray(workspaces)).toBe(true)
-      expect(workspaces.length).toBe(2)
+  it('lists a user\'s workspaces with their lists and tasks attached', async () => {
+    const { service, builders } = await load({
+      workspaces: { data: structuredClone(workspaces) },
+      lists: { data: [{ id: 'l1' }] },
+      tasks: { data: [{ id: 't1' }, { id: 't2' }] },
     })
+    const result = await service.getWorkspaces('user1')
 
-    it('should get workspaces with sort filters', async () => {
-      const filters: WorkspaceFilters = {
-        sortBy: 'name',
-        sortOrder: 'asc'
-      }
-      
-      const workspaces = await workspaceService.getWorkspaces('user1', filters)
-      expect(workspaces).toBeDefined()
+    expect(result).toHaveLength(2)
+    expect((result[0] as unknown as { lists: unknown[] }).lists).toHaveLength(1)
+    expect((result[0] as unknown as { tasks: unknown[] }).tasks).toHaveLength(2)
+    expect(builders.workspaces.calls).toContainEqual({ method: 'eq', args: ['owner_id', 'user1'] })
+  })
+
+  it('sorts by the requested column and direction', async () => {
+    const { service, builders } = await load({ workspaces: { data: [] } })
+    await service.getWorkspaces('user1', { sortBy: 'name', sortOrder: 'asc' } as never)
+    expect(builders.workspaces.calls).toContainEqual({
+      method: 'order',
+      args: ['name', { ascending: true }],
     })
+  })
 
-    it('should get a single workspace by ID', async () => {
-      const workspace = await workspaceService.getWorkspace('user1', 'ws1')
-      
-      expect(workspace).toBeDefined()
-      expect(workspace.id).toBe('ws1')
-      expect(workspace.name).toBe('My Workspace')
+  it('returns an empty list when there are no workspaces', async () => {
+    const { service } = await load({ workspaces: { data: null } })
+    await expect(service.getWorkspaces('user1')).resolves.toEqual([])
+  })
+
+  it('wraps database errors', async () => {
+    const { service } = await load({ workspaces: { error: { message: 'Database error' } } })
+    await expect(service.getWorkspaces('user1')).rejects.toThrow('Failed to fetch workspaces: Database error')
+  })
+
+  it('scopes single workspace lookups to the owner', async () => {
+    const { service, builders } = await load({ workspaces: { data: workspaces[0] } })
+    await expect(service.getWorkspace('user1', 'ws1')).resolves.toMatchObject({ id: 'ws1' })
+    expect(builders.workspaces.calls).toContainEqual({ method: 'eq', args: ['id', 'ws1'] })
+    expect(builders.workspaces.calls).toContainEqual({ method: 'eq', args: ['owner_id', 'user1'] })
+  })
+
+  it('forces owner_id to the caller when creating', async () => {
+    const { service, builders } = await load({ workspaces: { data: { id: 'new' } } })
+    await service.createWorkspace('user1', { name: 'New', color: '#fff', owner_id: 'attacker' })
+    expect(builders.workspaces.calls[0]).toEqual({
+      method: 'insert',
+      args: [{ name: 'New', color: '#fff', owner_id: 'user1' }],
     })
+  })
 
-    it('should create a new workspace', async () => {
-      const workspaceData: CreateWorkspaceData = {
-        name: 'New Workspace',
-        description: 'A brand new workspace',
-        color: '#f59e0b',
-        icon: '🚀'
-      }
-      
-      const workspace = await workspaceService.createWorkspace('user1', workspaceData)
-      
-      expect(workspace).toBeDefined()
-      expect(workspace).toHaveProperty('id')
-      expect(workspace).toHaveProperty('name')
-    })
+  it('only updates workspaces the caller owns', async () => {
+    const { service, builders } = await load({ workspaces: { data: { id: 'ws1' } } })
+    await service.updateWorkspace('user1', 'ws1', { id: 'ws1', name: 'Renamed' })
+    expect(builders.workspaces.calls).toContainEqual({ method: 'eq', args: ['owner_id', 'user1'] })
+  })
 
-    it('should update an existing workspace', async () => {
-      const updateData: UpdateWorkspaceData = {
-        name: 'Updated Workspace',
-        description: 'Updated description'
-      }
-      
-      const workspace = await workspaceService.updateWorkspace('user1', 'ws1', updateData)
-      
-      expect(workspace).toBeDefined()
-    })
+  it('only deletes workspaces the caller owns', async () => {
+    const { service, builders } = await load({ workspaces: {} })
+    await expect(service.deleteWorkspace('user1', 'ws1')).resolves.toBe(true)
+    expect(builders.workspaces.calls).toContainEqual({ method: 'eq', args: ['owner_id', 'user1'] })
+  })
 
-    it('should delete a workspace', async () => {
-      await expect(
-        workspaceService.deleteWorkspace('user1', 'ws1')
-      ).resolves.not.toThrow()
-    })
-
-    it('should handle errors when fetching workspaces', async () => {
-      vi.mock('@/lib/supabase/server', () => ({
-        createClient: vi.fn(() => ({
-          from: vi.fn(() => ({
-            select: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                order: vi.fn(() => Promise.resolve({
-                  data: null,
-                  error: { message: 'Database error' }
-                }))
-              }))
-            }))
-          }))
-        }))
-      }))
-
-      // Service should handle errors gracefully
-      await expect(workspaceService.getWorkspaces('user1')).rejects.toThrow()
-    })
+  it('wraps create / update / delete failures', async () => {
+    const err = { message: 'boom' }
+    await expect((await load({ workspaces: { error: err } })).service.createWorkspace('u', { name: 'x', color: 'y', owner_id: 'u' }))
+      .rejects.toThrow('Failed to create workspace: boom')
+    await expect((await load({ workspaces: { error: err } })).service.updateWorkspace('u', 'w', { id: 'w' }))
+      .rejects.toThrow('Failed to update workspace: boom')
+    await expect((await load({ workspaces: { error: err } })).service.deleteWorkspace('u', 'w'))
+      .rejects.toThrow('Failed to delete workspace: boom')
   })
 })

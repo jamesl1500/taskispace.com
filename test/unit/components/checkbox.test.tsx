@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, fireEvent } from '@testing-library/react'
 import { Checkbox } from '@/components/ui/checkbox'
 
 describe('components/ui/checkbox', () => {
@@ -40,7 +40,7 @@ describe('components/ui/checkbox', () => {
         <Checkbox onCheckedChange={(value) => { checked = value as boolean }} />
       )
       const checkbox = container.querySelector('button[role="checkbox"]')
-      checkbox?.click()
+      fireEvent.click(checkbox as Element)
       expect(checked).toBe(true)
     })
   })

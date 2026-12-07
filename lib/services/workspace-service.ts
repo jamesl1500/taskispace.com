@@ -55,13 +55,13 @@ export class WorkspaceService {
             }
 
             // Attach lists to the workspace
-            (workspace as any).lists = lists || []
+            Object.assign(workspace, { lists: lists || [] })
 
             // Now get tasks belonging to workspace
             const { data: tasks, error: tasksError } = await supabase
                 .from('tasks')
                 .select('*')
-                .eq('workspace_id', workspace.id)
+                .in('list_id', (lists || []).map((list) => list.id))
                 .order('created_at', { ascending: true })
 
             if (tasksError) {
@@ -69,7 +69,7 @@ export class WorkspaceService {
             }
 
             // Attach tasks to the workspace
-            (workspace as any).tasks = tasks || []
+            Object.assign(workspace, { tasks: tasks || [] })
         }
 
         // Return workspaces with their lists and tasks

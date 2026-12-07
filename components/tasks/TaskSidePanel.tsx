@@ -121,7 +121,7 @@ export default function TaskSidePanel({
                   {task.priority} Priority
                 </Badge>
                 {task.due_date && (
-                  <Badge variant="outline" className="border-orange-200 text-orange-800">
+                  <Badge variant="outline" className="border-ink/15 text-orange-800">
                     <Calendar className="h-3 w-3 mr-1" />
                     Due {new Date(task.due_date).toLocaleDateString()}
                   </Badge>

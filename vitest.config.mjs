@@ -17,6 +17,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html', 'lcov'],
+      // Regression guard: raise as coverage grows
+      thresholds: { statements: 60, branches: 55, functions: 60, lines: 60 },
       exclude: [
         'node_modules/',
         'test/',

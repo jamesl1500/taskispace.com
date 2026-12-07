@@ -53,7 +53,7 @@ describe('components/tasks/Collaborators', () => {
 
       render(<Collaborators taskId="task-1" canManage={true} />)
       
-      expect(screen.getByText('Loading...')).toBeInTheDocument()
+      expect(screen.getByRole('status', { name: 'Loading collaborators' })).toBeInTheDocument()
     })
 
     it('should render collaborators list', async () => {
@@ -107,7 +107,7 @@ describe('components/tasks/Collaborators', () => {
         fireEvent.click(addButton)
       })
       
-      expect(screen.getByText('Add Collaborator to Task')).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Add Collaborator' })).toBeInTheDocument()
     })
 
     it('should add collaborator', async () => {
@@ -130,10 +130,10 @@ describe('components/tasks/Collaborators', () => {
         fireEvent.click(addButton)
       })
       
-      const userIdInput = screen.getByPlaceholderText(/Enter user ID/i)
+      const userIdInput = screen.getByPlaceholderText(/Enter user ID or email/i)
       fireEvent.change(userIdInput, { target: { value: 'user-3' } })
       
-      const submitButton = screen.getByRole('button', { name: /Add/i })
+      const submitButton = screen.getAllByRole('button', { name: 'Add Collaborator' }).at(-1)!
       fireEvent.click(submitButton)
       
       await waitFor(() => {
@@ -151,8 +151,8 @@ describe('components/tasks/Collaborators', () => {
       render(<Collaborators taskId="task-1" canManage={true} />)
       
       await waitFor(() => {
-        expect(screen.getByText('owner')).toBeInTheDocument()
-        expect(screen.getByText('assignee')).toBeInTheDocument()
+        expect(screen.getByText('Owner')).toBeInTheDocument()
+        expect(screen.getByText('Assignee')).toBeInTheDocument()
       })
     })
 

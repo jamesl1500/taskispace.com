@@ -61,13 +61,14 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:bg-gray-900">
-      <div className="container mx-auto py-8 space-y-8">
+    <div>
+      <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 space-y-8">
         {/* Header */}
         <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-700 via-pink-700 to-orange-700 bg-clip-text text-transparent">Notifications</h1>
-          <p className="text-gray-700 dark:text-muted-foreground">
+          <p className="eyebrow mb-3">Inbox</p>
+          <h1 className="font-display text-4xl text-ink sm:text-5xl">Notifications</h1>
+          <p className="mt-2 text-ink-soft">
             Stay updated with your tasks and collaborations
           </p>
         </div>
@@ -104,7 +105,7 @@ export default function NotificationsPage() {
           
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
+              <Button variant="outline" size="sm" aria-label="More actions">
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>

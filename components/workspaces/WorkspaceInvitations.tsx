@@ -3,7 +3,10 @@
 import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { invitationFormSchema, type InvitationFormValues } from '@/forms/common/schema'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Badge } from '@/components/ui/badge'
@@ -37,9 +40,11 @@ export function WorkspaceInvitations({ workspaceId }: WorkspaceInvitationsProps)
   const [invitations, setInvitations] = useState<WorkspaceInvitation[]>([])
   const [loading, setLoading] = useState(true)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [email, setEmail] = useState('')
-  const [role, setRole] = useState('member')
-  const [sending, setSending] = useState(false)
+  const form = useForm<InvitationFormValues>({
+    resolver: zodResolver(invitationFormSchema),
+    defaultValues: { email: '', role: 'member' },
+  })
+  const sending = form.formState.isSubmitting
 
   useEffect(() => {
     fetchInvitations()
@@ -61,24 +66,12 @@ export function WorkspaceInvitations({ workspaceId }: WorkspaceInvitationsProps)
     }
   }
 
-  const handleSendInvitation = async () => {
-    if (!email.trim()) {
-      toast.error('Please enter an email address')
-      return
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email)) {
-      toast.error('Please enter a valid email address')
-      return
-    }
-
+  const handleSendInvitation = async (values: InvitationFormValues) => {
     try {
-      setSending(true)
       const response = await fetch(`/api/workspaces/${workspaceId}/invitations`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, role })
+        body: JSON.stringify(values),
       })
 
       const data = await response.json()
@@ -88,15 +81,12 @@ export function WorkspaceInvitations({ workspaceId }: WorkspaceInvitationsProps)
       }
 
       toast.success('Invitation sent successfully!')
-      setEmail('')
-      setRole('member')
+      form.reset({ email: '', role: 'member' })
       setIsDialogOpen(false)
       fetchInvitations()
     } catch (error) {
       console.error('Error sending invitation:', error)
       toast.error(error instanceof Error ? error.message : 'Failed to send invitation')
-    } finally {
-      setSending(false)
     }
   }
 
@@ -152,7 +142,7 @@ export function WorkspaceInvitations({ workspaceId }: WorkspaceInvitationsProps)
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
+            <Button className="bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10">
               <UserPlus className="w-4 h-4 mr-2" />
               Invite Member
             </Button>
@@ -161,60 +151,73 @@ export function WorkspaceInvitations({ workspaceId }: WorkspaceInvitationsProps)
             <DialogHeader>
               <DialogTitle>Invite to Workspace</DialogTitle>
               <DialogDescription>
-                Send an invitation to someone to join this workspace. They'll need to create an account or log in to accept.
+                Send an invitation to someone to join this workspace. They&apos;ll need to create an account or log in to accept.
               </DialogDescription>
             </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="colleague@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSendInvitation()}
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(handleSendInvitation)} noValidate className="space-y-4 py-2">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email address</FormLabel>
+                      <FormControl>
+                        <Input type="email" autoComplete="off" placeholder="colleague@example.com" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="role">Role</Label>
-                <Select value={role} onValueChange={setRole}>
-                  <SelectTrigger id="role">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="member">Member</SelectItem>
-                    <SelectItem value="editor">Editor</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsDialogOpen(false)} disabled={sending}>
-                Cancel
-              </Button>
-              <Button onClick={handleSendInvitation} disabled={sending}>
-                {sending ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Sending...
-                  </>
-                ) : (
-                  <>
-                    <Mail className="w-4 h-4 mr-2" />
-                    Send Invitation
-                  </>
-                )}
-              </Button>
-            </DialogFooter>
+                <FormField
+                  control={form.control}
+                  name="role"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Role</FormLabel>
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <FormControl>
+                          <SelectTrigger className="w-full">
+                            <SelectValue />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="member">Member</SelectItem>
+                          <SelectItem value="editor">Editor</SelectItem>
+                          <SelectItem value="admin">Admin</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <DialogFooter>
+                  <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)} disabled={sending}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={sending}>
+                    {sending ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        <Mail className="w-4 h-4 mr-2" />
+                        Send Invitation
+                      </>
+                    )}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
           </DialogContent>
         </Dialog>
       </div>
 
       {loading ? (
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="w-6 h-6 animate-spin text-purple-600" />
+          <Loader2 className="w-6 h-6 animate-spin text-orbit" />
         </div>
       ) : invitations.length === 0 ? (
         <Card>
@@ -232,7 +235,7 @@ export function WorkspaceInvitations({ workspaceId }: WorkspaceInvitationsProps)
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-3">
-                      <Mail className="w-4 h-4 text-purple-600" />
+                      <Mail className="w-4 h-4 text-orbit" />
                       <div>
                         <p className="font-medium">{invitation.email}</p>
                         <p className="text-sm text-muted-foreground">

@@ -4,12 +4,14 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { OnboardingShell } from '@/components/onboarding/OnboardingShell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { onboardingTaskSchema, type OnboardingTaskValues } from '@/forms/onboarding/schema'
 import { Textarea } from '@/components/ui/textarea'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Progress } from '@/components/ui/progress'
 import { CheckSquare, Loader2, ArrowLeft, Sparkles } from 'lucide-react'
 
 export default function OnboardingStage3() {
@@ -21,8 +23,10 @@ export default function OnboardingStage3() {
     const [error, setError] = useState<string | null>(null)
     const [completing, setCompleting] = useState(false)
 
-    const [taskTitle, setTaskTitle] = useState('')
-    const [taskDescription, setTaskDescription] = useState('')
+    const form = useForm<OnboardingTaskValues>({
+        resolver: zodResolver(onboardingTaskSchema),
+        defaultValues: { title: '', description: '' },
+    })
     const [workspaceId, setWorkspaceId] = useState<string | null>(null)
     const [listId, setListId] = useState<string | null>(null)
 
@@ -71,8 +75,7 @@ export default function OnboardingStage3() {
         checkStatus()
     }, [router, supabase])
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
+    const onSubmit = async (values: OnboardingTaskValues) => {
         setLoading(true)
         setError(null)
 
@@ -84,8 +87,8 @@ export default function OnboardingStage3() {
             const { error: taskError } = await supabase
                 .from('tasks')
                 .insert({
-                    title: taskTitle,
-                    description: taskDescription || null,
+                    title: values.title,
+                    description: values.description || null,
                     list_id: listId,
                     created_by: user.id,
                     status: 'todo',
@@ -123,6 +126,9 @@ export default function OnboardingStage3() {
 
             if (profileError) throw profileError
 
+            // Best-effort welcome email; never blocks finishing setup.
+            fetch('/api/onboarding/welcome', { method: 'POST' }).catch(() => {})
+
             // Clear localStorage
             localStorage.removeItem('onboarding_workspace_id')
             localStorage.removeItem('onboarding_list_id')
@@ -143,25 +149,25 @@ export default function OnboardingStage3() {
 
     if (checking) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:to-gray-800">
-                <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            <div className="min-h-screen flex items-center justify-center bg-paper">
+                <Loader2 className="h-8 w-8 animate-spin text-orbit" />
             </div>
         )
     }
 
     if (completing) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:to-gray-800 p-4">
-                <Card className="w-full max-w-md text-center border-purple-100 bg-white/80 backdrop-blur-sm">
+            <div className="min-h-screen flex items-center justify-center bg-paper p-4">
+                <Card className="w-full max-w-md text-center">
                     <CardHeader>
                         <div className="flex justify-center mb-4">
-                            <div className="rounded-full bg-gradient-to-br from-purple-500 to-pink-500 p-3">
+                            <div className="rounded-full bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10 p-3">
                                 <Sparkles className="h-8 w-8 text-white" />
                             </div>
                         </div>
                         <CardTitle className="text-3xl">All Set! 🚀</CardTitle>
                         <CardDescription className="text-lg mt-2">
-                            You&apos;re ready to start managing your tasks with Taskispace
+                            You&apos;re ready to start managing your tasks with Kanbanflo
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -169,7 +175,7 @@ export default function OnboardingStage3() {
                             Redirecting you to your workspace...
                         </p>
                         <div className="flex justify-center">
-                            <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+                            <Loader2 className="h-8 w-8 animate-spin text-orbit" />
                         </div>
                     </CardContent>
                 </Card>
@@ -178,104 +184,82 @@ export default function OnboardingStage3() {
     }
 
     return (
-        <div className="onboarding-page min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 dark:from-gray-900 dark:to-gray-800 p-4">
-            <div className="onboarding-page-inner w-full h-full flex items-center justify-center p-4">
-                <div className="w-full max-w-2xl">
-                    <Card className="border-purple-100 bg-white backdrop-blur-sm">
-                        <div className="px-6 pb-4">
-                            <div className="flex justify-between items-center mb-2">
-                                <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                                    Create Your First Task ✨
-                                </h1>
-                                <span className="text-sm text-gray-600 dark:text-gray-400">
-                                    Step 3 of 3
-                                </span>
-                            </div>
-                            <Progress value={100} className="h-2" />
-                        </div>
+        <OnboardingShell
+            step={3}
+            title="Add your first card"
+            description="Drop a card on your board to get started. You can skip this and add cards later."
+            icon={<CheckSquare className="size-5" />}
+            error={error}
+        >
+            <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
+                <FormField
+                    control={form.control}
+                    name="title"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Card title</FormLabel>
+                            <FormControl>
+                                <Input placeholder="Complete my first task" maxLength={255} {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
 
-                        {error && (
-                            <Alert variant="destructive" className="mb-6">
-                                <AlertDescription>{error}</AlertDescription>
-                            </Alert>
-                        )}
-                        <CardHeader>
-                            <div className="flex items-center gap-2">
-                                <CheckSquare className="h-6 w-6 text-purple-600" />
-                                <CardTitle>Create Your First Task</CardTitle>
-                            </div>
-                            <CardDescription>
-                                Add your first task to get started. You can always skip this step and add tasks later.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <form onSubmit={handleSubmit} className="space-y-6">
-                                <div className="space-y-2">
-                                    <Label htmlFor="taskTitle">Task Title *</Label>
-                                    <Input
-                                        id="taskTitle"
-                                        placeholder="Complete my first task"
-                                        value={taskTitle}
-                                        onChange={(e) => setTaskTitle(e.target.value)}
-                                        required
-                                        maxLength={255}
-                                    />
-                                </div>
+                <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Description (optional)</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder="Add details about this task..." rows={4} maxLength={1000} {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
 
-                                <div className="space-y-2">
-                                    <Label htmlFor="taskDescription">Description (Optional)</Label>
-                                    <Textarea
-                                        id="taskDescription"
-                                        placeholder="Add details about this task..."
-                                        value={taskDescription}
-                                        onChange={(e) => setTaskDescription(e.target.value)}
-                                        rows={4}
-                                        maxLength={1000}
-                                    />
-                                </div>
-
-                                <div className="flex gap-3">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={handleBack}
-                                        disabled={loading}
-                                    >
-                                        <ArrowLeft className="mr-2 h-4 w-4" />
-                                        Back
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={handleSkip}
-                                        disabled={loading}
-                                        className="flex-1"
-                                    >
-                                        Skip for now
-                                    </Button>
-                                    <Button
-                                        type="submit"
-                                        className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700"
-                                        disabled={loading || !taskTitle}
-                                    >
-                                        {loading ? (
-                                            <>
-                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                Creating...
-                                            </>
-                                        ) : (
-                                            <>
-                                                Complete Setup
-                                                <Sparkles className="ml-2 h-4 w-4" />
-                                            </>
-                                        )}
-                                    </Button>
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-        </div>
+                                            <div className="flex gap-3">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    onClick={handleBack}
+                                                    disabled={loading}
+                                                >
+                                                    <ArrowLeft className="mr-2 h-4 w-4" />
+                                                    Back
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    onClick={handleSkip}
+                                                    disabled={loading}
+                                                    className="flex-1"
+                                                >
+                                                    Skip for now
+                                                </Button>
+                                                <Button
+                                                    type="submit"
+                                                    className="flex-1"
+                                                    disabled={loading}
+                                                >
+                                                    {loading ? (
+                                                        <>
+                                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                            Creating...
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            Complete Setup
+                                                            <Sparkles className="ml-2 h-4 w-4" />
+                                                        </>
+                                                    )}
+                                                </Button>
+                                            </div>
+                                        </form>
+            </Form>
+        </OnboardingShell>
     )
 }

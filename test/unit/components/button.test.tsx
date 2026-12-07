@@ -12,7 +12,7 @@ describe('components/ui/button', () => {
     it('should render with default variant', () => {
       render(<Button>Default</Button>)
       const button = screen.getByText('Default')
-      expect(button.className).toContain('bg-primary')
+      expect(button.className).toContain('bg-ink')
     })
 
     it('should render destructive variant', () => {
@@ -30,7 +30,7 @@ describe('components/ui/button', () => {
     it('should render secondary variant', () => {
       render(<Button variant="secondary">Secondary</Button>)
       const button = screen.getByText('Secondary')
-      expect(button.className).toContain('bg-secondary')
+      expect(button.className).toContain('bg-signal/10')
     })
 
     it('should render ghost variant', () => {

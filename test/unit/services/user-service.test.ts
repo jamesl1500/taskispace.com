@@ -1,102 +1,54 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { createSupabaseMock } from '../../helpers/supabase-mock'
 import { UserService } from '@/lib/services/user-service'
 
-// Mock Supabase admin client
+const state = vi.hoisted(() => ({ mock: null as null | { from: (t: string) => unknown } }))
+
 vi.mock('@/lib/supabase/auth', () => ({
-  supabaseAdminClient: vi.fn(() => ({
-    from: vi.fn(() => ({
-      select: vi.fn(() => ({
-        eq: vi.fn(() => ({
-          single: vi.fn(() => Promise.resolve({
-            data: mockUser,
-            error: null
-          }))
-        }))
-      })),
-      update: vi.fn(() => ({
-        eq: vi.fn(() => Promise.resolve({
-          data: { id: 'user1', name: 'Updated Name' },
-          error: null
-        }))
-      })),
-      delete: vi.fn(() => ({
-        eq: vi.fn(() => Promise.resolve({
-          data: null,
-          error: null
-        }))
-      }))
-    }))
-  }))
+  supabaseAdminClient: () => ({ from: (t: string) => state.mock?.from(t) }),
 }))
 
-const mockUser = {
-  id: 'user1',
-  email: 'test@example.com',
-  user_name: 'testuser',
-  display_name: 'Test User',
-  avatar_url: null,
-  created_at: new Date().toISOString()
+async function load(tables: Parameters<typeof createSupabaseMock>[0]) {
+  const mock = createSupabaseMock(tables)
+  state.mock = mock
+  return { service: new UserService(), ...mock }
 }
 
-describe('lib/services/user-service', () => {
-  let userService: UserService
-
+describe('UserService', () => {
   beforeEach(() => {
-    userService = new UserService()
-    vi.clearAllMocks()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  describe('UserService', () => {
-    it('should get user by ID', async () => {
-      const user = await userService.getUserById('user1')
-      
-      expect(user).toBeDefined()
-      expect(user.id).toBe('user1')
-      expect(user.email).toBe('test@example.com')
-    })
+  it('fetches a profile by id', async () => {
+    const { service, builders } = await load({ profiles: { data: { id: 'user1' } } })
+    await expect(service.getUserById('user1')).resolves.toEqual({ id: 'user1' })
+    expect(builders.profiles.calls).toContainEqual({ method: 'eq', args: ['id', 'user1'] })
+  })
 
-    it('should update user profile', async () => {
-      const profileData = {
-        name: 'Updated Name',
-        avatar_url: 'https://example.com/avatar.jpg'
-      }
-      
-      const result = await userService.updateUserProfile('user1', profileData)
-      expect(result).toBeDefined()
-    })
+  it('throws when the profile lookup fails', async () => {
+    const { service } = await load({ profiles: { error: { message: 'User not found' } } })
+    await expect(service.getUserById('missing')).rejects.toEqual({ message: 'User not found' })
+  })
 
-    it('should delete user', async () => {
-      const result = await userService.deleteUser('user1')
-      expect(result).toBeDefined()
-    })
+  it('updates a user record', async () => {
+    const { service, builders } = await load({ users: { data: { id: 'user1' } } })
+    await service.updateUserProfile('user1', { name: 'New' })
+    expect(builders.users.calls[0]).toEqual({ method: 'update', args: [{ name: 'New' }] })
+  })
 
-    it('should handle partial profile updates', async () => {
-      const profileData = {
-        name: 'Only Name Updated'
-      }
-      
-      await expect(
-        userService.updateUserProfile('user1', profileData)
-      ).resolves.not.toThrow()
-    })
+  it('throws when an update fails', async () => {
+    const { service } = await load({ users: { error: new Error('denied') } })
+    await expect(service.updateUserProfile('u', { name: 'x' })).rejects.toThrow('denied')
+  })
 
-    it('should handle errors when fetching user', async () => {
-      vi.mock('@/lib/supabase/auth', () => ({
-        supabaseAdminClient: vi.fn(() => ({
-          from: vi.fn(() => ({
-            select: vi.fn(() => ({
-              eq: vi.fn(() => ({
-                single: vi.fn(() => Promise.resolve({
-                  data: null,
-                  error: { message: 'User not found' }
-                }))
-              }))
-            }))
-          }))
-        }))
-      }))
+  it('deletes a user record', async () => {
+    const { service, builders } = await load({ users: {} })
+    await service.deleteUser('user1')
+    expect(builders.users.calls.map((c) => c.method)).toEqual(['delete', 'eq'])
+  })
 
-      await expect(userService.getUserById('invalid')).rejects.toThrow()
-    })
+  it('throws when a delete fails', async () => {
+    const { service } = await load({ users: { error: new Error('nope') } })
+    await expect(service.deleteUser('u')).rejects.toThrow('nope')
   })
 })

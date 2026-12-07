@@ -12,7 +12,7 @@ describe('components/ui/badge', () => {
     it('should render with default variant', () => {
       render(<Badge>Default</Badge>)
       const badge = screen.getByText('Default')
-      expect(badge.className).toContain('border-transparent')
+      expect(badge.className).toContain('border-signal/20')
     })
 
     it('should render secondary variant', () => {

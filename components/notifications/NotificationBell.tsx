@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import { NotificationList } from './NotificationList';
 import { useNotificationStats, useMarkAllNotificationsRead } from '@/hooks/useNotifications';
 import { NotificationService } from '@/lib/services/notification-service';
@@ -61,7 +62,7 @@ export function NotificationBell({ className }: NotificationBellProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className={`relative ${className}`}>
+        <Button variant="ghost" size="sm" aria-label={hasUnread ? "Notifications (unread)" : "Notifications"} className={cn("relative", className)}>
           {hasUnread ? (
             <BellRing className="h-5 w-5" />
           ) : (
