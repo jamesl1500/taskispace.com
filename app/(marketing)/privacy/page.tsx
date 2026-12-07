@@ -34,7 +34,7 @@ export default function PrivacyPage() {
       </ul>
 
       <h2>Service providers</h2>
-      <p>We rely on trusted processors to operate {SITE.name}: Supabase (authentication, database and storage), Stripe (payments), OpenAI (Jarvis AI features) and, when enabled, Plausible (analytics). These providers process data only on our behalf.</p>
+      <p>We rely on trusted processors to operate {SITE.name}: Supabase (authentication, database and storage), Stripe (payments), Anthropic (Jarvis AI features) and, when enabled, Plausible (analytics). These providers process data only on our behalf.</p>
 
       <h2>Sharing</h2>
       <p>Your content is private by default. It is visible to others only when you share a list, workspace or post with them. We do not sell your personal information.</p>

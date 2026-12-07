@@ -1,266 +1,76 @@
-name: Deploy to Production
+name: Deploy
 
 on:
   push:
-    branches:
-      - master
+    branches: [master]
   pull_request:
-    branches:
-      - master
+    branches: [master]
   workflow_dispatch:
 
-env:
-  NODE_VERSION: '20.x'
-  PNPM_VERSION: '8'
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
-  # Job 1: Lint and Type Check
-  lint:
-    name: Lint & Type Check
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  preview:
+    name: Preview deployment
+    needs: ci
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: ${{ env.PNPM_VERSION }}
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run ESLint
-        run: pnpm run lint
-
-      - name: Type check
-        run: pnpm run build --no-lint
-        env:
-          SKIP_ENV_VALIDATION: true
-
-  # Job 2: Run Tests
-  test:
-    name: Run Tests
-    runs-on: ubuntu-latest
-    needs: lint
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: ${{ env.PNPM_VERSION }}
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run tests
-        run: pnpm test -- --run --reporter=verbose
-        env:
-          NODE_ENV: test
-
-      - name: Upload test coverage
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-coverage
-          path: coverage/
-          retention-days: 7
-
-  # Job 3: Build Application
-  build:
-    name: Build Application
-    runs-on: ubuntu-latest
-    needs: [lint, test]
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: ${{ env.PNPM_VERSION }}
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'pnpm'
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Build Next.js application
-        run: pnpm run build
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
-          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY }}
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: nextjs-build
-          path: |
-            .next/
-            public/
-            package.json
-            pnpm-lock.yaml
-          retention-days: 1
-
-  # Job 4: Deploy to Vercel (Production)
-  deploy-vercel:
-    name: Deploy to Vercel
-    runs-on: ubuntu-latest
-    needs: build
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
-    environment:
-      name: production
-      url: ${{ steps.deploy.outputs.url }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Deploy to Vercel
-        id: deploy
-        uses: amondnet/vercel-action@v25
-        with:
-          vercel-token: ${{ secrets.VERCEL_TOKEN }}
-          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          vercel-args: '--prod'
-          working-directory: ./
-
-      - name: Comment PR with deployment URL
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: '🚀 Deployed to production: ${{ steps.deploy.outputs.url }}'
-            })
-
-  # Job 5: Deploy Preview (Pull Requests)
-  deploy-preview:
-    name: Deploy Preview
-    runs-on: ubuntu-latest
-    needs: build
-    if: github.event_name == 'pull_request'
     environment:
       name: preview
-      url: ${{ steps.deploy.outputs.url }}
+      url: ${{ steps.deploy.outputs.preview-url }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Deploy Preview to Vercel
+      - uses: actions/checkout@v4
+      - uses: amondnet/vercel-action@v25
         id: deploy
-        uses: amondnet/vercel-action@v25
         with:
           vercel-token: ${{ secrets.VERCEL_TOKEN }}
           vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
           vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          working-directory: ./
 
-      - name: Comment PR with preview URL
-        uses: actions/github-script@v7
-        with:
-          script: |
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: '🔍 Preview deployed: ${{ steps.deploy.outputs.url }}'
-            })
-
-  # Job 6: Run Database Migrations (Production only)
-  migrate-database:
-    name: Run Database Migrations
+  production:
+    name: Production deployment
+    needs: ci
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
-    needs: deploy-vercel
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    environment:
+      name: production
+      url: ${{ secrets.NEXT_PUBLIC_APP_URL }}
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Supabase CLI
-        uses: supabase/setup-cli@v1
+      - uses: actions/checkout@v4
+      - uses: amondnet/vercel-action@v25
         with:
-          version: latest
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: --prod
 
-      - name: Run migrations
-        run: |
-          supabase link --project-ref ${{ secrets.SUPABASE_PROJECT_REF }}
-          supabase db push
+  smoke-test:
+    name: Production smoke test
+    needs: production
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for propagation
+        run: sleep 20
+      - name: Check key URLs
         env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-
-  # Job 7: Health Check
-  health-check:
-    name: Production Health Check
-    runs-on: ubuntu-latest
-    needs: deploy-vercel
-    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
-    steps:
-      - name: Wait for deployment to be ready
-        run: sleep 30
-
-      - name: Check application health
+          BASE_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
         run: |
-          response=$(curl -s -o /dev/null -w "%{http_code}" ${{ secrets.NEXT_PUBLIC_APP_URL }})
-          if [ $response -eq 200 ]; then
-            echo "✅ Application is healthy (HTTP $response)"
-          else
-            echo "❌ Application health check failed (HTTP $response)"
-            exit 1
-          fi
-
-      - name: Check API health
-        run: |
-          response=$(curl -s -o /dev/null -w "%{http_code}" ${{ secrets.NEXT_PUBLIC_APP_URL }}/api/health)
-          if [ $response -eq 200 ]; then
-            echo "✅ API is healthy (HTTP $response)"
-          else
-            echo "⚠️ API health check failed (HTTP $response)"
-          fi
-
-  # Job 8: Notify on Success/Failure
-  notify:
-    name: Send Notifications
-    runs-on: ubuntu-latest
-    needs: [deploy-vercel, health-check]
-    if: always() && github.ref == 'refs/heads/master' && github.event_name == 'push'
-    steps:
-      - name: Notify on success
-        if: ${{ needs.deploy-vercel.result == 'success' && needs.health-check.result == 'success' }}
-        run: |
-          echo "🎉 Deployment successful!"
-          echo "Production URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}"
-
-      - name: Notify on failure
-        if: ${{ needs.deploy-vercel.result == 'failure' || needs.health-check.result == 'failure' }}
-        run: |
-          echo "❌ Deployment failed!"
-          exit 1
+          fail=0
+          for path in / /features /pricing /start /robots.txt /sitemap.xml /api/health; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 5 "$BASE_URL$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || fail=1
+          done
+          echo "Footer credit present?"
+          curl -s "$BASE_URL/" | grep -q 'https://www.foundryframe.com' || { echo "Missing Foundry Frame footer link"; fail=1; }
+          exit $fail

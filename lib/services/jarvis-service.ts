@@ -10,15 +10,15 @@
  * 
  * @module lib/services/jarvis-service
  */
-import { OpenAI } from 'openai'
+import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@/lib/supabase/server'
 import type { JarvisConversation, JarvisConversationWithMessages } from '@/types/jarvis'
 
 export class JarvisService {
-  private openai: OpenAI
+  private anthropic: Anthropic
   // Configuration for token efficiency
   private readonly MAX_HISTORY_MESSAGES = 10 // Only send last 10 messages for context
-  private readonly MODEL = 'gpt-4o-mini' // More cost-effective than gpt-3.5-turbo
+  private readonly MODEL = 'claude-sonnet-5-5'
   private readonly SYSTEM_PROMPT = `You are Jarvis, a concise AI assistant that helps users with their tasks and productivity. Keep responses brief and actionable.
 
 You can help users create tasks. When a user wants to create a task, extract:
@@ -30,8 +30,10 @@ You can help users create tasks. When a user wants to create a task, extract:
 If the user's request is unclear, ask for clarification. Always confirm task details before creating.`
 
   constructor() {
-    this.openai = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY,
+    // Reads ANTHROPIC_API_KEY from the environment; the key is checked lazily
+    // so importing this module never throws during builds without secrets.
+    this.anthropic = new Anthropic({
+      apiKey: process.env.ANTHROPIC_API_KEY || 'missing-api-key',
     })
   }
 
@@ -41,6 +43,15 @@ If the user's request is unclear, ask for clarification. Always confirm task det
    */
   private estimateTokens(text: string): number {
     return Math.ceil(text.length / 4)
+  }
+
+  /** Join the text blocks of a response (thinking blocks are skipped). */
+  private extractText(content: Anthropic.ContentBlock[]): string {
+    return content
+      .filter((block): block is Anthropic.TextBlock => block.type === 'text')
+      .map((block) => block.text)
+      .join('')
+      .trim()
   }
 
   /**
@@ -56,25 +67,44 @@ If the user's request is unclear, ask for clarification. Always confirm task det
     }
   }> {
     try {
-      const response = await this.openai.chat.completions.create({
+      const response = await this.anthropic.messages.create({
         model: this.MODEL,
-        messages: [
-          {
-            role: 'system',
-            content: `You are a task intent parser. Analyze if the user wants to create a task.
-If yes, extract: title, description, priority (low/medium/high), due_date (YYYY-MM-DD).
-Respond ONLY with valid JSON: {"isTaskCreation": boolean, "taskData": {...}}`
+        max_tokens: 1024, // headroom for adaptive thinking plus the JSON
+        output_config: {
+          effort: 'low',
+          format: {
+            type: 'json_schema',
+            schema: {
+              type: 'object',
+              properties: {
+                isTaskCreation: { type: 'boolean' },
+                taskData: {
+                  type: 'object',
+                  properties: {
+                    title: { type: 'string' },
+                    description: { type: 'string' },
+                    priority: { type: 'string', enum: ['low', 'medium', 'high'] },
+                    due_date: { type: 'string', description: 'YYYY-MM-DD' },
+                  },
+                  required: ['title'],
+                  additionalProperties: false,
+                },
+              },
+              required: ['isTaskCreation'],
+              additionalProperties: false,
+            },
           },
-          {
-            role: 'user',
-            content: message
-          }
-        ],
-        temperature: 0.3,
-        max_tokens: 200
+        },
+        system: `You are a task intent parser. Decide whether the user wants to create a task.
+If yes, set isTaskCreation to true and extract title, description, priority (low/medium/high) and due_date (YYYY-MM-DD). Otherwise set isTaskCreation to false.`,
+        messages: [{ role: 'user', content: message }],
       })
 
-      const content = response.choices[0].message?.content?.trim()
+      if (response.stop_reason === 'refusal' || response.stop_reason === 'max_tokens') {
+        return { isTaskCreation: false }
+      }
+
+      const content = this.extractText(response.content)
       if (!content) return { isTaskCreation: false }
 
       const parsed = JSON.parse(content)
@@ -313,7 +343,7 @@ Respond ONLY with valid JSON: {"isTaskCreation": boolean, "taskData": {...}}`
    * 
    * Token-saving strategies applied:
    * 1. Only includes last N messages in context (sliding window)
-   * 2. Uses gpt-4o-mini (cheaper and faster than gpt-3.5-turbo)
+   * 2. Uses Claude Sonnet 5.5 at low effort for fast, inexpensive chat turns
    * 3. Concise system prompt
    * 4. Tracks token usage per message
    */
@@ -355,20 +385,24 @@ Respond ONLY with valid JSON: {"isTaskCreation": boolean, "taskData": {...}}`
       .limit(maxHistoryMessages)
 
     // Build message history in correct order (oldest first)
-    const messageHistory: OpenAI.Chat.ChatCompletionMessageParam[] = [
-      { role: 'system', content: this.SYSTEM_PROMPT }
-    ]
+    const messageHistory: Anthropic.MessageParam[] = []
 
     if (recentMessages && recentMessages.length > 0) {
       // Reverse to get chronological order
       recentMessages.reverse().forEach(msg => {
-        if (msg.role !== 'system') {
+        if (msg.role === 'user' || msg.role === 'assistant') {
           messageHistory.push({
             role: msg.role as 'user' | 'assistant',
             content: msg.content
           })
         }
       })
+    }
+
+    // The Messages API requires the first turn to be from the user; the sliding
+    // window can start on an assistant reply, so drop any leading ones.
+    while (messageHistory.length > 0 && messageHistory[0].role !== 'user') {
+      messageHistory.shift()
     }
 
     // Add current user message
@@ -440,29 +474,36 @@ Respond ONLY with valid JSON: {"isTaskCreation": boolean, "taskData": {...}}`
       }
     }
 
-    // If task was created, add context to the conversation
+    // If a task was created (or could not be), tell the model via the system prompt
+    let systemPrompt = this.SYSTEM_PROMPT
     if (taskCreated) {
-      messageHistory.push({
-        role: 'system',
-        content: `SYSTEM: Task "${taskCreated.title}" was successfully created in workspace "${taskCreated.workspace_name}" under list "${taskCreated.list_name}". Confirm this to the user in a friendly way.`
-      })
+      systemPrompt += `\n\nTask "${taskCreated.title}" was successfully created in workspace "${taskCreated.workspace_name}" under list "${taskCreated.list_name}". Confirm this to the user in a friendly way.`
     } else if (needsWorkspaceSelection) {
-      messageHistory.push({
-        role: 'system',
-        content: 'SYSTEM: User needs to create a workspace and list first before creating tasks. Inform them politely.'
-      })
+      systemPrompt += '\n\nThe user needs to create a workspace and list first before creating tasks. Inform them politely.'
     }
 
-    // Call OpenAI with optimized context
-    const completion = await this.openai.chat.completions.create({
+    // Call Claude with the trimmed context. Sonnet 5.5 rejects non-default
+    // sampling parameters, so depth is controlled with effort instead.
+    // The server-side fallback routes the request to another model if a safety
+    // classifier declines it.
+    const completion = await this.anthropic.beta.messages.create({
       model: this.MODEL,
+      max_tokens: 2048, // headroom for adaptive thinking; replies are kept short by the prompt
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'low' },
+      system: systemPrompt,
       messages: messageHistory,
-      temperature: 0.7,
-      max_tokens: 500, // Limit response length to save tokens
     })
 
-    const aiReply = completion.choices[0].message?.content || 'I apologize, I could not process your request.'
-    const aiTokens = completion.usage?.total_tokens || this.estimateTokens(aiReply)
+    const fallbackReply = 'I apologize, I could not process your request.'
+    const aiReply =
+      completion.stop_reason === 'refusal'
+        ? "I can't help with that request."
+        : this.extractText(completion.content as Anthropic.ContentBlock[]) || fallbackReply
+    const aiTokens =
+      (completion.usage?.input_tokens ?? 0) + (completion.usage?.output_tokens ?? 0) ||
+      this.estimateTokens(aiReply)
 
     // Save assistant response to database
     const { error: aiMsgError } = await supabase
@@ -545,13 +586,6 @@ Respond ONLY with valid JSON: {"isTaskCreation": boolean, "taskData": {...}}`
       total_tokens: totalTokens,
       avg_tokens_per_message: totalMessages > 0 ? Math.round(totalTokens / totalMessages) : 0
     }
-  }
-
-  /**
-   * Legacy method for backward compatibility
-   */
-  public async openAiClient() {
-    return this.openai
   }
 }
 

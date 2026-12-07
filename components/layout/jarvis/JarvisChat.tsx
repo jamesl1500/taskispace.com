@@ -418,8 +418,8 @@ export function JarvisChat() {
                   </div>
                 </div>
                 <div className="text-xs text-slate-500 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                  <p className="font-medium mb-1">💰 Estimated Cost (gpt-4o-mini):</p>
-                  <p>~${((stats.total_tokens / 1000000) * 0.15).toFixed(4)} USD</p>
+                  <p className="font-medium mb-1">💰 Estimated Cost (Claude Sonnet 5.5, approx.):</p>
+                  <p>~${((stats.total_tokens / 1000000) * 4).toFixed(4)} USD</p>
                 </div>
               </CardContent>
             </Card>
