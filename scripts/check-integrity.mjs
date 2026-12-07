@@ -18,7 +18,7 @@ export const SUSPICIOUS = [
   /_\$_[0-9a-f]{4}/,
 ]
 const CHECKED = /\.(?:[cm]?[jt]sx?|json|ya?ml|scss|css)$/
-const SKIP = /(^|\/)(package-lock\.json|pnpm-lock\.yaml)$|^supabase\/(migrations|rls-policies)\/|\.sql$/
+const SKIP = /(^|\/)(package-lock\.json|pnpm-lock\.yaml)$|^supabase\/(migrations|rls-policies)\/|\.sql$|^scripts\/check-integrity\.mjs$|^test\/unit\/lib\/integrity\.test\.ts$/ // the guard and its tests contain the patterns they detect
 
 export function scanContent(path, content) {
   const findings = []
