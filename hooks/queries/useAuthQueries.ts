@@ -72,7 +72,7 @@ export function useSession() {
     queryKey: authKeys.session(),
     queryFn: authService.getSession,
     staleTime: 5 * 60 * 1000, // 5 minutes
-    refetchOnWindowFocus: true,
+    refetchOnWindowFocus: false,
     refetchInterval: 30 * 60 * 1000, // 30 minutes
   })
 }

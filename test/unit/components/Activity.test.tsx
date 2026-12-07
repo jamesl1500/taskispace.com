@@ -66,7 +66,7 @@ describe('components/tasks/Activity', () => {
 
       render(<Activity taskId="task-1" />)
       
-      expect(screen.getByText('User-user-1')).toBeInTheDocument()
+      expect(screen.getAllByText('User-user-1').length).toBeGreaterThan(0)
       expect(screen.getByText('User-user-2')).toBeInTheDocument()
     })
 

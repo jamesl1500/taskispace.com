@@ -131,7 +131,7 @@ export default function Collaborators({ taskId, canManage }: CollaboratorsProps)
 
   if (loading) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-3" role="status" aria-label="Loading collaborators">
         <div className="h-4 bg-gray-200 rounded animate-pulse" />
         <div className="h-16 bg-gray-200 rounded animate-pulse" />
       </div>

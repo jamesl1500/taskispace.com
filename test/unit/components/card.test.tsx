@@ -63,13 +63,13 @@ describe('components/ui/card', () => {
 
     it('should apply custom className to Card', () => {
       render(<Card className="custom-card">Content</Card>)
-      const card = screen.getByText('Content').parentElement
+      const card = screen.getByText('Content')
       expect(card?.className).toContain('custom-card')
     })
 
     it('should apply border and background styles', () => {
       render(<Card>Test</Card>)
-      const card = screen.getByText('Test').parentElement
+      const card = screen.getByText('Test')
       expect(card?.className).toContain('rounded-xl')
       expect(card?.className).toContain('border')
     })

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { Input } from '@/components/ui/input'
 
 describe('components/ui/input', () => {
@@ -53,8 +53,7 @@ describe('components/ui/input', () => {
       render(<Input onChange={(e) => { value = e.target.value }} />)
       const input = screen.getByRole('textbox') as HTMLInputElement
       
-      input.value = 'new value'
-      input.dispatchEvent(new Event('change', { bubbles: true }))
+      fireEvent.change(input, { target: { value: 'new value' } })
       
       expect(value).toBe('new value')
     })

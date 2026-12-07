@@ -1,16 +1,8 @@
-"use client";
-
 import React from "react";
-import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-import Header from "@/components/layout/Header";
-import { AppSidebar } from "@/components/layout/AppSidebar";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import QueryProvider from "@/components/providers/QueryProvider";
-import Toolbox from "@/components/layout/Toolbox";
-
-import { useAuthWithProfile } from '@/hooks/useAuth'
+import AppProviders from "@/components/providers/AppProviders";
+import AppShell from "@/components/layout/AppShell";
 
 import "./globals.css";
 
@@ -32,28 +24,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { user, profile, loading } = useAuthWithProfile()
-
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <QueryProvider>
-          <SidebarProvider defaultOpen={false}>
-            <AppSidebar />
-            <div className="flex-1 flex flex-col w-full">
-              <Header />
-              <main className="flex-1 pt-[70px]">
-                {children}
-
-                {user && profile && !loading && (
-                  <Toolbox />
-                )}
-              </main>
-            </div>
-          </SidebarProvider>
-        </QueryProvider>
+        <AppProviders>
+          <AppShell>{children}</AppShell>
+        </AppProviders>
       </body>
     </html>
   );

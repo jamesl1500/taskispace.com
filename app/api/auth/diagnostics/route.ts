@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
+import { jsonNoStore } from '@/lib/api/response'
 
 export async function POST(request: NextRequest) {
   try {
@@ -7,7 +8,7 @@ export async function POST(request: NextRequest) {
     const { email, user_name } = body
 
     if (!email && !user_name) {
-      return NextResponse.json({ error: 'Email or username required' }, { status: 400 })
+      return jsonNoStore({ error: 'Email or username required' }, { status: 400 })
     }
 
     const supabase = await createClient()
@@ -93,10 +94,10 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({ diagnostics })
+    return jsonNoStore({ diagnostics })
   } catch (error) {
     console.error('Diagnostics error:', error)
-    return NextResponse.json(
+    return jsonNoStore(
       { error: 'Internal server error', details: error instanceof Error ? error.message : 'Unknown error' },
       { status: 500 }
     )

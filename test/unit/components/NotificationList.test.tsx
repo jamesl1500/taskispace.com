@@ -115,7 +115,7 @@ describe('components/notifications/NotificationList', () => {
 
       render(<NotificationList showActions={true} />)
       
-      const markReadButtons = screen.getAllByRole('button', { name: /Mark as read/i })
+      const markReadButtons = screen.getAllByRole('button', { name: 'Mark read' })
       fireEvent.click(markReadButtons[0])
       
       await waitFor(() => {
@@ -136,7 +136,7 @@ describe('components/notifications/NotificationList', () => {
 
       render(<NotificationList showActions={true} />)
       
-      const markUnreadButtons = screen.getAllByRole('button', { name: /Mark as unread/i })
+      const markUnreadButtons = screen.getAllByRole('button', { name: 'Mark unread' })
       fireEvent.click(markUnreadButtons[0])
       
       await waitFor(() => {
@@ -177,7 +177,7 @@ describe('components/notifications/NotificationList', () => {
 
       render(<NotificationList showActions={false} />)
       
-      expect(screen.queryByRole('button', { name: /Mark as read/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Mark read' })).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /Delete/i })).not.toBeInTheDocument()
     })
 
@@ -193,8 +193,7 @@ describe('components/notifications/NotificationList', () => {
 
       render(<NotificationList />)
       
-      const unreadNotif = screen.getByText('Task assigned').closest('div')
-      expect(unreadNotif).toHaveClass(/unread/i)
+      expect(screen.getAllByText('New')).toHaveLength(mockNotifications.filter((n) => !n.read).length)
     })
 
     it('should display correct icon for each notification type', () => {
@@ -207,11 +206,10 @@ describe('components/notifications/NotificationList', () => {
       vi.mocked(hooks.useMarkNotificationUnread).mockReturnValue({ mutate: vi.fn() } as any)
       vi.mocked(hooks.useDeleteNotification).mockReturnValue({ mutate: vi.fn() } as any)
 
-      render(<NotificationList />)
+      const { container } = render(<NotificationList />)
       
-      // Icons are rendered for each notification type
-      const icons = screen.getAllByRole('img', { hidden: true })
-      expect(icons.length).toBeGreaterThan(0)
+      // One type icon per notification
+      expect(container.querySelectorAll('svg').length).toBeGreaterThanOrEqual(mockNotifications.length)
     })
 
     it('should format relative time correctly', () => {

@@ -1,97 +1,62 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
 
-// Mock dependencies
+const state = vi.hoisted(() => ({ unread: 5, unsubscribe: undefined as unknown as ReturnType<typeof import('vitest')['vi']['fn']> }))
+
 vi.mock('@/hooks/useAuth', () => ({
-  useAuth: () => ({ user: { id: 'user1', email: 'test@test.com' } })
+  useAuth: () => ({ user: { id: 'user1', email: 'test@test.com' } }),
 }))
 
 vi.mock('@/hooks/useNotifications', () => ({
-  useNotificationStats: () => ({
-    data: { unread_count: 5, total_count: 10, by_type: {} }
-  }),
-  useMarkAllNotificationsRead: () => vi.fn()
+  useNotificationStats: () => ({ data: { unread_count: state.unread, total_count: 200, by_type: {} } }),
+  useMarkAllNotificationsRead: () => ({ mutate: vi.fn() }),
 }))
 
 vi.mock('@/lib/services/notification-service', () => ({
   NotificationService: {
-    subscribeToNotifications: vi.fn(() => ({
-      unsubscribe: vi.fn()
-    }))
-  }
+    subscribeToNotifications: vi.fn(() => ({ unsubscribe: state.unsubscribe })),
+  },
 }))
 
-describe('components/notifications/NotificationBell', () => {
-  describe('NotificationBell component', () => {
-    it('should render notification bell button', () => {
-      render(<NotificationBell />)
-      
-      const button = screen.getByRole('button')
-      expect(button).toBeDefined()
-    })
+describe('NotificationBell', () => {
+  beforeEach(() => {
+    state.unread = 5
+    state.unsubscribe = vi.fn()
+  })
 
-    it('should display unread count badge', () => {
-      render(<NotificationBell />)
-      
-      expect(screen.getByText('5')).toBeDefined()
-    })
+  it('renders a single trigger button', () => {
+    render(<NotificationBell />)
+    expect(screen.getAllByRole('button')).toHaveLength(1)
+  })
 
-    it('should show bell icon', () => {
-      const { container } = render(<NotificationBell />)
-      
-      const svgs = container.querySelectorAll('svg')
-      expect(svgs.length).toBeGreaterThan(0)
-    })
+  it('shows the unread count', () => {
+    render(<NotificationBell />)
+    expect(screen.getByText('5')).toBeInTheDocument()
+  })
 
-    it('should apply custom className when provided', () => {
-      const { container } = render(<NotificationBell className="custom-class" />)
-      
-      const button = container.querySelector('.custom-class')
-      expect(button).toBeDefined()
-    })
+  it('caps the badge at 99+', () => {
+    state.unread = 150
+    render(<NotificationBell />)
+    expect(screen.getByText('99+')).toBeInTheDocument()
+  })
 
-    it('should render Badge component for unread count', () => {
-      const { container } = render(<NotificationBell />)
-      
-      const badge = container.querySelector('.absolute.-top-1.-right-2')
-      expect(badge).toBeDefined()
-    })
+  it('hides the badge when there is nothing unread', () => {
+    state.unread = 0
+    render(<NotificationBell />)
+    expect(screen.queryByText('0')).not.toBeInTheDocument()
+  })
 
-    it('should display "99+" for counts over 99', () => {
-      vi.mock('@/hooks/useNotifications', () => ({
-        useNotificationStats: () => ({
-          data: { unread_count: 150, total_count: 200, by_type: {} }
-        }),
-        useMarkAllNotificationsRead: () => vi.fn()
-      }))
+  it('merges a custom className without leaking "undefined"', () => {
+    const { rerender } = render(<NotificationBell />)
+    expect(screen.getByRole('button').className).not.toContain('undefined')
+    rerender(<NotificationBell className="custom-class" />)
+    expect(screen.getByRole('button')).toHaveClass('relative', 'custom-class')
+  })
 
-      const { container } = render(<NotificationBell />)
-      // The badge should be present
-      const badge = container.querySelector('.absolute.-top-1.-right-2')
-      expect(badge).toBeDefined()
-    })
-
-    it('should use BellRing icon when there are unread notifications', () => {
-      const { container } = render(<NotificationBell />)
-      
-      // Should render some icon
-      const icons = container.querySelectorAll('svg')
-      expect(icons.length).toBeGreaterThan(0)
-    })
-
-    it('should have dropdown menu trigger', () => {
-      render(<NotificationBell />)
-      
-      const button = screen.getByRole('button')
-      expect(button).toBeDefined()
-    })
-
-    it('should render with ghost variant button', () => {
-      render(<NotificationBell />)
-      
-      const button = screen.getByRole('button')
-      expect(button.className).toContain('relative')
-    })
+  it('unsubscribes from realtime updates on unmount', () => {
+    const { unmount } = render(<NotificationBell />)
+    unmount()
+    expect(state.unsubscribe).toHaveBeenCalled()
   })
 })

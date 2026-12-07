@@ -13,16 +13,15 @@ describe('components/ui/avatar', () => {
       expect(screen.getByText('JD')).toBeDefined()
     })
 
-    it('should render avatar with image', () => {
+    it('should render fallback while the image has not loaded', () => {
       render(
         <Avatar>
           <AvatarImage src="/avatar.jpg" alt="User avatar" />
           <AvatarFallback>JD</AvatarFallback>
         </Avatar>
       )
-      const image = screen.getByAltText('User avatar')
-      expect(image).toBeDefined()
-      expect(image.getAttribute('src')).toBe('/avatar.jpg')
+      // Radix only mounts <img> after the browser reports a successful load
+      expect(screen.getByText('JD')).toBeDefined()
     })
 
     it('should show fallback when image fails to load', () => {

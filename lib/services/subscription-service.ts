@@ -10,9 +10,7 @@ import type {
 import { isUnlimited, isLimitReached } from '@/types/subscriptions'
 
 // Initialize Stripe
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-10-29.clover'
-})
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
 export class SubscriptionService {
   /**
@@ -276,7 +274,6 @@ export class SubscriptionService {
       const session = await stripe.checkout.sessions.create({
         customer: customerId,
         mode: 'subscription',
-        payment_method_types: ['card'],
         line_items: [{
           price: priceId,
           quantity: 1,

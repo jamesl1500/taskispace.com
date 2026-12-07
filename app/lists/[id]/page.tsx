@@ -762,7 +762,6 @@ export default function ListDetailPage() {
             task={viewingTask}
             isOpen={isTaskSidePanelOpen}
             onClose={closeTaskSidePanel}
-            onEdit={openEditTaskDialog}
             onDelete={handleDeleteTask}
             onStatusChange={handleTaskStatusChange}
             isOwner={list.created_by === user?.id}

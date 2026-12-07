@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
-import { NextResponse } from 'next/server'
+import { jsonNoStore } from '@/lib/api/response'
 
 export async function POST() {
   try {
@@ -7,7 +7,7 @@ export async function POST() {
     const { data: { user }, error: authError } = await supabase.auth.getUser()
     
     if (authError || !user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      return jsonNoStore({ error: 'Unauthorized' }, { status: 401 })
     }
 
     // Check if profile already exists
@@ -18,7 +18,7 @@ export async function POST() {
       .single()
 
     if (existingProfile) {
-      return NextResponse.json({ message: 'Profile already exists' })
+      return jsonNoStore({ message: 'Profile already exists' })
     }
 
     // Create profile
@@ -57,13 +57,13 @@ export async function POST() {
 
     if (createError) {
       console.error('Error creating profile:', createError)
-      return NextResponse.json({ error: 'Failed to create profile' }, { status: 500 })
+      return jsonNoStore({ error: 'Failed to create profile' }, { status: 500 })
     }
 
-    return NextResponse.json({ profile })
+    return jsonNoStore({ profile })
   } catch (error) {
     console.error('Error in create-profile API:', error)
-    return NextResponse.json(
+    return jsonNoStore(
       { error: 'Internal server error' },
       { status: 500 }
     )

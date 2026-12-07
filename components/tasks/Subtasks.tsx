@@ -194,7 +194,7 @@ export default function Subtasks({ taskId, canEdit }: SubtasksProps) {
       
       <CardContent>
         {loading ? (
-          <div className="space-y-3">
+          <div className="space-y-3" role="status" aria-label="Loading subtasks">
             {[1, 2, 3].map((i) => (
               <div key={i} className="animate-pulse flex items-center space-x-3">
                 <div className="w-4 h-4 bg-slate-200 dark:bg-slate-700 rounded"></div>

@@ -112,7 +112,7 @@ export default function Tags({ taskId, workspaceId, canEdit }: TagsProps) {
 
   if (loading) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-3" role="status" aria-label="Loading tags">
         <div className="h-4 bg-gray-200 rounded animate-pulse" />
         <div className="flex gap-2">
           <div className="h-6 w-16 bg-gray-200 rounded animate-pulse" />
@@ -177,6 +177,8 @@ export default function Tags({ taskId, workspaceId, canEdit }: TagsProps) {
               <span>{tag.name}</span>
               {canEdit && (
                 <button
+                  type="button"
+                  aria-label={`Remove tag ${tag.name}`}
                   onClick={() => handleRemoveTag(tag)}
                   disabled={removeTagMutation.isPending}
                   className="ml-1 hover:bg-black/10 rounded-full p-0.5 disabled:opacity-50"

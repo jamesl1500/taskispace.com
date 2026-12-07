@@ -56,7 +56,6 @@ export default function UserAvatar({ userId, size = 40 }: UserAvatarProps) {
       width={size}
       height={size}
       className="rounded-full object-cover"
-      unoptimized
     />
   )
 }

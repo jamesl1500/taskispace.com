@@ -34,7 +34,7 @@ describe('components/tasks/Subtasks', () => {
 
       render(<Subtasks taskId="task-1" canEdit={true} />)
       
-      expect(screen.getByText('Loading...')).toBeInTheDocument()
+      expect(screen.getByRole('status', { name: 'Loading subtasks' })).toBeInTheDocument()
     })
 
     it('should render empty state when no subtasks', () => {
@@ -170,10 +170,10 @@ describe('components/tasks/Subtasks', () => {
       const addButton = screen.getByRole('button', { name: /Add Subtask/i })
       fireEvent.click(addButton)
       
-      const titleInput = screen.getByPlaceholderText(/Enter subtask title/i)
+      const titleInput = screen.getByPlaceholderText('Subtask title...')
       fireEvent.change(titleInput, { target: { value: 'New Subtask' } })
       
-      const createButton = screen.getByRole('button', { name: /Create Subtask/i })
+      const createButton = screen.getByRole('button', { name: /^Create$/ })
       fireEvent.click(createButton)
       
       await waitFor(() => {
