@@ -14,6 +14,7 @@ const hoisted = vi.hoisted(() => ({
   auth: { user: null as null | { id: string }, loading: false },
   push: vi.fn(),
   track: vi.fn(),
+  stripeConfigured: false,
 }))
 
 vi.mock('next/navigation', () => ({
@@ -25,11 +26,18 @@ vi.mock('@/lib/marketing/attribution', () => ({
   track: hoisted.track,
   persistAttribution: vi.fn(),
 }))
+// The publishable key differs between local and CI, so pin it per test.
+vi.mock('@/lib/stripe/client', () => ({
+  get isStripeConfigured() {
+    return hoisted.stripeConfigured
+  },
+}))
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }))
 
 beforeEach(() => {
   vi.clearAllMocks()
   hoisted.auth = { user: null, loading: false }
+  hoisted.stripeConfigured = false
 })
 
 describe('SiteFooter', () => {
@@ -121,6 +129,17 @@ describe('Logo', () => {
 })
 
 describe('PricingTable', () => {
+  it('opens the on-site checkout with the chosen period when Stripe is configured', async () => {
+    hoisted.stripeConfigured = true
+    global.fetch = vi.fn() as never
+    const user = userEvent.setup()
+    render(<PricingTable />)
+    await user.click(screen.getByRole('button', { name: 'yearly' }))
+    await user.click(screen.getByRole('button', { name: 'Upgrade to Pro' }))
+    expect(hoisted.push).toHaveBeenCalledWith('/checkout?period=yearly')
+    expect(global.fetch).not.toHaveBeenCalled()
+  })
+
   it('switches between monthly and yearly pricing', async () => {
     const user = userEvent.setup()
     render(<PricingTable />)
