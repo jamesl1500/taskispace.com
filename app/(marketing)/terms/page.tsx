@@ -5,7 +5,7 @@ import { SITE } from '@/lib/marketing/site'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Terms of Service',
-  description: 'The terms that govern your use of TaskiSpace.',
+  description: 'The terms that govern your use of Kanbanflo.',
   path: '/terms',
 })
 

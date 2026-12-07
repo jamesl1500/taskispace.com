@@ -86,7 +86,7 @@ export const PERSONAS: readonly Persona[] = [
     ],
     seoTitle: 'Task manager for students',
     seoDescription:
-      'Plan assignments, share group-project lists and get friendly nudges before deadlines. TaskiSpace is the free task manager for students.',
+      'Plan assignments, share group-project lists and get friendly nudges before deadlines. Kanbanflo is the free task manager for students.',
   },
   {
     slug: 'freelancers',
@@ -103,7 +103,7 @@ export const PERSONAS: readonly Persona[] = [
     ],
     seoTitle: 'Task manager for freelancers',
     seoDescription:
-      'Manage clients with one workspace each, share progress with observers, and stay accountable with nudges. TaskiSpace for freelancers.',
+      'Manage clients with one workspace each, share progress with observers, and stay accountable with nudges. Kanbanflo for freelancers.',
   },
   {
     slug: 'teams',
@@ -120,14 +120,14 @@ export const PERSONAS: readonly Persona[] = [
     ],
     seoTitle: 'Task management for small teams',
     seoDescription:
-      'Lightweight team task management with shared workspaces, roles, subtasks and built-in conversations. TaskiSpace for small teams.',
+      'Lightweight team task management with shared workspaces, roles, subtasks and built-in conversations. Kanbanflo for small teams.',
   },
   {
     slug: 'accountability-partners',
     audience: 'Accountability partners',
     headline: 'The app for people who do better with a witness.',
     subhead:
-      'Pair up, share goals, and send nudges that land. TaskiSpace is built around the simple fact that we finish more when someone’s watching, kindly.',
+      'Pair up, share goals, and send nudges that land. Kanbanflo is built around the simple fact that we finish more when someone’s watching, kindly.',
     problem:
       'Habit and goal apps are solitary. They’re easy to ignore, because no one else will ever know.',
     benefits: [
@@ -137,7 +137,7 @@ export const PERSONAS: readonly Persona[] = [
     ],
     seoTitle: 'Accountability partner app',
     seoDescription:
-      'Pair up with a friend, share goals and send friendly nudges. TaskiSpace is the accountability partner app for getting things done.',
+      'Pair up with a friend, share goals and send friendly nudges. Kanbanflo is the accountability partner app for getting things done.',
   },
 ]
 
@@ -152,11 +152,11 @@ export interface Faq {
 
 export const FAQS: readonly Faq[] = [
   {
-    q: 'What is TaskiSpace?',
-    a: 'TaskiSpace is a task manager designed around accountability. You organize work into workspaces and lists like any task app, then invite friends or teammates to nudge you, collaborate on tasks, and cheer your wins on a shared timeline. Jarvis, a built-in AI planner, helps turn goals into tasks.',
+    q: 'What is Kanbanflo?',
+    a: 'Kanbanflo is a task manager designed around accountability. You organize work into workspaces and lists like any task app, then invite friends or teammates to nudge you, collaborate on tasks, and cheer your wins on a shared timeline. Jarvis, a built-in AI planner, helps turn goals into tasks.',
   },
   {
-    q: 'Is TaskiSpace free?',
+    q: 'Is Kanbanflo free?',
     a: `Yes. The free plan includes ${FREE_FEATURES[0].toLowerCase()}, ${FREE_FEATURES[1].toLowerCase()}, lists and subtasks, and a monthly allowance of Jarvis conversations. Upgrade to Pro for unlimited tasks, workspaces and Jarvis.`,
   },
   {
@@ -176,8 +176,8 @@ export const FAQS: readonly Faq[] = [
     a: 'Pro is $5 per month or $60 per year. You can cancel any time from your settings, and your data stays yours.',
   },
   {
-    q: 'Who builds TaskiSpace?',
-    a: 'TaskiSpace is designed and built by Foundry Frame, a product studio that ships software end to end.',
+    q: 'Who builds Kanbanflo?',
+    a: 'Kanbanflo is designed and built by Foundry Frame, a product studio that ships software end to end.',
   },
 ]
 

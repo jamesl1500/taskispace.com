@@ -6,9 +6,9 @@ import { breadcrumbJsonLd, buildMetadata } from '@/lib/marketing/seo'
 import { SITE } from '@/lib/marketing/site'
 
 export const metadata: Metadata = buildMetadata({
-  title: 'About TaskiSpace',
+  title: 'About Kanbanflo',
   description:
-    'TaskiSpace exists because people finish more when someone’s watching, kindly. Designed and built by Foundry Frame.',
+    'Kanbanflo exists because people finish more when someone’s watching, kindly. Designed and built by Foundry Frame.',
   path: '/about',
 })
 
@@ -31,7 +31,7 @@ export default function AboutPage() {
           </h1>
           <p className="mt-8 text-xl leading-relaxed text-ink-soft">
             Most task apps are great at storing intentions and terrible at helping you act on them. The missing ingredient
-            isn’t another view or filter. It’s other people. TaskiSpace puts accountability, kindly, at the center.
+            isn’t another view or filter. It’s other people. Kanbanflo puts accountability, kindly, at the center.
           </p>
         </div>
       </section>
@@ -52,7 +52,7 @@ export default function AboutPage() {
         <div className="mx-auto max-w-4xl px-5 py-20">
           <h2 className="font-display text-4xl font-bold">Designed and built by Foundry Frame</h2>
           <p className="mt-5 text-lg leading-relaxed text-ink-soft">
-            TaskiSpace is a product of{' '}
+            Kanbanflo is a product of{' '}
             <a href={SITE.creator.url} target="_blank" rel="noopener" className="font-semibold text-orbit underline underline-offset-4">
               Foundry Frame
             </a>

@@ -36,7 +36,7 @@ export function renderOgImage(headline: string = SITE.tagline, kicker: string = 
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
           <Mark size={84} />
           <div style={{ display: 'flex', fontSize: 52, fontWeight: 800, letterSpacing: -1 }}>
-            Taski<span style={{ color: '#FF5B3A' }}>Space</span>
+            Kanban<span style={{ color: '#FF5B3A' }}>flo</span>
           </div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>

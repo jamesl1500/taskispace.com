@@ -2,7 +2,7 @@
 
 ## Overview
 
-Comprehensive test suite for Taskispace.com covering all major features and functionalities.
+Comprehensive test suite for Kanbanflo covering all major features and functionalities.
 
 ## Test Structure
 

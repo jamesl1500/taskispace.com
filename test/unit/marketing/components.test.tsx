@@ -59,7 +59,7 @@ describe('SiteHeader', () => {
   it('offers the app to signed-in users', () => {
     hoisted.auth = { user: { id: 'u1' }, loading: false }
     render(<SiteHeader />)
-    expect(screen.getByRole('link', { name: 'Open TaskiSpace' })).toHaveAttribute('href', '/timeline')
+    expect(screen.getByRole('link', { name: 'Open Kanbanflo' })).toHaveAttribute('href', '/timeline')
     expect(screen.queryByRole('link', { name: 'Start free' })).not.toBeInTheDocument()
   })
 
@@ -112,7 +112,7 @@ describe('TrackedLink', () => {
 describe('Logo', () => {
   it('links home with an accessible name', () => {
     render(<Logo />)
-    expect(screen.getByRole('link', { name: 'TaskiSpace home' })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: 'Kanbanflo home' })).toHaveAttribute('href', '/')
   })
   it('can render without a link', () => {
     render(<Logo href={null} />)

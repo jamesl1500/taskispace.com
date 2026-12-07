@@ -157,12 +157,12 @@ function VerifyEmailForm() {
           </div>
           <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">Email verified!</CardTitle>
           <CardDescription className="text-gray-600 dark:text-gray-400">
-            Your email address has been successfully verified. You can now access all features of TaskiSpace.
+            Your email address has been successfully verified. You can now access all features of Kanbanflo.
           </CardDescription>
         </CardHeader>
         <CardContent className="text-center">
           <p className="text-sm text-gray-600 dark:text-gray-400">
-            Welcome to TaskiSpace! You&apos;re all set to start organizing your tasks and managing your workspaces.
+            Welcome to Kanbanflo! You&apos;re all set to start organizing your tasks and managing your workspaces.
           </p>
           {email && (
             <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mt-2">
@@ -172,7 +172,7 @@ function VerifyEmailForm() {
         </CardContent>
         <CardFooter>
           <Link href="/auth/login" className="w-full">
-            <Button className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 font-medium">Continue to TaskiSpace</Button>
+            <Button className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 font-medium">Continue to Kanbanflo</Button>
           </Link>
         </CardFooter>
       </Card>

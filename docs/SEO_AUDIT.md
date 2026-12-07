@@ -1,4 +1,4 @@
-# TaskiSpace SEO Audit
+# Kanbanflo SEO Audit
 
 **Date:** 2026-12-06 · **Scope:** public marketing site (`/`, `/features`, `/pricing`, `/start`, `/about`, `/for/*`, `/privacy`, `/terms`) and indexation controls for the private app.
 **Method:** code review, production build (`next build`), `next start` smoke tests with `curl` (status codes, rendered `<head>`, headers), and Playwright screenshots at 1440px and 390px. A Lighthouse run against the live domain has **not** been done yet. The `lighthouse.yml` workflow does it weekly once deployed.
@@ -51,7 +51,7 @@
 
 - **Case study + backlinks:** publish the Foundry Frame case study and link it to `https://taskispace.com` (and back). One authoritative backlink beats a dozen directories.
 - **Proof, once real:** add real testimonials / usage counts to the home page and `Review`/`AggregateRating` schema **only** when they exist. Nothing fabricated is shipped today.
-- **Comparison pages:** "TaskiSpace vs Todoist / Trello / Notion for accountability" is the highest-intent long-tail.
+- **Comparison pages:** "Kanbanflo vs Todoist / Trello / Notion for accountability" is the highest-intent long-tail.
 - **Blog / guides:** accountability-partner guides, "how to use nudges", study-plan templates, each linking to the matching `/for/*` page.
 - **Product Hunt / Hacker News launch:** use `/start?utm_source=producthunt` so attribution is captured.
 
@@ -59,13 +59,13 @@
 
 | Path | Title | Indexable |
 |---|---|---|
-| `/` | TaskiSpace: the social task manager with an AI planner | ✅ |
-| `/features` | Features: nudges, AI planning, shared lists and more \| TaskiSpace | ✅ |
-| `/pricing` | Pricing: free to start, $5/month for Pro \| TaskiSpace | ✅ |
+| `/` | Kanbanflo: the social task manager with an AI planner | ✅ |
+| `/features` | Features: nudges, AI planning, shared lists and more \| Kanbanflo | ✅ |
+| `/pricing` | Pricing: free to start, $5/month for Pro \| Kanbanflo | ✅ |
 | `/start` | Start free: get things done with people who'll nudge you | ✅ |
-| `/about` | About TaskiSpace \| TaskiSpace | ✅ |
-| `/for/{slug}` | Task manager for students / freelancers / … \| TaskiSpace | ✅ |
-| `/privacy`, `/terms` | Privacy Policy / Terms of Service \| TaskiSpace | ✅ (low priority) |
+| `/about` | About Kanbanflo \| Kanbanflo | ✅ |
+| `/for/{slug}` | Task manager for students / freelancers / … \| Kanbanflo | ✅ |
+| `/privacy`, `/terms` | Privacy Policy / Terms of Service \| Kanbanflo | ✅ (low priority) |
 | App + auth routes | n/a | ❌ noindex |
 
 ## Verification

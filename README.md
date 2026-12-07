@@ -1,4 +1,4 @@
-# TaskiSpace
+# Kanbanflo
 
 The social task manager with an AI planner: shared lists, friendly nudges, a timeline of wins, and **Jarvis**, an AI assistant that turns goals into tasks.
 

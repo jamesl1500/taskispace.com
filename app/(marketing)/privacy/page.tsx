@@ -5,7 +5,7 @@ import { SITE } from '@/lib/marketing/site'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Privacy Policy',
-  description: 'How TaskiSpace collects, uses and protects your information.',
+  description: 'How Kanbanflo collects, uses and protects your information.',
   path: '/privacy',
 })
 

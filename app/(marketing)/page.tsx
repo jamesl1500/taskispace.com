@@ -59,7 +59,7 @@ export default function HomePage() {
               .
             </h1>
             <p className="mt-8 max-w-xl text-xl leading-relaxed text-ink-soft">
-              TaskiSpace is the task manager built for accountability. Share lists, send friendly nudges, post your wins,
+              Kanbanflo is the task manager built for accountability. Share lists, send friendly nudges, post your wins,
               and let <strong className="font-semibold text-ink">Jarvis</strong>, your AI planner, turn “I should…” into a plan.
             </p>
             <div className="mt-10 flex flex-col gap-4 sm:flex-row">
@@ -82,7 +82,7 @@ export default function HomePage() {
       {/* Differentiator */}
       <section className="bg-ink text-paper">
         <div className="mx-auto max-w-6xl px-5 py-20">
-          <p className="text-sm font-semibold uppercase tracking-widest text-mint">Why TaskiSpace is different</p>
+          <p className="text-sm font-semibold uppercase tracking-widest text-mint">Why Kanbanflo is different</p>
           <h2 className="mt-4 max-w-3xl font-display text-4xl font-bold leading-tight sm:text-5xl">
             A private to-do list is easy to ignore. A friend who’s watching isn’t.
           </h2>

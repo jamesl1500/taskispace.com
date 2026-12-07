@@ -16,7 +16,7 @@ export default function SignupPage() {
           <Sparkles className="w-8 h-8 text-white" />
         </div>
         <h1 className="text-3xl font-bold font-display text-ink mb-2">
-          Join TaskiSpace
+          Join Kanbanflo
         </h1>
         <p className="text-gray-600">
           Create your account and start your productivity journey

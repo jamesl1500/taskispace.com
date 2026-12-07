@@ -92,7 +92,7 @@ describe('seo helpers', () => {
     const m = buildMetadata({ title: 'Pricing', description: 'd', path: '/pricing' })
     expect(m.alternates?.canonical).toBe(absoluteUrl('/pricing'))
     expect(m.robots).toEqual({ index: true, follow: true })
-    expect((m.openGraph as { title: string }).title).toBe('Pricing | TaskiSpace')
+    expect((m.openGraph as { title: string }).title).toBe('Pricing | Kanbanflo')
     expect((m.openGraph as { images: unknown[] }).images).toHaveLength(1)
   })
   it('supports noindex and absolute titles', () => {

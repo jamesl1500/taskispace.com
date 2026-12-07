@@ -5,7 +5,7 @@ export const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term',
 export type UtmKey = (typeof UTM_KEYS)[number]
 export type Attribution = Partial<Record<UtmKey | 'ref', string>>
 
-const STORAGE_KEY = 'taskispace:attribution'
+const STORAGE_KEY = 'kanbanflo:attribution'
 const MAX_LEN = 100
 
 export function parseAttribution(search: string): Attribution {

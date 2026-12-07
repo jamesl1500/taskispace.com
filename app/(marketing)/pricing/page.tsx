@@ -8,7 +8,7 @@ import { breadcrumbJsonLd, buildMetadata, faqJsonLd, softwareApplicationJsonLd }
 export const metadata: Metadata = buildMetadata({
   title: 'Pricing: free to start, $5/month for Pro',
   description:
-    'TaskiSpace is free for up to 50 tasks, shared lists and Jarvis. Go Pro for $5/month (or $60/year) for unlimited tasks, workspaces and AI planning.',
+    'Kanbanflo is free for up to 50 tasks, shared lists and Jarvis. Go Pro for $5/month (or $60/year) for unlimited tasks, workspaces and AI planning.',
   path: '/pricing',
 })
 

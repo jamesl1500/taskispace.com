@@ -14,12 +14,12 @@ function resolveSiteUrl(): string {
 }
 
 export const SITE = {
-  name: 'TaskiSpace',
-  legalName: 'TaskiSpace',
+  name: 'Kanbanflo',
+  legalName: 'Kanbanflo',
   url: resolveSiteUrl(),
   tagline: 'Get things done with people who’ll nudge you.',
   description:
-    'TaskiSpace is the social task manager built for accountability: shared lists, friendly nudges, a timeline of wins, and Jarvis, an AI planner that turns “I should…” into a plan.',
+    'Kanbanflo is the social task manager built for accountability: shared lists, friendly nudges, a timeline of wins, and Jarvis, an AI planner that turns “I should…” into a plan.',
   shortDescription: 'The social task manager with an AI planner and friendly nudges.',
   keywords: [
     'task manager',

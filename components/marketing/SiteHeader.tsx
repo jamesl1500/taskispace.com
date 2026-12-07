@@ -55,7 +55,7 @@ export default function SiteHeader() {
         <div className="hidden items-center gap-2 md:flex">
           {signedIn ? (
             <TrackedLink href="/timeline" location="header" className={buttonClasses('dark', 'px-5 py-2 text-sm')}>
-              Open TaskiSpace
+              Open Kanbanflo
             </TrackedLink>
           ) : (
             <>
@@ -99,7 +99,7 @@ export default function SiteHeader() {
           <div className="mt-4 flex flex-col gap-3">
             {signedIn ? (
               <TrackedLink href="/timeline" location="mobile-menu" className={buttonClasses('dark')}>
-                Open TaskiSpace
+                Open Kanbanflo
               </TrackedLink>
             ) : (
               <>

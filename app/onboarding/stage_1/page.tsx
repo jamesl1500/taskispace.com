@@ -189,7 +189,7 @@ export default function OnboardingStage1() {
                         <div className="px-6 pb-4">
                             <div className="flex justify-between items-center mb-2">
                                 <h1 className="text-2xl font-bold font-display text-ink">
-                                    Welcome to Taskispace! 🎉
+                                    Welcome to Kanbanflo! 🎉
                                 </h1>
                                 <span className="text-sm text-gray-600 dark:text-gray-400">
                                     Step 1 of 3

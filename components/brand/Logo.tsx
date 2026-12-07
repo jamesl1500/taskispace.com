@@ -7,7 +7,7 @@ interface LogoMarkProps {
   title?: string
 }
 
-/** The TaskiSpace mark: a check inside an orbit, with a satellite. */
+/** The Kanbanflo mark: a check inside an orbit, with a satellite. */
 export function LogoMark({ size = 32, className, title }: LogoMarkProps) {
   return (
     <svg
@@ -67,7 +67,7 @@ export function Logo({ href = '/', size = 32, className, inverted }: LogoProps) 
           inverted ? 'text-paper' : 'text-ink'
         )}
       >
-        Taski<span className="text-signal">Space</span>
+        Kanban<span className="text-signal">flo</span>
       </span>
     </>
   )
@@ -79,7 +79,7 @@ export function Logo({ href = '/', size = 32, className, inverted }: LogoProps) 
   return (
     <Link
       href={href}
-      aria-label="TaskiSpace home"
+      aria-label="Kanbanflo home"
       className={cn('inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orbit', className)}
     >
       {content}

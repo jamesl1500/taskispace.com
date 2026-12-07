@@ -25,7 +25,7 @@ export default function FeaturesPage() {
             Everything you need to finish things, together.
           </h1>
           <p className="mt-6 max-w-2xl text-xl leading-relaxed text-ink-soft">
-            TaskiSpace pairs a clean, capable task manager with the one thing solo apps can’t offer: people who’ll notice.
+            Kanbanflo pairs a clean, capable task manager with the one thing solo apps can’t offer: people who’ll notice.
           </p>
         </div>
       </section>

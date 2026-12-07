@@ -191,9 +191,9 @@ port = 587
 user = "apikey"  # Replace with your SMTP username
 pass = "env(SENDGRID_API_KEY)"  # Replace with your SMTP password
 admin_email = "noreply@yourdomain.com"  # Replace with your sender email
-sender_name = "TaskiSpace"
+sender_name = "Kanbanflo"
 
-# Customize email templates\n[auth.email.template.confirmation]\nsubject = \"Confirm your TaskiSpace account\"\ncontent_path = \"./supabase/templates/confirmation.html\"
+# Customize email templates\n[auth.email.template.confirmation]\nsubject = \"Confirm your Kanbanflo account\"\ncontent_path = \"./supabase/templates/confirmation.html\"
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.

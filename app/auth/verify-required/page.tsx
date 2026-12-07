@@ -120,7 +120,7 @@ function VerifyRequiredContent() {
             Email verification required
           </CardTitle>
           <CardDescription className="text-gray-600 dark:text-gray-400">
-            Please verify your email address to continue using TaskiSpace
+            Please verify your email address to continue using Kanbanflo
           </CardDescription>
         </CardHeader>
         

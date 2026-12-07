@@ -57,7 +57,7 @@ export default async function PersonaPage({ params }: Props) {
 
       <section className="border-y border-ink/10 bg-paper-deep">
         <div className="mx-auto max-w-6xl px-5 py-20">
-          <h2 className="font-display text-3xl font-bold">How TaskiSpace helps</h2>
+          <h2 className="font-display text-3xl font-bold">How Kanbanflo helps</h2>
           <ul className="mt-10 grid gap-6 md:grid-cols-3">
             {persona.benefits.map((b) => (
               <li key={b.title} className="rounded-3xl border-2 border-ink bg-white p-7">

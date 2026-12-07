@@ -161,7 +161,7 @@ export default function OnboardingStage3() {
                         </div>
                         <CardTitle className="text-3xl">All Set! 🚀</CardTitle>
                         <CardDescription className="text-lg mt-2">
-                            You&apos;re ready to start managing your tasks with Taskispace
+                            You&apos;re ready to start managing your tasks with Kanbanflo
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">

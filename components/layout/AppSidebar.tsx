@@ -91,7 +91,7 @@ export function AppSidebar() {
                 <span className="text-white font-bold text-sm">T</span>
               </div>
               <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-                TaskiSpace
+                Kanbanflo
               </h1>
             </Link>
           </div>

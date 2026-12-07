@@ -113,7 +113,7 @@ function ResetPasswordForm() {
       <CardHeader className="space-y-1 text-center">
         <CardTitle className="text-2xl font-bold text-gray-900 dark:text-gray-100">Reset your password</CardTitle>
         <CardDescription className="text-gray-600 dark:text-gray-400">
-          Enter a new password for your TaskiSpace account
+          Enter a new password for your Kanbanflo account
         </CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit}>

@@ -10,7 +10,7 @@ import { buildMetadata } from '@/lib/marketing/seo'
 export const metadata: Metadata = buildMetadata({
   title: 'Start free: get things done with people who’ll nudge you',
   description:
-    'Create your free TaskiSpace account in under a minute. Shared lists, friendly nudges and an AI planner. No credit card required.',
+    'Create your free Kanbanflo account in under a minute. Shared lists, friendly nudges and an AI planner. No credit card required.',
   path: '/start',
   absoluteTitle: true,
 })
@@ -31,7 +31,7 @@ export default function StartPage() {
               Stop carrying your to-do list alone.
             </h1>
             <p className="mt-6 max-w-xl text-xl leading-relaxed text-ink-soft">
-              Join TaskiSpace free. Share a list with someone who’ll nudge you, and let Jarvis turn your goals into a plan.
+              Join Kanbanflo free. Share a list with someone who’ll nudge you, and let Jarvis turn your goals into a plan.
             </p>
             <ul className="mt-8 space-y-3">
               {POINTS.map((point) => (
