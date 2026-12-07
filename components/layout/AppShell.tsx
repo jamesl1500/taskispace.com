@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { usePathname } from "next/navigation";
+import { isMarketingPath } from "@/lib/marketing/routes";
 import Header from "@/components/layout/Header";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -8,14 +10,20 @@ import Toolbox from "@/components/layout/Toolbox";
 import { useAuthWithProfile } from "@/hooks/useAuth";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const { user, profile, loading } = useAuthWithProfile();
+
+  // The public marketing site renders its own header/footer, outside the app shell.
+  if (isMarketingPath(pathname)) {
+    return <>{children}</>;
+  }
 
   return (
     <SidebarProvider defaultOpen={false}>
       <AppSidebar />
       <div className="flex-1 flex flex-col w-full">
         <Header />
-        <main className="flex-1 pt-[70px]">
+        <main id="main-content" className="flex-1 pt-[70px]">
           {children}
           {user && profile && !loading && <Toolbox />}
         </main>

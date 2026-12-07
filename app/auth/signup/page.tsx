@@ -1,5 +1,6 @@
 "use client"
 
+import { Suspense } from "react"
 import Link from "next/link"
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Sparkles } from "lucide-react"
@@ -24,7 +25,7 @@ export default function SignupPage() {
 
       <Card className="w-full shadow-xl border-purple-100 bg-white/80 backdrop-blur-sm">
         <CardContent>
-          <SignupForm />
+          <Suspense fallback={null}><SignupForm /></Suspense>
         </CardContent>
 
         <CardFooter className="flex flex-col space-y-4 px-6 pb-6">

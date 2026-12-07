@@ -130,25 +130,23 @@ export default function WorkspacesPage() {
 
   const handleCreateWorkspace = async () => {
     try {
-      // TODO: Replace with actual API call
-      const newWorkspace: Workspace = {
+      const payload = {
         ...createForm,
         owner_id: user!.id,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
       }
 
       const response = await fetch('/api/workspaces', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newWorkspace)
+        body: JSON.stringify(payload)
       })
 
       if (!response.ok) {
         throw new Error('Failed to create workspace')
       }
 
-      setWorkspaces(prev => [...prev, newWorkspace])
+      const created: Workspace = await response.json()
+      setWorkspaces(prev => [...prev, created])
       setCreateForm({ name: '', description: '', color: '#3b82f6', owner_id: user!.id })
       setIsCreateModalOpen(false)
     } catch (error) {
@@ -159,7 +157,6 @@ export default function WorkspacesPage() {
   const handleEditWorkspace = async () => {
     if (!editingWorkspace) return
     try {
-      // TODO: Replace with actual API call
       const updatedWorkspace = {
         ...editingWorkspace,
         ...editForm,
@@ -191,7 +188,6 @@ export default function WorkspacesPage() {
   const handleDeleteWorkspace = async (workspace: Workspace) => {
     if (!confirm(`Are you sure you want to delete "${workspace.name}"? This action cannot be undone.`)) return
     try {
-      // TODO: Replace with actual API call
       const response = await fetch(`/api/workspaces/${workspace.id}`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' }

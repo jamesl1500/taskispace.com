@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { Suspense, useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -14,7 +14,7 @@ import { ArrowLeft, Save, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { Task, TaskStatus, TaskPriority, UpdateTaskData } from '@/types/tasks'
 
-export default function EditTaskPage() {
+function EditTaskForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const taskId = searchParams.get('id')
@@ -304,5 +304,13 @@ export default function EditTaskPage() {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+export default function EditTaskPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-muted-foreground" role="status">Loading task…</div>}>
+      <EditTaskForm />
+    </Suspense>
   )
 }

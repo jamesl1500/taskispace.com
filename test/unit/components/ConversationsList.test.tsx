@@ -17,14 +17,9 @@ describe('components/conversations/ConversationsList', () => {
       created_by: 'user1',
       created_at: new Date('2025-11-18T10:00:00Z').toISOString(),
       updated_at: new Date('2025-11-19T15:30:00Z').toISOString(),
-      member_count: 5,
-      last_message: {
-        id: 'msg1',
-        content: 'We need to review the requirements',
-        sender_id: 'user2',
-        created_at: new Date().toISOString()
-      }
-    },
+      // The list renders an optional last_message that the base type does not declare
+      last_message: { id: 'msg1', content: 'We need to review the requirements', sender_id: 'user2' },
+    } as Conversation,
     {
       id: '2',
       title: 'Team Standup',
@@ -32,7 +27,6 @@ describe('components/conversations/ConversationsList', () => {
       created_by: 'user1',
       created_at: new Date('2025-11-15T09:00:00Z').toISOString(),
       updated_at: new Date('2025-11-19T09:00:00Z').toISOString(),
-      member_count: 3
     }
   ]
 

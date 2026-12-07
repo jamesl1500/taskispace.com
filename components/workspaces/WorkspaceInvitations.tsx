@@ -161,7 +161,7 @@ export function WorkspaceInvitations({ workspaceId }: WorkspaceInvitationsProps)
             <DialogHeader>
               <DialogTitle>Invite to Workspace</DialogTitle>
               <DialogDescription>
-                Send an invitation to someone to join this workspace. They'll need to create an account or log in to accept.
+                Send an invitation to someone to join this workspace. They&apos;ll need to create an account or log in to accept.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-4 py-4">

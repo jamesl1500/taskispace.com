@@ -5,8 +5,9 @@ import { randomBytes } from 'crypto'
 // GET - List all invitations for a workspace
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const params = await context.params
   try {
     const supabase = await createClient()
     
@@ -55,8 +56,9 @@ export async function GET(
 // POST - Create a new invitation
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  context: { params: Promise<{ id: string }> }
 ) {
+  const params = await context.params
   try {
     const supabase = await createClient()
     

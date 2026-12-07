@@ -1,7 +1,13 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { isMarketingPath } from '@/lib/marketing/routes'
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  // Public marketing pages need no session refresh or onboarding checks.
+  if (isMarketingPath(request.nextUrl.pathname)) {
+    return NextResponse.next()
+  }
+
   let response = NextResponse.next({
     request: {
       headers: request.headers,
@@ -125,6 +131,6 @@ export const config = {
      * - public folder
      * - api routes (they handle auth separately)
      */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$|api/).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml|webmanifest)$|api/|sitemap.xml|robots.txt|manifest.webmanifest|opengraph-image|twitter-image|apple-icon|icon).*)',
   ],
 }

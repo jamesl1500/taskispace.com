@@ -95,6 +95,7 @@ Respond ONLY with valid JSON: {"isTaskCreation": boolean, "taskData": {...}}`
     due_date?: string
     workspace_id: string
     list_id: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   }): Promise<any> {
     const supabase = await createClient()
     
@@ -323,6 +324,7 @@ Respond ONLY with valid JSON: {"isTaskCreation": boolean, "taskData": {...}}`
   ): Promise<{ 
     reply: string; 
     conversation: JarvisConversationWithMessages;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     taskCreated?: any;
     needsWorkspaceSelection?: boolean;
   }> {

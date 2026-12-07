@@ -13,6 +13,7 @@
 import { Card, CardContent, CardFooter } from "@/components/ui/card"
 import { Sparkles } from "lucide-react"
 import { LoginForm } from "@/forms/auth/forms"
+import { Suspense } from "react"
 import Link from "next/link"
 
 export default function LoginPage() {
@@ -35,7 +36,7 @@ export default function LoginPage() {
       {/* Login Form Card */}
       <Card className="w-full shadow-xl border-purple-100 bg-white/80 backdrop-blur-sm">
         <CardContent>
-          <LoginForm />
+          <Suspense fallback={null}><LoginForm /></Suspense>
         </CardContent>
         <CardFooter className="flex flex-col space-y-4 px-6">
           <div className="text-center text-sm text-gray-600">
