@@ -122,6 +122,9 @@ export default function OnboardingStage3() {
 
             if (profileError) throw profileError
 
+            // Best-effort welcome email; never blocks finishing setup.
+            fetch('/api/onboarding/welcome', { method: 'POST' }).catch(() => {})
+
             // Clear localStorage
             localStorage.removeItem('onboarding_workspace_id')
             localStorage.removeItem('onboarding_list_id')

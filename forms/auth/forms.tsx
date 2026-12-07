@@ -228,19 +228,7 @@ export const SignupForm = () => {
                     // Handle specific error cases
                     setError(error.message)
                 } else if (signupData.user) {
-                    // Create user profile
-                    const { error: profileError } = await supabase
-                        .from('profiles')
-                        .insert({
-                            id: signupData.user.id,
-                            display_name: data.full_name,
-                        })
-
-                    if (profileError) {
-                        console.error('Profile creation error:', profileError.message)
-                        setError('Error creating user profile')
-                        return
-                    }
+                    // The profile row is created by the on_auth_user_created database trigger.
 
                     // Check if there's an invitation token to accept
                     const invitationToken = sessionStorage.getItem('invitation_token')

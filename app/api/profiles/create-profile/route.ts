@@ -1,6 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
 import { jsonNoStore } from '@/lib/api/response'
-import { sendWelcomeEmail } from '@/lib/email/notify'
 
 export async function POST() {
   try {
@@ -59,10 +58,6 @@ export async function POST() {
     if (createError) {
       console.error('Error creating profile:', createError)
       return jsonNoStore({ error: 'Failed to create profile' }, { status: 500 })
-    }
-
-    if (user.email) {
-      await sendWelcomeEmail({ to: user.email, name: profile.display_name, userId: user.id })
     }
 
     return jsonNoStore({ profile })
