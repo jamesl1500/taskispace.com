@@ -24,7 +24,8 @@ Before using the workflows, configure these secrets in your repository settings 
 - `ANTHROPIC_API_KEY` - Anthropic API key for Jarvis AI (Claude Sonnet 5.5)
 - `STRIPE_SECRET_KEY` - Stripe secret key
 - `STRIPE_WEBHOOK_SECRET` - Stripe webhook secret
-- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` - Stripe publishable key
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` - Stripe publishable key (`pk_...`); enables the on-site checkout. It is inlined at build time, so set it before building
+- `STRIPE_PRICE_ID_PRO_MONTHLY`, `STRIPE_PRICE_ID_PRO_YEARLY` - Stripe price ids for Pro (see docs/STRIPE.md)
 
 ### Optional Secrets
 - `SNYK_TOKEN` - Snyk security scanning token (optional)

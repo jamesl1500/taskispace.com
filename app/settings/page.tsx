@@ -111,10 +111,24 @@ export default function SettingsPage() {
     }
   }, [profile, user])
 
+  // Open the requested tab (e.g. returning from checkout)
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab')
+    if (tab) setActiveTab(tab)
+  }, [])
+
   // Fetch subscription data
   useEffect(() => {
     const fetchSubscription = async () => {
       try {
+        // Returning from Stripe Checkout: sync now rather than waiting for the webhook.
+        if (new URLSearchParams(window.location.search).get('success') === 'true') {
+          const sync = await fetch('/api/stripe/sync-subscription', { method: 'POST' })
+            .then((r) => r.json())
+            .catch(() => null)
+          if (sync?.synced) toast.success('Welcome to Pro! Your subscription is active.')
+          window.history.replaceState(null, '', '/settings?tab=subscription')
+        }
         const response = await fetch('/api/subscription')
         if (response.ok) {
           const data = await response.json()

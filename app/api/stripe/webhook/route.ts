@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { headers } from 'next/headers'
-import Stripe from 'stripe'
+import type Stripe from 'stripe'
 import { SubscriptionService } from '@/lib/services/subscription-service'
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
-
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!
+import { getStripe, getWebhookSecret } from '@/lib/stripe/server'
 
 /**
  * POST /api/stripe/webhook
@@ -24,7 +21,7 @@ export async function POST(request: NextRequest) {
     let event: Stripe.Event
 
     try {
-      event = stripe.webhooks.constructEvent(body, signature, webhookSecret)
+      event = getStripe().webhooks.constructEvent(body, signature, getWebhookSecret())
     } catch (err) {
       console.error('Webhook signature verification failed:', err)
       return NextResponse.json(

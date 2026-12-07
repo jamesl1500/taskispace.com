@@ -27,5 +27,6 @@ export const NOINDEX_PREFIXES = [
   '/search',
   '/profiles',
   '/accept-invitation',
+  '/checkout',
   '/api',
 ] as const

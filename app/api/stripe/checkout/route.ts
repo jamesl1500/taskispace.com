@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { planId, billingPeriod = 'monthly' } = body
+    const { planId, billingPeriod = 'monthly', embedded = false } = body
 
     if (!planId) {
       return NextResponse.json({ error: 'Plan ID is required' }, { status: 400 })
@@ -30,14 +30,15 @@ export async function POST(request: NextRequest) {
     const result = await subscriptionService.createCheckoutSession(
       user.id,
       planId,
-      billingPeriod
+      billingPeriod,
+      { embedded: embedded === true }
     )
 
     if (result.error) {
       return NextResponse.json({ error: result.error }, { status: 400 })
     }
 
-    return NextResponse.json({ url: result.url })
+    return NextResponse.json({ url: result.url, clientSecret: result.clientSecret ?? null })
   } catch (error) {
     console.error('Error creating checkout session:', error)
     return NextResponse.json(

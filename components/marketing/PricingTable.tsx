@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { isStripeConfigured } from '@/lib/stripe/client'
 import { useRouter } from 'next/navigation'
 import { Check, Zap } from 'lucide-react'
 import { toast } from 'sonner'
@@ -18,6 +19,14 @@ export default function PricingTable() {
 
   const upgrade = async () => {
     track('checkout_start', { plan: 'pro', period })
+
+    // With a publishable key, pay on our own embedded checkout page.
+    if (isStripeConfigured) {
+      router.push(`/checkout?period=${period}`)
+      return
+    }
+
+    // Otherwise fall back to Stripe's hosted checkout page.
     setLoading(true)
     try {
       const response = await fetch('/api/stripe/checkout', {
