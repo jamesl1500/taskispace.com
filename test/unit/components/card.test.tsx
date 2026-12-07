@@ -70,7 +70,7 @@ describe('components/ui/card', () => {
     it('should apply border and background styles', () => {
       render(<Card>Test</Card>)
       const card = screen.getByText('Test')
-      expect(card?.className).toContain('rounded-xl')
+      expect(card?.className).toContain('rounded-2xl')
       expect(card?.className).toContain('border')
     })
   })

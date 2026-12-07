@@ -66,7 +66,7 @@ export default function NotificationsPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-4xl font-bold font-display text-ink">Notifications</h1>
+          <h1 className="text-4xl font-display text-ink">Notifications</h1>
           <p className="text-gray-700 dark:text-muted-foreground">
             Stay updated with your tasks and collaborations
           </p>

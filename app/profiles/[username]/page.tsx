@@ -265,7 +265,7 @@ export default function ProfilePage() {
               onClick={() => setActiveTab('posts')}
               className={cn(
                 "flex items-center gap-2",
-                activeTab === 'posts' && "bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
+                activeTab === 'posts' && "bg-signal text-ink hover:bg-signal-deep border border-ink/10"
               )}
             >
               <FileText className="h-4 w-4" />
@@ -276,7 +276,7 @@ export default function ProfilePage() {
               onClick={() => setActiveTab('tasks')}
               className={cn(
                 "flex items-center gap-2",
-                activeTab === 'tasks' && "bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
+                activeTab === 'tasks' && "bg-signal text-ink hover:bg-signal-deep border border-ink/10"
               )}
             >
               <CheckSquare className="h-4 w-4" />
@@ -287,7 +287,7 @@ export default function ProfilePage() {
               onClick={() => setActiveTab('workspaces')}
               className={cn(
                 "flex items-center gap-2",
-                activeTab === 'workspaces' && "bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
+                activeTab === 'workspaces' && "bg-signal text-ink hover:bg-signal-deep border border-ink/10"
               )}
             >
               <Briefcase className="h-4 w-4" />

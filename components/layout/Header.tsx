@@ -104,7 +104,7 @@ export default function Header() {
                   <Button 
                     size="sm" 
                     onClick={() => setCreateNewOpen(!createNewOpen)}
-                    className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink shadow-md"
+                    className="bg-signal text-ink hover:bg-signal-deep border border-ink/10 shadow-md"
                   >
                     <Plus className="h-4 w-4 mr-1" />
                     <span className="hidden lg:inline">New</span>
@@ -139,7 +139,7 @@ export default function Header() {
                             src={profile?.avatar_url || user?.user_metadata?.avatar_url}
                             alt={profile?.display_name || user?.user_metadata?.full_name}
                           />
-                          <AvatarFallback className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink text-xs">
+                          <AvatarFallback className="bg-signal text-ink hover:bg-signal-deep border border-ink/10 text-xs">
                             {getInitials(
                               profile?.display_name ||
                               user?.user_metadata?.full_name ||
@@ -189,7 +189,7 @@ export default function Header() {
                   </Button>
                 </Link>
                 <Link href="/auth/signup">
-                  <Button size="sm" className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink shadow-md">
+                  <Button size="sm" className="bg-signal text-ink hover:bg-signal-deep border border-ink/10 shadow-md">
                     Sign Up
                   </Button>
                 </Link>

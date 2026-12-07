@@ -448,7 +448,7 @@ export default function DashboardPage() {
         {/* Header with Reset Button */}
         <div className="flex justify-between items-center">
           <div>
-            <h2 className="text-4xl font-bold tracking-tight font-display text-ink mb-2">Your Dashboard</h2>
+            <h2 className="text-4xl tracking-tight font-display text-ink mb-2">Your Dashboard</h2>
             <p className="text-gray-600 dark:text-gray-400">Drag and drop cards to customize your layout</p>
           </div>
           <Button variant="outline" size="sm" onClick={resetCardOrder} className="border-ink/15 hover:bg-paper-deep dark:hover:bg-purple-950">

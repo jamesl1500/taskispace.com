@@ -67,14 +67,14 @@ describe('components/ui/input', () => {
     it('should have correct base styles', () => {
       render(<Input />)
       const input = screen.getByRole('textbox')
-      expect(input.className).toContain('rounded-md')
+      expect(input.className).toContain('rounded-xl')
       expect(input.className).toContain('border')
     })
 
     it('should handle focus styles', () => {
       render(<Input />)
       const input = screen.getByRole('textbox')
-      expect(input.className).toContain('focus-visible:border-ring')
+      expect(input.className).toContain('focus-visible:border-orbit/60')
     })
 
     it('should handle required attribute', () => {

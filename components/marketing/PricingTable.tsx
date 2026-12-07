@@ -55,7 +55,7 @@ export default function PricingTable() {
 
   return (
     <div>
-      <div role="group" aria-label="Billing period" className="mx-auto flex w-fit rounded-full border-2 border-ink bg-white p-1">
+      <div role="group" aria-label="Billing period" className="mx-auto flex w-fit rounded-full border border-ink/10 bg-white p-1">
         {(['monthly', 'yearly'] as const).map((value) => (
           <button
             key={value}
@@ -74,10 +74,10 @@ export default function PricingTable() {
 
       <div className="mx-auto mt-12 grid max-w-4xl gap-8 md:grid-cols-2">
         {/* Free */}
-        <section aria-labelledby="plan-free" className="flex flex-col rounded-3xl border-2 border-ink bg-white p-8">
-          <h2 id="plan-free" className="font-display text-3xl font-bold">Free</h2>
+        <section aria-labelledby="plan-free" className="flex flex-col rounded-3xl border border-ink/10 bg-white p-8">
+          <h2 id="plan-free" className="font-display text-3xl">Free</h2>
           <p className="mt-1 text-ink-soft">For getting started and staying accountable.</p>
-          <p className="mt-6 font-display text-6xl font-extrabold">
+          <p className="mt-6 font-display text-6xl">
             $0<span className="text-lg font-semibold text-ink-soft"> forever</span>
           </p>
           <ul className="mt-8 flex-1 space-y-3">
@@ -103,14 +103,14 @@ export default function PricingTable() {
         {/* Pro */}
         <section
           aria-labelledby="plan-pro"
-          className="relative flex flex-col rounded-3xl border-2 border-ink bg-ink p-8 text-paper shadow-[10px_10px_0_0_#ff5b3a]"
+          className="relative flex flex-col rounded-3xl border border-ink/10 bg-ink p-8 text-paper shadow-[0_24px_60px_-28px_rgba(16,24,40,0.30)]"
         >
-          <span className="absolute -top-4 left-8 inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-signal px-4 py-1 text-sm font-bold text-ink">
+          <span className="absolute -top-4 left-8 inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-signal px-4 py-1 text-sm font-bold text-ink">
             <Zap aria-hidden className="h-4 w-4" /> Most popular
           </span>
-          <h2 id="plan-pro" className="font-display text-3xl font-bold">Pro</h2>
+          <h2 id="plan-pro" className="font-display text-3xl">Pro</h2>
           <p className="mt-1 text-paper/70">For power users and teams.</p>
-          <p className="mt-6 font-display text-6xl font-extrabold">
+          <p className="mt-6 font-display text-6xl">
             ${proPrice}
             <span className="text-lg font-semibold text-paper/70"> / {period === 'monthly' ? 'month' : 'year'}</span>
           </p>
@@ -122,7 +122,7 @@ export default function PricingTable() {
               </li>
             ))}
           </ul>
-          <button type="button" onClick={upgrade} disabled={loading} className={buttonClasses('primary', 'mt-10 w-full disabled:opacity-60')}>
+          <button type="button" onClick={upgrade} disabled={loading} className={buttonClasses('signal', 'mt-10 w-full disabled:opacity-60')}>
             {loading ? 'Starting checkout…' : 'Upgrade to Pro'}
           </button>
         </section>

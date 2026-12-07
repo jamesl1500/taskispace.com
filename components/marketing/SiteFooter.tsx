@@ -7,6 +7,7 @@ export default function SiteFooter() {
 
   return (
     <footer className="bg-ink text-paper">
+      <div aria-hidden className="flow-line rounded-none" />
       <div className="mx-auto max-w-6xl px-5 py-16">
         <div className="grid gap-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>

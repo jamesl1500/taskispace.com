@@ -22,7 +22,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
           />
           <Logo inverted />
           <div className="relative max-w-md">
-            <h2 className="font-display text-5xl font-bold leading-[1.05] tracking-tight">
+            <h2 className="font-display text-5xl leading-[1.05] tracking-tight">
               The Kanban board that <span className="text-signal">nudges</span> you to done.
             </h2>
             <p className="mt-6 text-lg text-paper/75">

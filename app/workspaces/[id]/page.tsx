@@ -400,7 +400,7 @@ export default function WorkspaceDetailPage() {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="size-10 animate-spin rounded-full border-2 border-ink/15 border-t-signal" role="status" aria-label="Loading" />
+        <div className="size-10 animate-spin rounded-full border border-ink/10 border-t-signal" role="status" aria-label="Loading" />
       </div>
     )
   }
@@ -492,7 +492,7 @@ export default function WorkspaceDetailPage() {
 
           {/* Tabs */}
           <Tabs defaultValue="board" className="mt-8 w-full">
-            <TabsList className="h-auto w-full justify-start gap-7 rounded-none border-b border-ink/10 bg-transparent p-0">
+            <TabsList className="h-auto w-full justify-start gap-7 rounded-none border-0 border-b border-ink/10 bg-transparent p-0 backdrop-blur-none">
               {[
                 { value: 'board', label: 'Board', icon: ListIcon },
                 { value: 'invitations', label: 'Invitations', icon: Mail },
@@ -553,7 +553,7 @@ export default function WorkspaceDetailPage() {
                       <button
                         type="button"
                         onClick={() => setIsCreateListDialogOpen(true)}
-                        className="flex h-24 w-[19rem] shrink-0 items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ink/15 text-sm font-semibold text-ink-soft transition hover:border-ink/30 hover:bg-white/70 hover:text-ink"
+                        className="flex h-24 w-[19rem] shrink-0 items-center justify-center gap-2 rounded-2xl border border-dashed border-ink/15 text-sm font-semibold text-ink-soft transition hover:border-ink/30 hover:bg-white/70 hover:text-ink"
                       >
                         <Plus className="size-4" aria-hidden="true" />
                         Add another list

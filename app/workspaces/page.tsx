@@ -222,7 +222,7 @@ export default function WorkspacesPage() {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-bold font-display text-ink">
+            <h1 className="text-4xl font-display text-ink">
               Workspaces
             </h1>
             <p className="text-gray-700 dark:text-slate-400">
@@ -231,7 +231,7 @@ export default function WorkspacesPage() {
           </div>
           <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink shadow-lg">
+              <Button className="bg-signal text-ink hover:bg-signal-deep border border-ink/10 shadow-lg">
                 <Plus className="h-4 w-4 mr-2" />
                 Create Workspace
               </Button>

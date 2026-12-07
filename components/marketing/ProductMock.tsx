@@ -39,15 +39,15 @@ export default function ProductMock() {
   return (
     <div aria-hidden="true" className="relative mx-auto w-full max-w-xl select-none">
       {/* Orbit decoration */}
-      <div className="mk-orbit-spin pointer-events-none absolute -inset-10 rounded-full border-2 border-dashed border-signal/40" />
+      <div className="mk-orbit-spin pointer-events-none absolute -inset-10 rounded-full border border-dashed border-signal/40" />
       <div className="pointer-events-none absolute -right-3 top-8 h-5 w-5 rounded-full bg-mint shadow-[0_0_0_6px_rgba(45,212,167,0.25)]" />
 
       {/* Board */}
-      <div className="relative rounded-3xl border-2 border-ink bg-white p-4 shadow-[10px_10px_0_0_#101828] sm:p-5">
+      <div className="relative rounded-3xl border border-ink/10 bg-white p-4 shadow-[0_24px_60px_-28px_rgba(16,24,40,0.30)] sm:p-5">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">Workspace · Launch week</p>
-            <p className="font-display text-xl font-bold text-ink">Board</p>
+            <p className="font-display text-xl text-ink">Board</p>
           </div>
           <div className="flex -space-x-2">
             {['#5b4bff', '#ff5b3a', '#2dd4a7'].map((c, i) => (
@@ -71,7 +71,7 @@ export default function ProductMock() {
                     <li
                       key={card.title}
                       className={`rounded-xl border-2 bg-white p-2 sm:p-2.5 ${
-                        card.hot ? 'border-signal shadow-[3px_3px_0_0_#ff5b3a]' : 'border-ink/15'
+                        card.hot ? 'border-signal shadow-[0_24px_60px_-28px_rgba(16,24,40,0.30)]' : 'border-ink/15'
                       }`}
                     >
                       {card.tag && (
@@ -96,7 +96,7 @@ export default function ProductMock() {
       </div>
 
       {/* Nudge toast */}
-      <div className="mk-float absolute -left-4 -top-6 flex max-w-[15rem] items-start gap-3 rounded-2xl border-2 border-ink bg-mint p-3 shadow-[5px_5px_0_0_#101828] sm:-left-10">
+      <div className="mk-float absolute -left-4 -top-6 flex max-w-[15rem] items-start gap-3 rounded-2xl border border-ink/10 bg-mint p-3 shadow-[0_24px_60px_-28px_rgba(16,24,40,0.30)] sm:-left-10">
         <HandHeart className="mt-0.5 h-5 w-5 shrink-0 text-ink" />
         <p className="text-xs font-semibold leading-snug text-ink">
           Maya nudged you
@@ -105,7 +105,7 @@ export default function ProductMock() {
       </div>
 
       {/* Jarvis bubble */}
-      <div className="mk-float-delay absolute -bottom-8 -right-3 flex max-w-[16rem] items-start gap-3 rounded-2xl border-2 border-ink bg-orbit p-3 text-white shadow-[5px_5px_0_0_#101828] sm:-right-8">
+      <div className="mk-float-delay absolute -bottom-8 -right-3 flex max-w-[16rem] items-start gap-3 rounded-2xl border border-ink/10 bg-orbit p-3 text-white shadow-[0_24px_60px_-28px_rgba(16,24,40,0.30)] sm:-right-8">
         <Bot className="mt-0.5 h-5 w-5 shrink-0" />
         <p className="text-xs font-medium leading-snug">
           <span className="font-semibold">Jarvis:</span> I split “launch the site” into 6 cards. Add them to To do?

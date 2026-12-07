@@ -8,7 +8,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-display);
+  --font-display: var(--font-playfair), ui-serif, Georgia, serif;
   --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
   --color-ink: #101828;
   --color-ink-soft: #344054;
@@ -61,8 +61,8 @@
   --card-foreground: #101828;
   --popover: #ffffff;
   --popover-foreground: #101828;
-  --primary: #ff5b3a;
-  --primary-foreground: #101828;
+  --primary: #101828;
+  --primary-foreground: #faf7f2;
   --secondary: #f1ebe0;
   --secondary-foreground: #101828;
   --muted: #f1ebe0;
@@ -70,21 +70,21 @@
   --accent: #f1ebe0;
   --accent-foreground: #101828;
   --destructive: #d92d20;
-  --border: #e6dfd0;
-  --input: #101828;
+  --border: rgb(16 24 40 / 0.10);
+  --input: rgb(16 24 40 / 0.15);
   --ring: #5b4bff;
   --chart-1: #ff5b3a;
   --chart-2: #5b4bff;
   --chart-3: #2dd4a7;
   --chart-4: #101828;
   --chart-5: #f5b942;
-  --sidebar: #f1ebe0;
+  --sidebar: rgb(255 255 255 / 0.6);
   --sidebar-foreground: #101828;
   --sidebar-primary: #ff5b3a;
   --sidebar-primary-foreground: #101828;
   --sidebar-accent: #faf7f2;
   --sidebar-accent-foreground: #101828;
-  --sidebar-border: #e6dfd0;
+  --sidebar-border: rgb(16 24 40 / 0.08);
   --sidebar-ring: #5b4bff;
 }
 
@@ -130,9 +130,9 @@
     @apply bg-background text-foreground;
     /* Soft color washes + a faint dot grid give the app depth without noise. */
     background-image:
-      radial-gradient(60rem 36rem at 105% -10%, rgb(91 75 255 / 0.10), transparent 60%),
-      radial-gradient(48rem 30rem at -10% 0%, rgb(255 91 58 / 0.10), transparent 60%),
-      radial-gradient(42rem 28rem at 50% 115%, rgb(45 212 167 / 0.10), transparent 60%),
+      radial-gradient(60rem 36rem at 105% -10%, rgb(91 75 255 / 0.16), transparent 60%),
+      radial-gradient(48rem 30rem at -10% 0%, rgb(255 91 58 / 0.14), transparent 60%),
+      radial-gradient(42rem 28rem at 50% 115%, rgb(45 212 167 / 0.16), transparent 60%),
       radial-gradient(rgb(16 24 40 / 0.07) 1px, transparent 1px);
     background-size: auto, auto, auto, 22px 22px;
     background-attachment: fixed;
@@ -167,3 +167,24 @@
   .mk-float, .mk-float-delay, .mk-rise, .mk-orbit-spin { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- Kanbanflo signature ---------- */
+/* Serif display type: calmer weight and tighter tracking than the sans it replaced. */
+.font-display { font-weight: 600; letter-spacing: -0.02em; }
+.font-display em, .accent-serif { font-style: italic; font-weight: 500; color: var(--color-signal); }
+
+/* The "flow line": four lane colors, the brand's answer to a divider. */
+.flow-line {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff5b3a 0 25%, #f5b942 25% 50%, #2dd4a7 50% 75%, #5b4bff 75% 100%);
+}
+.flow-line-soft { opacity: 0.55; height: 2px; }
+
+/* Tiny tracked eyebrow with a lane-colored dot. */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+.eyebrow::before { content: ""; width: 0.4rem; height: 0.4rem; border-radius: 999px; background: var(--color-signal); box-shadow: 0.7rem 0 0 var(--color-orbit), 1.4rem 0 0 var(--color-mint); margin-right: 1.4rem; }

@@ -249,7 +249,7 @@ export default function FeedPage() {
       <div className=" mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold font-display text-ink mb-2">
+          <h1 className="text-4xl font-display text-ink mb-2">
             Your Feed
           </h1>
           <p className="text-gray-600 dark:text-gray-400">Stay connected with your community</p>
@@ -292,7 +292,7 @@ export default function FeedPage() {
                       <Button
                         type="submit"
                         disabled={posting || !newPostContent.trim()}
-                        className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
+                        className="bg-signal text-ink hover:bg-signal-deep border border-ink/10"
                       >
                         {posting ? (
                           <>

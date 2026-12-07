@@ -41,8 +41,8 @@ export default async function PersonaPage({ params }: Props) {
       />
       <section className="mk-grain border-b border-ink/10">
         <div className="mx-auto max-w-6xl px-5 pb-24 pt-16">
-          <p className="inline-block rounded-full border-2 border-ink bg-white px-4 py-1.5 text-sm font-semibold">For {persona.audience.toLowerCase()}</p>
-          <h1 className="mt-6 max-w-3xl font-display text-5xl font-extrabold leading-[1.05] sm:text-6xl">{persona.headline}</h1>
+          <p className="inline-block rounded-full border border-ink/10 bg-white px-4 py-1.5 text-sm font-semibold">For {persona.audience.toLowerCase()}</p>
+          <h1 className="mt-6 max-w-3xl font-display text-5xl leading-[1.05] sm:text-6xl">{persona.headline}</h1>
           <p className="mt-6 max-w-2xl text-xl leading-relaxed text-ink-soft">{persona.subhead}</p>
           <TrackedLink href={`/start?utm_source=persona&utm_campaign=${persona.slug}`} location={`persona-${persona.slug}-hero`} className={buttonClasses('primary', 'mt-10 text-lg')}>
             Start free <ArrowRight aria-hidden className="h-5 w-5" />
@@ -51,18 +51,18 @@ export default async function PersonaPage({ params }: Props) {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-20">
-        <h2 className="font-display text-3xl font-bold">The problem</h2>
+        <h2 className="font-display text-3xl">The problem</h2>
         <p className="mt-4 max-w-3xl text-xl leading-relaxed text-ink-soft">{persona.problem}</p>
       </section>
 
       <section className="border-y border-ink/10 bg-paper-deep">
         <div className="mx-auto max-w-6xl px-5 py-20">
-          <h2 className="font-display text-3xl font-bold">How Kanbanflo helps</h2>
+          <h2 className="font-display text-3xl">How Kanbanflo helps</h2>
           <ul className="mt-10 grid gap-6 md:grid-cols-3">
             {persona.benefits.map((b) => (
-              <li key={b.title} className="rounded-3xl border-2 border-ink bg-white p-7">
+              <li key={b.title} className="rounded-3xl border border-ink/10 bg-white p-7">
                 <Check aria-hidden className="h-7 w-7 rounded-full bg-mint p-1 text-ink" strokeWidth={3} />
-                <h3 className="mt-4 font-display text-xl font-bold">{b.title}</h3>
+                <h3 className="mt-4 font-display text-xl">{b.title}</h3>
                 <p className="mt-2 leading-relaxed text-ink-soft">{b.body}</p>
               </li>
             ))}
@@ -71,7 +71,7 @@ export default async function PersonaPage({ params }: Props) {
       </section>
 
       <section className="px-5 py-24 text-center">
-        <h2 className="font-display text-4xl font-bold">Try it with your first list.</h2>
+        <h2 className="font-display text-4xl">Try it with your first list.</h2>
         <TrackedLink href={`/start?utm_source=persona&utm_campaign=${persona.slug}`} location={`persona-${persona.slug}-bottom`} className={buttonClasses('dark', 'mt-8')}>
           Create a free account
         </TrackedLink>

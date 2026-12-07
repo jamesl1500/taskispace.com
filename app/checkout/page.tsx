@@ -35,7 +35,7 @@ function CheckoutInner() {
   if (!stripePromise) {
     return (
       <div className="mx-auto max-w-xl p-10 text-center">
-        <h1 className="font-display text-3xl font-bold text-ink">Checkout isn&apos;t available right now</h1>
+        <h1 className="font-display text-3xl text-ink">Checkout isn&apos;t available right now</h1>
         <p className="mt-3 text-ink-soft">Payments haven&apos;t been configured for this environment yet.</p>
         <Link href="/pricing" className="mt-6 inline-block font-semibold text-signal-deep underline">
           Back to pricing
@@ -46,10 +46,10 @@ function CheckoutInner() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="mb-6 font-display text-3xl font-bold text-ink">
+      <h1 className="mb-6 font-display text-3xl text-ink">
         Upgrade to Pro <span className="text-ink-soft">· {period === 'yearly' ? 'billed yearly' : 'billed monthly'}</span>
       </h1>
-      <div className="rounded-3xl border-2 border-ink bg-white p-2">
+      <div className="rounded-3xl border border-ink/10 bg-white p-2">
         <EmbeddedCheckoutProvider stripe={stripePromise} options={{ fetchClientSecret }}>
           <EmbeddedCheckout />
         </EmbeddedCheckoutProvider>

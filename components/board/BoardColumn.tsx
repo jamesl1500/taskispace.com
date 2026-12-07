@@ -115,7 +115,7 @@ export function BoardColumn({
             type="button"
             onClick={() => onAddTask(list.id)}
             className={cn(
-              'flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-ink/15 px-4 py-10 text-center transition',
+              'flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-ink/15 px-4 py-10 text-center transition',
               'hover:border-ink/30 hover:bg-white',
               isDragOver && 'border-ink/30 bg-white'
             )}

@@ -62,7 +62,7 @@ export default function SiteHeader() {
               <TrackedLink href="/auth/login" location="header" className={buttonClasses('ghost', 'px-4 py-2 text-sm')}>
                 Log in
               </TrackedLink>
-              <TrackedLink href="/start" location="header" className={buttonClasses('primary', 'px-5 py-2 text-sm shadow-[0_4px_0_0_#101828] hover:shadow-[0_6px_0_0_#101828]')}>
+              <TrackedLink href="/start" location="header" className={buttonClasses('primary', 'px-5 py-2 text-sm shadow-[0_10px_24px_-10px_rgba(16,24,40,0.45)] hover:shadow-[0_10px_24px_-10px_rgba(16,24,40,0.45)]')}>
                 Start free
               </TrackedLink>
             </>

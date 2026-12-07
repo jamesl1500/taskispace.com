@@ -157,7 +157,7 @@ export default function OnboardingStage3() {
                 <Card className="w-full max-w-md text-center">
                     <CardHeader>
                         <div className="flex justify-center mb-4">
-                            <div className="rounded-full bg-signal text-ink hover:bg-signal-deep border-2 border-ink p-3">
+                            <div className="rounded-full bg-signal text-ink hover:bg-signal-deep border border-ink/10 p-3">
                                 <Sparkles className="h-8 w-8 text-white" />
                             </div>
                         </div>

@@ -26,7 +26,7 @@ export default function PricingPage() {
       <section className="mk-grain border-b border-ink/10">
         <div className="mx-auto max-w-6xl px-5 pb-24 pt-16 text-center">
           <p className="text-sm font-semibold uppercase tracking-widest text-orbit">Simple pricing</p>
-          <h1 className="mx-auto mt-4 max-w-3xl font-display text-5xl font-extrabold leading-tight sm:text-6xl">
+          <h1 className="mx-auto mt-4 max-w-3xl font-display text-5xl leading-tight sm:text-6xl">
             Start free. Pay only when you outgrow it.
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-xl text-ink-soft">No credit card to start. Cancel Pro any time.</p>
@@ -36,7 +36,7 @@ export default function PricingPage() {
         </div>
       </section>
       <section className="mx-auto max-w-4xl px-5 py-24">
-        <h2 className="font-display text-4xl font-bold">Pricing questions</h2>
+        <h2 className="font-display text-4xl">Pricing questions</h2>
         <div className="mt-10">
           <Faq items={pricingFaqs} />
         </div>

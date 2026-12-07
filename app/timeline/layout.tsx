@@ -20,11 +20,11 @@ export default function TimelineLayout({
   return (
     <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-950 dark:to-gray-950 p-6">
       {/* Timeline hero */}
-      <div className="relative mb-8 overflow-hidden rounded-2xl border-2 border-ink bg-orbit text-white shadow-[6px_6px_0_0_#101828]">
+      <div className="relative mb-8 overflow-hidden rounded-2xl border border-ink/10 bg-orbit text-white shadow-[0_24px_60px_-28px_rgba(16,24,40,0.30)]">
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full border-[3px] border-signal/80" />
         <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 left-10 size-48 rounded-full bg-mint/40 blur-2xl" />
         <div className="relative px-8 py-12 text-center">
-          <h1 className="font-display mb-4 text-5xl font-bold tracking-tight">Timeline</h1>
+          <h1 className="font-display mb-4 text-5xl tracking-tight">Timeline</h1>
           <p className="mx-auto max-w-2xl text-xl text-white/90">
             Stay connected with your community. Share updates, track progress, and discover what others are achieving.
           </p>
@@ -42,7 +42,7 @@ export default function TimelineLayout({
                   className={cn(
                     "block px-6 py-3 rounded-lg font-semibold transition-all duration-200",
                     pathname === tab.href 
-                      ? "bg-signal text-ink hover:bg-signal-deep border-2 border-ink shadow-md" 
+                      ? "bg-signal text-ink hover:bg-signal-deep border border-ink/10 shadow-md" 
                       : "text-gray-600 dark:text-gray-300 hover:bg-paper-deep dark:hover:bg-gray-700 hover:text-orbit"
                   )}
                 >

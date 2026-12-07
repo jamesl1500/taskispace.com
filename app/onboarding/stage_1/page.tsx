@@ -189,7 +189,7 @@ export default function OnboardingStage1() {
         >
             <form onSubmit={handleSubmit} className="space-y-6">
                                             <div className="flex justify-center mb-4">
-                                                <Avatar className="h-24 w-24 border-2 border-ink shadow-[4px_4px_0_0_#101828]">
+                                                <Avatar className="h-24 w-24 border border-ink/10 shadow-[0_24px_60px_-28px_rgba(16,24,40,0.30)]">
                                                     <AvatarImage src={avatarPreview} />
                                                     <AvatarFallback className="bg-orbit text-3xl font-bold text-white">
                                                         {username.charAt(0).toUpperCase() || '?'}

@@ -134,7 +134,7 @@ export default function ExplorePage() {
     <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900">
       <div className="mx-auto space-y-6">
         {/* Top Banner */}
-        <Card className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink border-none shadow-lg">
+        <Card className="bg-signal text-ink hover:bg-signal-deep border border-ink/10 border-none shadow-lg">
           <CardHeader>
             <CardTitle className="text-3xl flex items-center gap-3">
               <Users className="h-8 w-8" />

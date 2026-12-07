@@ -12,10 +12,10 @@ export default function SignupPage() {
     <div className="w-full">
       {/* Decorative header */}
       <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-signal text-ink hover:bg-signal-deep border-2 border-ink rounded-2xl mb-4">
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-signal text-ink hover:bg-signal-deep border border-ink/10 rounded-2xl mb-4">
           <Sparkles className="w-8 h-8 text-white" />
         </div>
-        <h1 className="text-3xl font-bold font-display text-ink mb-2">
+        <h1 className="text-3xl font-display text-ink mb-2">
           Join Kanbanflo
         </h1>
         <p className="text-gray-600">

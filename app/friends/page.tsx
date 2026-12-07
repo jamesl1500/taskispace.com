@@ -19,7 +19,7 @@ export default function FriendsPage() {
   return (
     <div className="container mx-auto py-8 px-4 max-w-6xl bg-paper dark:bg-gray-950 dark:bg-gray-900 min-h-screen">
       <div className="mb-8">
-        <h1 className="text-4xl font-bold font-display text-ink mb-2">Friends</h1>
+        <h1 className="text-4xl font-display text-ink mb-2">Friends</h1>
         <p className="text-gray-700 dark:text-muted-foreground">
           Connect with friends, manage friend requests, and track productivity together
         </p>

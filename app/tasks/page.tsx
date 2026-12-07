@@ -165,7 +165,7 @@ export default function TasksPage() {
     <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold font-display text-ink mb-2">
+          <h1 className="text-4xl font-display text-ink mb-2">
             All Tasks
           </h1>
           <p className="text-gray-700 dark:text-slate-400">
@@ -280,7 +280,7 @@ export default function TasksPage() {
                     : "You don't have any tasks yet."}
                 </p>
                 <Link href="/workspaces">
-                  <Button className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink">View Workspaces</Button>
+                  <Button className="bg-signal text-ink hover:bg-signal-deep border border-ink/10">View Workspaces</Button>
                 </Link>
               </CardContent>
             </Card>

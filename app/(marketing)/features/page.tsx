@@ -21,7 +21,7 @@ export default function FeaturesPage() {
       <section className="mk-grain border-b border-ink/10">
         <div className="mx-auto max-w-6xl px-5 pb-20 pt-16">
           <p className="text-sm font-semibold uppercase tracking-widest text-orbit">Features</p>
-          <h1 className="mt-4 max-w-3xl font-display text-5xl font-extrabold leading-tight sm:text-6xl">
+          <h1 className="mt-4 max-w-3xl font-display text-5xl leading-tight sm:text-6xl">
             Everything you need to finish things, together.
           </h1>
           <p className="mt-6 max-w-2xl text-xl leading-relaxed text-ink-soft">
@@ -41,13 +41,13 @@ export default function FeaturesPage() {
               <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-ink text-paper">
                 <FeatureIcon icon={feature.icon} className="h-7 w-7" />
               </span>
-              <h2 className="mt-6 font-display text-4xl font-bold">{feature.title}</h2>
+              <h2 className="mt-6 font-display text-4xl">{feature.title}</h2>
               <p className="mt-3 text-xl font-medium">{feature.blurb}</p>
               <p className="mt-4 text-lg leading-relaxed text-ink-soft">{feature.detail}</p>
             </div>
             <div
               aria-hidden
-              className={`flex aspect-[4/3] items-center justify-center rounded-[2rem] border-2 border-ink shadow-[8px_8px_0_0_#101828] ${
+              className={`flex aspect-[4/3] items-center justify-center rounded-[2rem] border border-ink/10 shadow-[0_24px_60px_-28px_rgba(16,24,40,0.30)] ${
                 ['bg-mint/50', 'bg-orbit/15', 'bg-signal/20'][i % 3]
               }`}
             >
@@ -58,10 +58,10 @@ export default function FeaturesPage() {
       </div>
 
       <section className="px-5 pb-24">
-        <div className="mx-auto max-w-4xl rounded-[2rem] border-2 border-ink bg-ink p-12 text-center text-paper">
-          <h2 className="font-display text-4xl font-bold">Ready to get started?</h2>
+        <div className="mx-auto max-w-4xl rounded-[2rem] border border-ink/10 bg-ink p-12 text-center text-paper">
+          <h2 className="font-display text-4xl">Ready to get started?</h2>
           <p className="mt-3 text-paper/75">Free forever for individuals. Upgrade when you’re ready.</p>
-          <TrackedLink href="/start" location="features-bottom" className={buttonClasses('primary', 'mt-8')}>
+          <TrackedLink href="/start" location="features-bottom" className={buttonClasses('signal', 'mt-8')}>
             Start free <ArrowRight aria-hidden className="h-5 w-5" />
           </TrackedLink>
         </div>

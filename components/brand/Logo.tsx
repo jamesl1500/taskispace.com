@@ -63,7 +63,7 @@ export function Logo({ href = '/', size = 32, className, inverted }: LogoProps) 
       <LogoMark size={size} />
       <span
         className={cn(
-          'font-display text-xl font-bold tracking-tight',
+          'font-display text-xl tracking-tight',
           inverted ? 'text-paper' : 'text-ink'
         )}
       >

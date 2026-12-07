@@ -152,7 +152,7 @@ export function WorkspaceInvitations({ workspaceId }: WorkspaceInvitationsProps)
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-signal text-ink hover:bg-signal-deep border-2 border-ink">
+            <Button className="bg-signal text-ink hover:bg-signal-deep border border-ink/10">
               <UserPlus className="w-4 h-4 mr-2" />
               Invite Member
             </Button>

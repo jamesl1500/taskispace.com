@@ -26,7 +26,7 @@ export default function AboutPage() {
       <section className="mk-grain border-b border-ink/10">
         <div className="mx-auto max-w-4xl px-5 pb-20 pt-16">
           <p className="text-sm font-semibold uppercase tracking-widest text-orbit">About</p>
-          <h1 className="mt-4 font-display text-5xl font-extrabold leading-tight sm:text-6xl">
+          <h1 className="mt-4 font-display text-5xl leading-tight sm:text-6xl">
             We built the Kanban board we needed: one with a witness.
           </h1>
           <p className="mt-8 text-xl leading-relaxed text-ink-soft">
@@ -37,11 +37,11 @@ export default function AboutPage() {
       </section>
 
       <section className="mx-auto max-w-4xl px-5 py-20">
-        <h2 className="font-display text-4xl font-bold">What we believe</h2>
+        <h2 className="font-display text-4xl">What we believe</h2>
         <dl className="mt-10 grid gap-6 sm:grid-cols-2">
           {PRINCIPLES.map(([title, body]) => (
-            <div key={title} className="rounded-3xl border-2 border-ink bg-white p-7">
-              <dt className="font-display text-xl font-bold">{title}</dt>
+            <div key={title} className="rounded-3xl border border-ink/10 bg-white p-7">
+              <dt className="font-display text-xl">{title}</dt>
               <dd className="mt-2 leading-relaxed text-ink-soft">{body}</dd>
             </div>
           ))}
@@ -50,7 +50,7 @@ export default function AboutPage() {
 
       <section className="border-y border-ink/10 bg-paper-deep">
         <div className="mx-auto max-w-4xl px-5 py-20">
-          <h2 className="font-display text-4xl font-bold">Designed and built by Foundry Frame</h2>
+          <h2 className="font-display text-4xl">Designed and built by Foundry Frame</h2>
           <p className="mt-5 text-lg leading-relaxed text-ink-soft">
             Kanbanflo is a product of{' '}
             <a href={SITE.creator.url} target="_blank" rel="noopener" className="font-semibold text-orbit underline underline-offset-4">
@@ -65,8 +65,8 @@ export default function AboutPage() {
       </section>
 
       <section className="px-5 py-24 text-center">
-        <h2 className="font-display text-4xl font-bold">Come get things done with us.</h2>
-        <TrackedLink href="/start" location="about-bottom" className={buttonClasses('primary', 'mt-8 text-lg')}>
+        <h2 className="font-display text-4xl">Come get things done with us.</h2>
+        <TrackedLink href="/start" location="about-bottom" className={buttonClasses('signal', 'mt-8 text-lg')}>
           Start free
         </TrackedLink>
       </section>

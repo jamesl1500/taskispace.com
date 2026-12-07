@@ -27,7 +27,7 @@ export default function StartPage() {
       <section className="mk-grain">
         <div className="mx-auto grid max-w-6xl items-center gap-16 px-5 pb-24 pt-10 lg:grid-cols-2 lg:pt-16">
           <div>
-            <h1 className="font-display text-5xl font-extrabold leading-[1.03] sm:text-6xl">
+            <h1 className="font-display text-5xl leading-[1.03] sm:text-6xl">
               Stop carrying your to-do list alone.
             </h1>
             <p className="mt-6 max-w-xl text-xl leading-relaxed text-ink-soft">
@@ -57,7 +57,7 @@ export default function StartPage() {
       </section>
 
       <section className="mx-auto max-w-4xl px-5 pb-24">
-        <h2 className="font-display text-3xl font-bold">Quick answers</h2>
+        <h2 className="font-display text-3xl">Quick answers</h2>
         <div className="mt-8">
           <Faq items={FAQS.slice(0, 4)} />
         </div>
