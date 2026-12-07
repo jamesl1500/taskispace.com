@@ -127,6 +127,14 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Soft color washes + a faint dot grid give the app depth without noise. */
+    background-image:
+      radial-gradient(60rem 36rem at 105% -10%, rgb(91 75 255 / 0.10), transparent 60%),
+      radial-gradient(48rem 30rem at -10% 0%, rgb(255 91 58 / 0.10), transparent 60%),
+      radial-gradient(42rem 28rem at 50% 115%, rgb(45 212 167 / 0.10), transparent 60%),
+      radial-gradient(rgb(16 24 40 / 0.07) 1px, transparent 1px);
+    background-size: auto, auto, auto, 22px 22px;
+    background-attachment: fixed;
   }
 }
 

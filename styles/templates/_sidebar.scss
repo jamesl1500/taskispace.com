@@ -23,6 +23,7 @@
                         background-color: #fff;
                         color: #101828;
                         border-color: #101828;
+                        transform: translateX(2px);
                     }
 
                     &[data-active="true"]{
@@ -30,6 +31,7 @@
                         color: #101828;
                         border-color: #101828;
                         font-weight: 600;
+                        box-shadow: 3px 3px 0 0 #101828;
                     }
                 }
             }

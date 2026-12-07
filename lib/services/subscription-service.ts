@@ -10,6 +10,7 @@ import {
   type BillingPeriod,
 } from '@/lib/stripe/helpers'
 import { SITE } from '@/lib/marketing/site'
+import { sendPaymentFailedEmail, sendProWelcomeEmail } from '@/lib/email/notify'
 import type { 
   Subscription, 
   SubscriptionPlan, 
@@ -419,6 +420,7 @@ export class SubscriptionService {
         console.error('Error creating subscription after checkout:', error)
       } else {
         console.log('✅ Created new subscription for user:', userId)
+        await sendProWelcomeEmail({ userId, sessionId: session.id })
       }
       return
     }
@@ -439,6 +441,7 @@ export class SubscriptionService {
       console.error('Error updating subscription after checkout:', error)
     } else {
       console.log('✅ Updated subscription for user:', userId)
+      await sendProWelcomeEmail({ userId, sessionId: session.id })
     }
   }
 
@@ -567,13 +570,20 @@ export class SubscriptionService {
     const subscriptionId = subscriptionIdFromInvoice(invoice)
     if (!subscriptionId) return
 
-    const { error } = await supabase
+    const { data: updated, error } = await supabase
       .from('subscriptions')
       .update({ status: 'past_due' })
       .eq('stripe_subscription_id', subscriptionId as string)
+      .select('user_id')
+      .maybeSingle()
 
     if (error) {
       console.error('Error updating subscription status to past_due:', error)
+      return
+    }
+
+    if (updated?.user_id && invoice.id) {
+      await sendPaymentFailedEmail({ userId: updated.user_id, invoiceId: invoice.id })
     }
   }
 }

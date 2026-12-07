@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { Logo } from '@/components/brand/Logo'
 import { usePathname } from 'next/navigation'
 import { useAuthWithProfile } from '@/hooks/useAuth'
 import {
@@ -86,14 +87,7 @@ export function AppSidebar() {
         {/* Logo */}
         <SidebarGroup>
           <div className="px-4 py-4">
-            <Link href="/" className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">T</span>
-              </div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-                Kanbanflo
-              </h1>
-            </Link>
+            <Logo size={30} />
           </div>
         </SidebarGroup>
 

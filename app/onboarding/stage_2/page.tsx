@@ -3,13 +3,11 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { OnboardingShell } from '@/components/onboarding/OnboardingShell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Progress } from '@/components/ui/progress'
 import { Briefcase, Loader2, ArrowRight, ArrowLeft } from 'lucide-react'
 
 export default function OnboardingStage2() {
@@ -126,104 +124,75 @@ export default function OnboardingStage2() {
 
     if (checking) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800">
+            <div className="min-h-screen flex items-center justify-center bg-paper">
                 <Loader2 className="h-8 w-8 animate-spin text-orbit" />
             </div>
         )
     }
 
     return (
-        <div className="onboarding-page min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800 p-4">
-            <div className="onboarding-page-inner w-full h-full flex items-center justify-center p-4">
-                <div className="w-full max-w-2xl">
-                    <Card>
-                        <div className="px-6 pb-4">
-                            <div className="flex justify-between items-center mb-2">
-                                <h1 className="text-2xl font-bold font-display text-ink">
-                                    Create Your Workspace 🚀
-                                </h1>
-                                <span className="text-sm text-gray-600 dark:text-gray-400">
-                                    Step 2 of 3
-                                </span>
-                            </div>
-                            <Progress value={66} className="h-2" />
-                        </div>
-
-                        {error && (
-                            <Alert variant="destructive" className="mb-6">
-                                <AlertDescription>{error}</AlertDescription>
-                            </Alert>
-                        )}
-                        <CardHeader>
-                            <div className="flex items-center gap-2">
-                                <Briefcase className="h-6 w-6 text-orbit" />
-                                <CardTitle>Create Your First Workspace</CardTitle>
-                            </div>
-                            <CardDescription>
-                                Workspaces help you organize your tasks and collaborate with others.
-                                We&apos;ll create a default list for you to get started.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <form onSubmit={handleSubmit} className="space-y-6">
-                                <div className="space-y-2">
-                                    <Label htmlFor="workspaceName">Workspace Name *</Label>
-                                    <Input
-                                        id="workspaceName"
-                                        placeholder="My Personal Projects"
-                                        value={workspaceName}
-                                        onChange={(e) => setWorkspaceName(e.target.value)}
-                                        required
-                                        maxLength={255}
-                                    />
-                                    <p className="text-xs text-gray-500">Give your workspace a meaningful name</p>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="workspaceDescription">Description (Optional)</Label>
-                                    <Textarea
-                                        id="workspaceDescription"
-                                        placeholder="What will you use this workspace for?"
-                                        value={workspaceDescription}
-                                        onChange={(e) => setWorkspaceDescription(e.target.value)}
-                                        rows={3}
-                                        maxLength={500}
-                                    />
-                                </div>
-
-                                <div className="flex gap-3">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={handleBack}
-                                        className="flex-1"
-                                    >
-                                        <ArrowLeft className="mr-2 h-4 w-4" />
-                                        Back
-                                    </Button>
-                                    <Button
-                                        type="submit"
-                                        className="flex-1 bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
-                                        disabled={loading || !workspaceName}
-                                    >
-                                        {loading ? (
-                                            <>
-                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                Creating...
-                                            </>
-                                        ) : (
-                                            <>
-                                                Continue
-                                                <ArrowRight className="ml-2 h-4 w-4" />
-                                            </>
-                                        )}
-                                    </Button>
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-        </div>
+        <OnboardingShell
+            step={2}
+            title="Create your first workspace"
+            description="Workspaces organize your boards and teammates. We'll add a starter list so your board isn't empty."
+            icon={<Briefcase className="size-5" />}
+            error={error}
+        >
+            <form onSubmit={handleSubmit} className="space-y-6">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="workspaceName">Workspace Name *</Label>
+                                                <Input
+                                                    id="workspaceName"
+                                                    placeholder="My Personal Projects"
+                                                    value={workspaceName}
+                                                    onChange={(e) => setWorkspaceName(e.target.value)}
+                                                    required
+                                                    maxLength={255}
+                                                />
+                                                <p className="text-xs text-ink-soft">Give your workspace a meaningful name</p>
+                                            </div>
+            
+                                            <div className="space-y-2">
+                                                <Label htmlFor="workspaceDescription">Description (Optional)</Label>
+                                                <Textarea
+                                                    id="workspaceDescription"
+                                                    placeholder="What will you use this workspace for?"
+                                                    value={workspaceDescription}
+                                                    onChange={(e) => setWorkspaceDescription(e.target.value)}
+                                                    rows={3}
+                                                    maxLength={500}
+                                                />
+                                            </div>
+            
+                                            <div className="flex gap-3">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    onClick={handleBack}
+                                                    className="flex-1"
+                                                >
+                                                    <ArrowLeft className="mr-2 h-4 w-4" />
+                                                    Back
+                                                </Button>
+                                                <Button
+                                                    type="submit"
+                                                    className="flex-1"
+                                                    disabled={loading || !workspaceName}
+                                                >
+                                                    {loading ? (
+                                                        <>
+                                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                            Creating...
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            Continue
+                                                            <ArrowRight className="ml-2 h-4 w-4" />
+                                                        </>
+                                                    )}
+                                                </Button>
+                                            </div>
+                                        </form>
+        </OnboardingShell>
     )
 }

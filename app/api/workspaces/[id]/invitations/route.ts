@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { sendWorkspaceInvitationEmail } from '@/lib/email/notify'
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 
@@ -149,10 +150,22 @@ export async function POST(
       return NextResponse.json({ error: 'Failed to create invitation' }, { status: 500 })
     }
 
-    // TODO: Send email with invitation link
-    // The link should be: ${process.env.NEXT_PUBLIC_APP_URL}/accept-invitation?token=${token}
+    // Email the invite link. A delivery problem must not fail the request: the
+    // invitation exists and the link can be re-sent, so report the outcome instead.
+    const { data: inviter } = await supabase
+      .from('profiles')
+      .select('display_name, user_name')
+      .eq('id', user.id)
+      .maybeSingle()
+    const emailResult = await sendWorkspaceInvitationEmail({
+      to: email,
+      inviterName: inviter?.display_name || inviter?.user_name || 'A teammate',
+      workspaceName: workspace.name || 'a workspace',
+      role,
+      token,
+    })
 
-    return NextResponse.json(invitation, { status: 201 })
+    return NextResponse.json({ ...invitation, emailSent: emailResult.ok }, { status: 201 })
   } catch (error) {
     console.error('Error in POST /api/workspaces/[id]/invitations:', error)
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

@@ -8,7 +8,7 @@ Before using the workflows, configure these secrets in your repository settings 
 
 ### Supabase Secrets
 - `NEXT_PUBLIC_SUPABASE_URL` - Your Supabase project URL
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY` - Supabase anonymous/public key
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` - Supabase anon/publishable key
 - `SUPABASE_SERVICE_ROLE_KEY` - Supabase service role key (admin access)
 - `SUPABASE_PROJECT_REF` - Supabase project reference ID
 - `SUPABASE_ACCESS_TOKEN` - Supabase CLI access token
@@ -27,6 +27,9 @@ Before using the workflows, configure these secrets in your repository settings 
 - `STRIPE_WEBHOOK_SECRET` - Stripe webhook secret
 - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` - Stripe publishable key (`pk_...`); enables the on-site checkout. It is inlined at build time, so set it before building
 - `STRIPE_PRICE_ID_PRO_MONTHLY`, `STRIPE_PRICE_ID_PRO_YEARLY` - Stripe price ids for Pro (see docs/STRIPE.md)
+- `SUPABASE_SERVICE_ROLE_KEY` - Supabase service-role key (server only; never prefix with NEXT_PUBLIC_)
+- `RESEND_API_KEY` - Resend API key for transactional email (see docs/EMAIL.md)
+- `EMAIL_FROM` - Sender on your verified Resend domain, e.g. `Kanbanflo <notifications@kanbanflo.com>`
 
 ### Optional Secrets
 - `SNYK_TOKEN` - Snyk security scanning token (optional)

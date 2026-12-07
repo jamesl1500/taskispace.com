@@ -3,14 +3,12 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { OnboardingShell } from '@/components/onboarding/OnboardingShell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Progress } from '@/components/ui/progress'
 import { User, Loader2, ArrowRight, Upload } from 'lucide-react'
 
 export default function OnboardingStage1() {
@@ -175,132 +173,103 @@ export default function OnboardingStage1() {
 
     if (checking) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800">
+            <div className="min-h-screen flex items-center justify-center bg-paper">
                 <Loader2 className="h-8 w-8 animate-spin text-orbit" />
             </div>
         )
     }
 
     return (
-        <div className="onboarding-page min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800 p-4">
-            <div className="onboarding-page-inner w-full h-full flex items-center justify-center p-4">
-                <div className="w-full max-w-2xl">
-                    <Card>
-                        <div className="px-6 pb-4">
-                            <div className="flex justify-between items-center mb-2">
-                                <h1 className="text-2xl font-bold font-display text-ink">
-                                    Welcome to Kanbanflo! 🎉
-                                </h1>
-                                <span className="text-sm text-gray-600 dark:text-gray-400">
-                                    Step 1 of 3
-                                </span>
-                            </div>
-                            <Progress value={33} className="h-2" />
-                        </div>
-
-                        {error && (
-                            <Alert variant="destructive" className="mb-6">
-                                <AlertDescription>{error}</AlertDescription>
-                            </Alert>
-                        )}
-
-                        <CardHeader className="">
-                            <div className="flex items-center gap-2">
-                                <User className="h-6 w-6 text-orbit" />
-                                <CardTitle>Set Up Your Profile</CardTitle>
-                            </div>
-                            <CardDescription>
-                                Let&apos;s personalize your account. You can always update this later.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <form onSubmit={handleSubmit} className="space-y-6">
-                                <div className="flex justify-center mb-4">
-                                    <Avatar className="h-24 w-24">
-                                        <AvatarImage src={avatarPreview} />
-                                        <AvatarFallback className="text-2xl bg-signal text-ink hover:bg-signal-deep border-2 border-ink">
-                                            {username.charAt(0).toUpperCase() || '?'}
-                                        </AvatarFallback>
-                                    </Avatar>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="username">Username *</Label>
-                                    <Input
-                                        id="username"
-                                        placeholder="johndoe"
-                                        value={username}
-                                        onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
-                                        required
-                                        minLength={3}
-                                        maxLength={30}
-                                    />
-                                    <p className="text-xs text-gray-500">This is your unique identifier. Only lowercase letters, numbers, and underscores.</p>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="displayName">Display Name</Label>
-                                    <Input
-                                        id="displayName"
-                                        placeholder="John Doe"
-                                        value={displayName}
-                                        onChange={(e) => setDisplayName(e.target.value)}
-                                        maxLength={255}
-                                    />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="bio">Bio</Label>
-                                    <Textarea
-                                        id="bio"
-                                        placeholder="Tell us a bit about yourself..."
-                                        value={bio}
-                                        onChange={(e) => setBio(e.target.value)}
-                                        rows={3}
-                                        maxLength={500}
-                                    />
-                                    <p className="text-xs text-gray-500">{bio.length}/500 characters</p>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <p className="text-sm font-medium">Choose your avatar</p>
-                                    <Label htmlFor="avatar-upload" className="cursor-pointer">
-                                        <div className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2">
-                                            <Upload className="mr-2 h-4 w-4" />
-                                            Choose Avatar
-                                        </div>
-                                        <input
-                                            id="avatar-upload"
-                                            type="file"
-                                            accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
-                                            onChange={handleAvatarChange}
-                                            className="hidden"
-                                        />
-                                    </Label>
-                                </div>
-
-                                <Button
-                                    type="submit"
-                                    className="w-full bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
-                                    disabled={loading || !username}
-                                >
-                                    {loading ? (
-                                        <>
-                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                            Saving...
-                                        </>
-                                    ) : (
-                                        <>
-                                            Continue
-                                            <ArrowRight className="ml-2 h-4 w-4" />
-                                        </>
-                                    )}
-                                </Button>
-                            </form>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-        </div>
+        <OnboardingShell
+            step={1}
+            title="Set up your profile"
+            description="Let's personalize your account. You can always update this later."
+            icon={<User className="size-5" />}
+            error={error ?? (saveStatus === 'error' ? errorMessage : null)}
+        >
+            <form onSubmit={handleSubmit} className="space-y-6">
+                                            <div className="flex justify-center mb-4">
+                                                <Avatar className="h-24 w-24 border-2 border-ink shadow-[4px_4px_0_0_#101828]">
+                                                    <AvatarImage src={avatarPreview} />
+                                                    <AvatarFallback className="bg-orbit text-3xl font-bold text-white">
+                                                        {username.charAt(0).toUpperCase() || '?'}
+                                                    </AvatarFallback>
+                                                </Avatar>
+                                            </div>
+            
+                                            <div className="space-y-2">
+                                                <Label htmlFor="username">Username *</Label>
+                                                <Input
+                                                    id="username"
+                                                    placeholder="johndoe"
+                                                    value={username}
+                                                    onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+                                                    required
+                                                    minLength={3}
+                                                    maxLength={30}
+                                                />
+                                                <p className="text-xs text-ink-soft">This is your unique identifier. Only lowercase letters, numbers, and underscores.</p>
+                                            </div>
+            
+                                            <div className="space-y-2">
+                                                <Label htmlFor="displayName">Display Name</Label>
+                                                <Input
+                                                    id="displayName"
+                                                    placeholder="John Doe"
+                                                    value={displayName}
+                                                    onChange={(e) => setDisplayName(e.target.value)}
+                                                    maxLength={255}
+                                                />
+                                            </div>
+            
+                                            <div className="space-y-2">
+                                                <Label htmlFor="bio">Bio</Label>
+                                                <Textarea
+                                                    id="bio"
+                                                    placeholder="Tell us a bit about yourself..."
+                                                    value={bio}
+                                                    onChange={(e) => setBio(e.target.value)}
+                                                    rows={3}
+                                                    maxLength={500}
+                                                />
+                                                <p className="text-xs text-ink-soft">{bio.length}/500 characters</p>
+                                            </div>
+            
+                                            <div className="space-y-2">
+                                                <p className="text-sm font-medium">Choose your avatar</p>
+                                                <Label htmlFor="avatar-upload" className="cursor-pointer">
+                                                    <div className="inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2">
+                                                        <Upload className="mr-2 h-4 w-4" />
+                                                        Choose Avatar
+                                                    </div>
+                                                    <input
+                                                        id="avatar-upload"
+                                                        type="file"
+                                                        accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                                                        onChange={handleAvatarChange}
+                                                        className="hidden"
+                                                    />
+                                                </Label>
+                                            </div>
+            
+                                            <Button
+                                                type="submit"
+                                                className="w-full"
+                                                disabled={loading || !username}
+                                            >
+                                                {loading ? (
+                                                    <>
+                                                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                        Saving...
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        Continue
+                                                        <ArrowRight className="ml-2 h-4 w-4" />
+                                                    </>
+                                                )}
+                                            </Button>
+                                        </form>
+        </OnboardingShell>
     )
 }

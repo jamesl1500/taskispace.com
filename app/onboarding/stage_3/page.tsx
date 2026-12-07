@@ -4,12 +4,11 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { OnboardingShell } from '@/components/onboarding/OnboardingShell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Progress } from '@/components/ui/progress'
 import { CheckSquare, Loader2, ArrowLeft, Sparkles } from 'lucide-react'
 
 export default function OnboardingStage3() {
@@ -143,7 +142,7 @@ export default function OnboardingStage3() {
 
     if (checking) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800">
+            <div className="min-h-screen flex items-center justify-center bg-paper">
                 <Loader2 className="h-8 w-8 animate-spin text-orbit" />
             </div>
         )
@@ -151,7 +150,7 @@ export default function OnboardingStage3() {
 
     if (completing) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800 p-4">
+            <div className="min-h-screen flex items-center justify-center bg-paper p-4">
                 <Card className="w-full max-w-md text-center">
                     <CardHeader>
                         <div className="flex justify-center mb-4">
@@ -178,104 +177,76 @@ export default function OnboardingStage3() {
     }
 
     return (
-        <div className="onboarding-page min-h-screen flex items-center justify-center bg-paper dark:bg-gray-950 dark:from-gray-900 dark:to-gray-800 p-4">
-            <div className="onboarding-page-inner w-full h-full flex items-center justify-center p-4">
-                <div className="w-full max-w-2xl">
-                    <Card>
-                        <div className="px-6 pb-4">
-                            <div className="flex justify-between items-center mb-2">
-                                <h1 className="text-2xl font-bold font-display text-ink">
-                                    Create Your First Task ✨
-                                </h1>
-                                <span className="text-sm text-gray-600 dark:text-gray-400">
-                                    Step 3 of 3
-                                </span>
-                            </div>
-                            <Progress value={100} className="h-2" />
-                        </div>
-
-                        {error && (
-                            <Alert variant="destructive" className="mb-6">
-                                <AlertDescription>{error}</AlertDescription>
-                            </Alert>
-                        )}
-                        <CardHeader>
-                            <div className="flex items-center gap-2">
-                                <CheckSquare className="h-6 w-6 text-orbit" />
-                                <CardTitle>Create Your First Task</CardTitle>
-                            </div>
-                            <CardDescription>
-                                Add your first task to get started. You can always skip this step and add tasks later.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <form onSubmit={handleSubmit} className="space-y-6">
-                                <div className="space-y-2">
-                                    <Label htmlFor="taskTitle">Task Title *</Label>
-                                    <Input
-                                        id="taskTitle"
-                                        placeholder="Complete my first task"
-                                        value={taskTitle}
-                                        onChange={(e) => setTaskTitle(e.target.value)}
-                                        required
-                                        maxLength={255}
-                                    />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="taskDescription">Description (Optional)</Label>
-                                    <Textarea
-                                        id="taskDescription"
-                                        placeholder="Add details about this task..."
-                                        value={taskDescription}
-                                        onChange={(e) => setTaskDescription(e.target.value)}
-                                        rows={4}
-                                        maxLength={1000}
-                                    />
-                                </div>
-
-                                <div className="flex gap-3">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={handleBack}
-                                        disabled={loading}
-                                    >
-                                        <ArrowLeft className="mr-2 h-4 w-4" />
-                                        Back
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        onClick={handleSkip}
-                                        disabled={loading}
-                                        className="flex-1"
-                                    >
-                                        Skip for now
-                                    </Button>
-                                    <Button
-                                        type="submit"
-                                        className="flex-1 bg-signal text-ink hover:bg-signal-deep border-2 border-ink"
-                                        disabled={loading || !taskTitle}
-                                    >
-                                        {loading ? (
-                                            <>
-                                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                                Creating...
-                                            </>
-                                        ) : (
-                                            <>
-                                                Complete Setup
-                                                <Sparkles className="ml-2 h-4 w-4" />
-                                            </>
-                                        )}
-                                    </Button>
-                                </div>
-                            </form>
-                        </CardContent>
-                    </Card>
-                </div>
-            </div>
-        </div>
+        <OnboardingShell
+            step={3}
+            title="Add your first card"
+            description="Drop a card on your board to get started. You can skip this and add cards later."
+            icon={<CheckSquare className="size-5" />}
+            error={error}
+        >
+            <form onSubmit={handleSubmit} className="space-y-6">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="taskTitle">Task Title *</Label>
+                                                <Input
+                                                    id="taskTitle"
+                                                    placeholder="Complete my first task"
+                                                    value={taskTitle}
+                                                    onChange={(e) => setTaskTitle(e.target.value)}
+                                                    required
+                                                    maxLength={255}
+                                                />
+                                            </div>
+            
+                                            <div className="space-y-2">
+                                                <Label htmlFor="taskDescription">Description (Optional)</Label>
+                                                <Textarea
+                                                    id="taskDescription"
+                                                    placeholder="Add details about this task..."
+                                                    value={taskDescription}
+                                                    onChange={(e) => setTaskDescription(e.target.value)}
+                                                    rows={4}
+                                                    maxLength={1000}
+                                                />
+                                            </div>
+            
+                                            <div className="flex gap-3">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    onClick={handleBack}
+                                                    disabled={loading}
+                                                >
+                                                    <ArrowLeft className="mr-2 h-4 w-4" />
+                                                    Back
+                                                </Button>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    onClick={handleSkip}
+                                                    disabled={loading}
+                                                    className="flex-1"
+                                                >
+                                                    Skip for now
+                                                </Button>
+                                                <Button
+                                                    type="submit"
+                                                    className="flex-1"
+                                                    disabled={loading || !taskTitle}
+                                                >
+                                                    {loading ? (
+                                                        <>
+                                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                            Creating...
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            Complete Setup
+                                                            <Sparkles className="ml-2 h-4 w-4" />
+                                                        </>
+                                                    )}
+                                                </Button>
+                                            </div>
+                                        </form>
+        </OnboardingShell>
     )
 }
