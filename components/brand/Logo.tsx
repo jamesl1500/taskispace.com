@@ -67,7 +67,7 @@ export function Logo({ href = '/', size = 32, className, inverted }: LogoProps) 
           inverted ? 'text-paper' : 'text-ink'
         )}
       >
-        Kanban<span className="text-signal">flo</span>
+        Kanban<span className={inverted ? 'text-signal' : 'text-signal-deep'}>flo</span>
       </span>
     </>
   )

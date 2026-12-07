@@ -26,7 +26,7 @@ export default function ConversationPage() {
   return (
     <div>
       <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center justify-between mb-6">
         <div>
           <p className="eyebrow mb-3">Stay in the loop</p>
           <h1 className="font-display text-4xl text-ink sm:text-5xl">Conversations</h1>
@@ -34,7 +34,7 @@ export default function ConversationPage() {
             Connect and collaborate with your team
           </p>
         </div>
-        <Button onClick={handleCreateClick} className="gap-2 bg-signal text-ink hover:bg-signal-deep border border-ink/10 shadow-lg">
+        <Button onClick={handleCreateClick} className="gap-2 bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10 shadow-lg">
           <Plus className="h-4 w-4" />
           New Conversation
         </Button>
@@ -60,7 +60,7 @@ export default function ConversationPage() {
           <p className="text-slate-600 dark:text-slate-400 mb-4 max-w-sm mx-auto">
             Start your first conversation to begin collaborating with your team.
           </p>
-          <Button onClick={handleCreateClick} className="gap-2">
+          <Button onClick={handleCreateClick} className="h-auto gap-2 whitespace-normal py-2">
             <Plus className="h-4 w-4" />
             Create Your First Conversation
           </Button>

@@ -1,6 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isMarketingPath } from '@/lib/marketing/routes'
+import { isProtectedPath, loginUrlFor, safeRedirectPath } from '@/lib/auth/redirect'
 
 export async function proxy(request: NextRequest) {
   // Public marketing pages need no session refresh or onboarding checks.
@@ -67,15 +68,12 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   // Protect auth routes - redirect to login if not authenticated
-  const protectedRoutes = ['/settings', '/timeline', '/workspaces', '/tasks', '/conversations', '/jarvis']
-  const isProtectedRoute = protectedRoutes.some(route => 
-    request.nextUrl.pathname.startsWith(route)
-  )
+  const isProtectedRoute = isProtectedPath(request.nextUrl.pathname)
 
   if (isProtectedRoute && !user) {
-    const redirectUrl = new URL('/auth/login', request.url)
-    redirectUrl.searchParams.set('redirectTo', request.nextUrl.pathname)
-    return NextResponse.redirect(redirectUrl)
+    // Expired or missing session: send them to log in and bring them back afterwards.
+    const reason = request.cookies.getAll().some((c) => c.name.startsWith('sb-')) ? 'expired' : undefined
+    return NextResponse.redirect(new URL(loginUrlFor(request.nextUrl.pathname + request.nextUrl.search, reason), request.url))
   }
 
   // Check email verification for protected routes
@@ -114,7 +112,7 @@ export async function proxy(request: NextRequest) {
   )
 
   if (isAuthRoute && user && user.email_confirmed_at) {
-    const redirectTo = request.nextUrl.searchParams.get('redirectTo') || '/timeline'
+    const redirectTo = safeRedirectPath(request.nextUrl.searchParams.get('redirectTo'))
     return NextResponse.redirect(new URL(redirectTo, request.url))
   }
 

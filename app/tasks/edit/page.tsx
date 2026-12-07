@@ -7,12 +7,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { Label } from '@/components/ui/label'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { editTaskFormSchema, type EditTaskFormValues } from '@/forms/task/schema'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ArrowLeft, Save, Loader2 } from 'lucide-react'
 import Link from 'next/link'
-import { Task, TaskStatus, TaskPriority, UpdateTaskData } from '@/types/tasks'
+import { Task, UpdateTaskData, TaskStatus, TaskPriority } from '@/types/tasks'
 
 function EditTaskForm() {
   const router = useRouter()
@@ -22,16 +25,13 @@ function EditTaskForm() {
   
   const [task, setTask] = useState<Task | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    status: TaskStatus.TODO,
-    priority: TaskPriority.MEDIUM,
-    due_date: ''
+
+  const form = useForm<EditTaskFormValues>({
+    resolver: zodResolver(editTaskFormSchema),
+    defaultValues: { title: '', description: '', status: 'todo', priority: 'medium', due_date: '' },
   })
+  const isSaving = form.formState.isSubmitting
 
   useEffect(() => {
     if (!taskId) {
@@ -56,13 +56,12 @@ function EditTaskForm() {
         const data = await response.json()
         setTask(data)
         
-        // Populate form with task data
-        setFormData({
+        form.reset({
           title: data.title || '',
           description: data.description || '',
-          status: data.status || TaskStatus.TODO,
-          priority: data.priority || TaskPriority.MEDIUM,
-          due_date: data.due_date ? new Date(data.due_date).toISOString().split('T')[0] : ''
+          status: data.status || 'todo',
+          priority: data.priority || 'medium',
+          due_date: data.due_date ? new Date(data.due_date).toISOString().split('T')[0] : '',
         })
       } catch (err) {
         console.error('Error fetching task:', err)
@@ -73,47 +72,37 @@ function EditTaskForm() {
     }
 
     fetchTask()
-  }, [taskId, authLoading, user])
+  }, [taskId, authLoading, user, form])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    
+  const onSubmit = async (values: EditTaskFormValues) => {
     if (!taskId || !task) return
 
     try {
-      setIsSaving(true)
       setError(null)
 
       const updateData: UpdateTaskData = {
-        title: formData.title,
-        description: formData.description || undefined,
-        status: formData.status,
-        priority: formData.priority,
-        due_date: formData.due_date || undefined
+        title: values.title,
+        description: values.description || undefined,
+        status: values.status as TaskStatus,
+        priority: values.priority as TaskPriority,
+        due_date: values.due_date || undefined,
       }
 
       const response = await fetch(`/api/tasks/${taskId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updateData)
+        body: JSON.stringify(updateData),
       })
 
       if (!response.ok) {
         throw new Error('Failed to update task')
       }
 
-      // Redirect back to task detail page
       router.push(`/tasks/${taskId}`)
     } catch (err) {
       console.error('Error updating task:', err)
       setError('Failed to update task. Please try again.')
-    } finally {
-      setIsSaving(false)
     }
-  }
-
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
   }
 
   if (authLoading) {
@@ -189,81 +178,98 @@ function EditTaskForm() {
           <CardTitle>Edit Task</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Title */}
-            <div className="space-y-2">
-              <Label htmlFor="title">Title *</Label>
-              <Input
-                id="title"
-                value={formData.title}
-                onChange={(e) => handleInputChange('title', e.target.value)}
-                placeholder="Enter task title"
-                required
+          <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Title</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter task title" maxLength={200} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Description</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Enter task description" rows={5} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Status</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                      <SelectItem value="todo">To Do</SelectItem>
+                      <SelectItem value="in_progress">In Progress</SelectItem>
+                      <SelectItem value="in_review">In Review</SelectItem>
+                      <SelectItem value="completed">Completed</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="priority"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Priority</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                      <SelectItem value="low">Low</SelectItem>
+                      <SelectItem value="medium">Medium</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="urgent">Urgent</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
             </div>
 
-            {/* Description */}
-            <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                value={formData.description}
-                onChange={(e) => handleInputChange('description', e.target.value)}
-                placeholder="Enter task description"
-                rows={5}
-              />
-            </div>
-
-            {/* Status and Priority Row */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Status */}
-              <div className="space-y-2">
-                <Label htmlFor="status">Status</Label>
-                <Select
-                  value={formData.status}
-                  onValueChange={(value) => handleInputChange('status', value)}
-                >
-                  <SelectTrigger id="status">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={TaskStatus.TODO}>Todo</SelectItem>
-                    <SelectItem value={TaskStatus.IN_PROGRESS}>In Progress</SelectItem>
-                    <SelectItem value={TaskStatus.IN_REVIEW}>In Review</SelectItem>
-                    <SelectItem value={TaskStatus.COMPLETED}>Completed</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Priority */}
-              <div className="space-y-2">
-                <Label htmlFor="priority">Priority</Label>
-                <Select
-                  value={formData.priority}
-                  onValueChange={(value) => handleInputChange('priority', value)}
-                >
-                  <SelectTrigger id="priority">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value={TaskPriority.LOW}>Low</SelectItem>
-                    <SelectItem value={TaskPriority.MEDIUM}>Medium</SelectItem>
-                    <SelectItem value={TaskPriority.HIGH}>High</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {/* Due Date */}
-            <div className="space-y-2">
-              <Label htmlFor="due_date">Due Date</Label>
-              <Input
-                id="due_date"
-                type="date"
-                value={formData.due_date}
-                onChange={(e) => handleInputChange('due_date', e.target.value)}
-              />
-            </div>
+            <FormField
+              control={form.control}
+              name="due_date"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Due date</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* Error Message */}
             {error && (
@@ -276,7 +282,7 @@ function EditTaskForm() {
             <div className="flex gap-3 pt-4">
               <Button
                 type="submit"
-                disabled={isSaving || !formData.title.trim()}
+                disabled={isSaving}
                 className="flex-1"
               >
                 {isSaving ? (
@@ -301,6 +307,7 @@ function EditTaskForm() {
               </Button>
             </div>
           </form>
+          </Form>
         </CardContent>
       </Card>
     </div>

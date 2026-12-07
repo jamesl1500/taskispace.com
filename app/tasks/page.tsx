@@ -199,7 +199,7 @@ export default function TasksPage() {
               <Select value={filters.status || "all"} onValueChange={(value) => 
                 setFilters(prev => ({ ...prev, status: value === "all" ? undefined : value as TaskStatus }))
               }>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Filter by status">
                   <SelectValue placeholder="All Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -214,7 +214,7 @@ export default function TasksPage() {
               <Select value={filters.priority || "all"} onValueChange={(value) => 
                 setFilters(prev => ({ ...prev, priority: value === "all" ? undefined : value as TaskPriority }))
               }>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Filter by priority">
                   <SelectValue placeholder="All Priorities" />
                 </SelectTrigger>
                 <SelectContent>
@@ -237,7 +237,7 @@ export default function TasksPage() {
                   }))
                 }}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Sort tasks">
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent>
@@ -281,7 +281,7 @@ export default function TasksPage() {
                     : "You don't have any tasks yet."}
                 </p>
                 <Link href="/workspaces">
-                  <Button className="bg-signal text-ink hover:bg-signal-deep border border-ink/10">View Workspaces</Button>
+                  <Button className="bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10">View Workspaces</Button>
                 </Link>
               </CardContent>
             </Card>
@@ -292,7 +292,7 @@ export default function TasksPage() {
                   <div className="flex items-start justify-between">
                     <div className="flex items-start space-x-4 flex-1">
                       {/* Checkbox */}
-                      <Checkbox
+                      <Checkbox aria-label="Mark task complete"
                         checked={task.status === TaskStatus.COMPLETED}
                         onCheckedChange={() => handleToggleTaskStatus(task)}
                         className="mt-1"

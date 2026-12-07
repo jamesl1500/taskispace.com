@@ -22,7 +22,7 @@ export default function LoginPage() {
     <div className="w-full">
       {/* Decorative header */}
       <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-signal text-ink hover:bg-signal-deep border border-ink/10 rounded-2xl mb-4">
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10 rounded-2xl mb-4">
           <Sparkles className="w-8 h-8 text-white" />
         </div>
         <h1 className="text-3xl font-display text-ink mb-2">

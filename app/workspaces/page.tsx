@@ -232,7 +232,7 @@ export default function WorkspacesPage() {
           </div>
           <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-signal text-ink hover:bg-signal-deep border border-ink/10 shadow-lg">
+              <Button className="bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10 shadow-lg">
                 <Plus className="h-4 w-4 mr-2" />
                 Create Workspace
               </Button>
@@ -311,7 +311,7 @@ export default function WorkspacesPage() {
                 setFilters(prev => ({...prev, sortBy: sortBy as WorkspaceFilters['sortBy'], sortOrder: sortOrder as WorkspaceFilters['sortOrder']}))
               }}
             >
-              <SelectTrigger className="w-48">
+              <SelectTrigger aria-label="Sort workspaces" className="w-48">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>
@@ -362,7 +362,7 @@ export default function WorkspacesPage() {
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm">
+                        <Button variant="ghost" size="sm" aria-label={`Actions for ${workspace.name}`}>
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>

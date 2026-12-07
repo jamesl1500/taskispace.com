@@ -7,7 +7,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { onboardingTaskSchema, type OnboardingTaskValues } from '@/forms/onboarding/schema'
 import { Textarea } from '@/components/ui/textarea'
 import { CheckSquare, Loader2, ArrowLeft, Sparkles } from 'lucide-react'
 
@@ -20,8 +23,10 @@ export default function OnboardingStage3() {
     const [error, setError] = useState<string | null>(null)
     const [completing, setCompleting] = useState(false)
 
-    const [taskTitle, setTaskTitle] = useState('')
-    const [taskDescription, setTaskDescription] = useState('')
+    const form = useForm<OnboardingTaskValues>({
+        resolver: zodResolver(onboardingTaskSchema),
+        defaultValues: { title: '', description: '' },
+    })
     const [workspaceId, setWorkspaceId] = useState<string | null>(null)
     const [listId, setListId] = useState<string | null>(null)
 
@@ -70,8 +75,7 @@ export default function OnboardingStage3() {
         checkStatus()
     }, [router, supabase])
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
+    const onSubmit = async (values: OnboardingTaskValues) => {
         setLoading(true)
         setError(null)
 
@@ -83,8 +87,8 @@ export default function OnboardingStage3() {
             const { error: taskError } = await supabase
                 .from('tasks')
                 .insert({
-                    title: taskTitle,
-                    description: taskDescription || null,
+                    title: values.title,
+                    description: values.description || null,
                     list_id: listId,
                     created_by: user.id,
                     status: 'todo',
@@ -157,7 +161,7 @@ export default function OnboardingStage3() {
                 <Card className="w-full max-w-md text-center">
                     <CardHeader>
                         <div className="flex justify-center mb-4">
-                            <div className="rounded-full bg-signal text-ink hover:bg-signal-deep border border-ink/10 p-3">
+                            <div className="rounded-full bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10 p-3">
                                 <Sparkles className="h-8 w-8 text-white" />
                             </div>
                         </div>
@@ -187,31 +191,36 @@ export default function OnboardingStage3() {
             icon={<CheckSquare className="size-5" />}
             error={error}
         >
-            <form onSubmit={handleSubmit} className="space-y-6">
-                                            <div className="space-y-2">
-                                                <Label htmlFor="taskTitle">Task Title *</Label>
-                                                <Input
-                                                    id="taskTitle"
-                                                    placeholder="Complete my first task"
-                                                    value={taskTitle}
-                                                    onChange={(e) => setTaskTitle(e.target.value)}
-                                                    required
-                                                    maxLength={255}
-                                                />
-                                            </div>
-            
-                                            <div className="space-y-2">
-                                                <Label htmlFor="taskDescription">Description (Optional)</Label>
-                                                <Textarea
-                                                    id="taskDescription"
-                                                    placeholder="Add details about this task..."
-                                                    value={taskDescription}
-                                                    onChange={(e) => setTaskDescription(e.target.value)}
-                                                    rows={4}
-                                                    maxLength={1000}
-                                                />
-                                            </div>
-            
+            <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-6">
+                <FormField
+                    control={form.control}
+                    name="title"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Card title</FormLabel>
+                            <FormControl>
+                                <Input placeholder="Complete my first task" maxLength={255} {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Description (optional)</FormLabel>
+                            <FormControl>
+                                <Textarea placeholder="Add details about this task..." rows={4} maxLength={1000} {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
                                             <div className="flex gap-3">
                                                 <Button
                                                     type="button"
@@ -234,7 +243,7 @@ export default function OnboardingStage3() {
                                                 <Button
                                                     type="submit"
                                                     className="flex-1"
-                                                    disabled={loading || !taskTitle}
+                                                    disabled={loading}
                                                 >
                                                     {loading ? (
                                                         <>
@@ -250,6 +259,7 @@ export default function OnboardingStage3() {
                                                 </Button>
                                             </div>
                                         </form>
+            </Form>
         </OnboardingShell>
     )
 }

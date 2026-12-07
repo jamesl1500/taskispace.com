@@ -1,6 +1,10 @@
 'use client'
 
 import React, { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
+import { tagFormSchema, type TagFormValues } from '@/forms/common/schema'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
@@ -38,13 +42,14 @@ const TAG_COLORS = [
 
 export default function Tags({ taskId, workspaceId, canEdit }: TagsProps) {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-  const [isCreateNewTag, setIsCreateNewTag] = useState(false)
-  
-  const [addForm, setAddForm] = useState({
-    selectedTagId: '',
-    newTagName: '',
-    newTagColor: TAG_COLORS[0].value
+  const EMPTY_TAG_FORM: TagFormValues = { mode: 'existing', tag_id: '', name: '', color: TAG_COLORS[0].value }
+  const addForm = useForm<TagFormValues>({
+    resolver: zodResolver(tagFormSchema),
+    defaultValues: EMPTY_TAG_FORM,
   })
+  const isCreateNewTag = addForm.watch('mode') === 'new'
+  const newTagName = addForm.watch('name')
+  const newTagColor = addForm.watch('color')
 
   // React Query hooks
   const { data: taskTags = [], isLoading: tagsLoading } = useTaskTags(taskId)
@@ -54,36 +59,19 @@ export default function Tags({ taskId, workspaceId, canEdit }: TagsProps) {
 
   const loading = tagsLoading || workspaceTagsLoading
 
-  const handleAddTag = async () => {
+  const handleAddTag = async (values: TagFormValues) => {
     try {
-      if (isCreateNewTag) {
-        if (!addForm.newTagName.trim()) return
-        
-        await addTagMutation.mutateAsync({
-          taskId,
-          tagName: addForm.newTagName,
-          tagColor: addForm.newTagColor
-        })
+      if (values.mode === 'new') {
+        await addTagMutation.mutateAsync({ taskId, tagName: values.name, tagColor: values.color })
       } else {
-        if (!addForm.selectedTagId) return
-        
-        await addTagMutation.mutateAsync({
-          taskId,
-          tagId: addForm.selectedTagId
-        })
+        await addTagMutation.mutateAsync({ taskId, tagId: values.tag_id })
       }
-      
-      // Reset form and close dialog
-      setAddForm({
-        selectedTagId: '',
-        newTagName: '',
-        newTagColor: TAG_COLORS[0].value
-      })
-      setIsCreateNewTag(false)
+
+      addForm.reset(EMPTY_TAG_FORM)
       setIsAddDialogOpen(false)
     } catch (error) {
       console.error('Failed to add tag:', error)
-      alert('Failed to add tag. Please try again.')
+      addForm.setError('root', { message: 'Failed to add tag. Please try again.' })
     }
   }
 
@@ -198,144 +186,145 @@ export default function Tags({ taskId, workspaceId, canEdit }: TagsProps) {
             <DialogTitle>Add Tag</DialogTitle>
           </DialogHeader>
           
-          <div className="space-y-4">
-            {/* Toggle between existing and new tag */}
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant={!isCreateNewTag ? "default" : "outline"}
-                onClick={() => setIsCreateNewTag(false)}
-              >
-                Use Existing Tag
-              </Button>
-              <Button
-                size="sm"
-                variant={isCreateNewTag ? "default" : "outline"}
-                onClick={() => setIsCreateNewTag(true)}
-              >
-                Create New Tag
-              </Button>
-            </div>
+          <Form {...addForm}>
+            <form onSubmit={addForm.handleSubmit(handleAddTag)} noValidate className="space-y-4">
+              {/* Toggle between existing and new tag */}
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={!isCreateNewTag ? 'default' : 'outline'}
+                  onClick={() => addForm.setValue('mode', 'existing')}
+                >
+                  Use Existing Tag
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={isCreateNewTag ? 'default' : 'outline'}
+                  onClick={() => addForm.setValue('mode', 'new')}
+                >
+                  Create New Tag
+                </Button>
+              </div>
 
-            {isCreateNewTag ? (
-              <>
-                {/* New Tag Form */}
-                <div>
-                  <label className="text-sm font-medium">Tag Name</label>
-                  <Input
-                    value={addForm.newTagName}
-                    onChange={(e) => setAddForm(prev => ({ ...prev, newTagName: e.target.value }))}
-                    placeholder="Enter tag name..."
-                    className="mt-1"
+              {isCreateNewTag ? (
+                <>
+                  <FormField
+                    control={addForm.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Tag Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter tag name..." maxLength={50} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                </div>
-                
-                <div>
-                  <label className="text-sm font-medium">Tag Color</label>
-                  <Select
-                    value={addForm.newTagColor}
-                    onValueChange={(value) => setAddForm(prev => ({ ...prev, newTagColor: value }))}
-                  >
-                    <SelectTrigger className="mt-1">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {TAG_COLORS.map((color) => (
-                        <SelectItem key={color.value} value={color.value}>
-                          <div className="flex items-center gap-2">
-                            <div 
-                              className="w-4 h-4 rounded-full border"
-                              style={{ backgroundColor: color.value }}
-                            />
-                            {color.name}
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
 
-                {/* Preview */}
-                {addForm.newTagName && (
-                  <div>
-                    <label className="text-sm font-medium">Preview</label>
-                    <div className="mt-1">
-                      <Badge
-                        style={{ 
-                          backgroundColor: `${addForm.newTagColor}20`, 
-                          color: addForm.newTagColor,
-                          border: `1px solid ${addForm.newTagColor}40`
-                        }}
-                      >
-                        {addForm.newTagName}
-                      </Badge>
+                  <FormField
+                    control={addForm.control}
+                    name="color"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Tag Color</FormLabel>
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger className="w-full">
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {TAG_COLORS.map((color) => (
+                              <SelectItem key={color.value} value={color.value}>
+                                <div className="flex items-center gap-2">
+                                  <div className="w-4 h-4 rounded-full border" style={{ backgroundColor: color.value }} />
+                                  {color.name}
+                                </div>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {newTagName && (
+                    <div>
+                      <span className="text-sm font-medium">Preview</span>
+                      <div className="mt-1">
+                        <Badge
+                          style={{
+                            backgroundColor: `${newTagColor}20`,
+                            color: newTagColor,
+                            border: `1px solid ${newTagColor}40`,
+                          }}
+                        >
+                          {newTagName}
+                        </Badge>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                {/* Existing Tag Selection */}
-                {availableTags.length > 0 ? (
-                  <div>
-                    <label className="text-sm font-medium">Select Tag</label>
-                    <Select
-                      value={addForm.selectedTagId}
-                      onValueChange={(value) => setAddForm(prev => ({ ...prev, selectedTagId: value }))}
-                    >
-                      <SelectTrigger className="mt-1">
-                        <SelectValue placeholder="Choose a tag..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {availableTags.map((tag: Tag) => (
-                          <SelectItem key={tag.id} value={tag.id}>
-                            <div className="flex items-center gap-2">
-                              <div 
-                                className="w-4 h-4 rounded-full border"
-                                style={{ backgroundColor: tag.color }}
-                              />
-                              {tag.name}
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                ) : (
-                  <div className="text-center py-4 text-gray-500">
-                    <p>No available tags.</p>
-                    <p className="text-sm">Create a new tag</p>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+                  )}
+                </>
+              ) : availableTags.length > 0 ? (
+                <FormField
+                  control={addForm.control}
+                  name="tag_id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Select Tag</FormLabel>
+                      <Select value={field.value} onValueChange={field.onChange}>
+                        <FormControl>
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Choose a tag..." />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {availableTags.map((tag: Tag) => (
+                            <SelectItem key={tag.id} value={tag.id}>
+                              <div className="flex items-center gap-2">
+                                <div className="w-4 h-4 rounded-full border" style={{ backgroundColor: tag.color }} />
+                                {tag.name}
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ) : (
+                <div className="text-center py-4 text-gray-500">
+                  <p>No available tags.</p>
+                  <p className="text-sm">Create a new tag</p>
+                </div>
+              )}
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => {
-              setIsAddDialogOpen(false)
-              setIsCreateNewTag(false)
-              setAddForm({
-                selectedTagId: '',
-                newTagName: '',
-                newTagColor: TAG_COLORS[0].value
-              })
-            }}>
-              Cancel
-            </Button>
-            <Button 
-              onClick={handleAddTag} 
-              disabled={
-                addTagMutation.isPending ||
-                (isCreateNewTag 
-                  ? !addForm.newTagName.trim()
-                  : !addForm.selectedTagId && availableTags.length > 0
-                )
-              }
-            >
-              {addTagMutation.isPending ? 'Adding...' : 'Add Tag'}
-            </Button>
-          </DialogFooter>
+              {addForm.formState.errors.root && (
+                <p role="alert" className="text-sm text-destructive">{addForm.formState.errors.root.message}</p>
+              )}
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setIsAddDialogOpen(false)
+                    addForm.reset(EMPTY_TAG_FORM)
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={addTagMutation.isPending}>
+                  {addTagMutation.isPending ? 'Adding...' : 'Add Tag'}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
         </DialogContent>
       </Dialog>
     </div>

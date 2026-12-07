@@ -3,12 +3,6 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useAuth } from '@/hooks/useAuth'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { 
   Plus, 
   AlertCircle,
@@ -18,10 +12,14 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { Workspace } from '@/types/workspaces'
-import { List, ListMember, CreateListData } from '@/types/lists'
-import { Task, TaskStatus, TaskPriority, CreateTaskData, UpdateTaskData } from '@/types/tasks'
+import { List, ListMember } from '@/types/lists'
+import { Task, TaskStatus } from '@/types/tasks'
 import TaskSidePanel from '@/components/tasks/TaskSidePanel'
 import { WorkspaceInvitations } from '@/components/workspaces/WorkspaceInvitations'
+import { ListDialog } from '@/components/board/ListDialog'
+import { TaskDialog } from '@/components/board/TaskDialog'
+import type { ListFormValues } from '@/forms/workspace/schema'
+import type { TaskFormValues } from '@/forms/task/schema'
 import { BoardColumn } from '@/components/board/BoardColumn'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
@@ -49,25 +47,8 @@ export default function WorkspaceDetailPage() {
   const [viewingTask, setViewingTask] = useState<Task | null>(null)
   const [editingTask, setEditingTask] = useState<Task | null>(null)
   
-  // Form States
-  const [createListForm, setCreateListForm] = useState<CreateListData>({
-    name: '',
-    workspace_id: params.id as string,
-    color: '',
-    created_by: user?.id || ''
-  })
-  
-  const [createTaskForm, setCreateTaskForm] = useState<CreateTaskData & { list_id: string }>({
-    title: '',
-    description: '',
-    status: TaskStatus.TODO,
-    priority: TaskPriority.MEDIUM,
-    list_id: '',
-    due_date: '',
-    workspace_id: params.id as string
-  })
-  
-  const [editTaskForm, setEditTaskForm] = useState<UpdateTaskData>({})
+  // List the next card will be added to
+  const [createTaskListId, setCreateTaskListId] = useState<string>('')
 
   const loadWorkspaceData = useCallback(async () => {
     setIsLoading(true)
@@ -134,29 +115,19 @@ export default function WorkspaceDetailPage() {
     }
   }
 
-  const handleCreateList = async () => {
-    if (!createListForm.name.trim()) return
-
+  const handleCreateList = async (values: ListFormValues) => {
     try {
       const response = await fetch('/api/lists', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(createListForm)
+        body: JSON.stringify({ name: values.name, workspace_id: params.id as string, created_by: user?.id || '' }),
       })
 
       if (!response.ok) throw new Error('Failed to create list')
-      
+
       const newList = await response.json()
       setLists(prev => [...prev, newList])
       setIsCreateListDialogOpen(false)
-      setCreateListForm({ 
-        name: '', 
-        workspace_id: params.id as string,
-        color: '',
-        created_by: user?.id || ''
-      })
-      
-      // Initialize empty tasks and members for new list
       setTasks(prev => ({ ...prev, [newList.id]: [] }))
       setListMembers(prev => ({ ...prev, [newList.id]: [] }))
     } catch (error) {
@@ -165,68 +136,57 @@ export default function WorkspaceDetailPage() {
     }
   }
 
-  const handleCreateTask = async () => {
-    if (!createTaskForm.title.trim() || !createTaskForm.list_id) return
+  const handleCreateTask = async (values: TaskFormValues) => {
+    if (!createTaskListId) return
 
     try {
-      // Ensure workspace_id and list_id are included in the request
-      const taskData = {
-        ...createTaskForm,
-        workspace_id: params.id as string,
-        list_id: createTaskForm.list_id
-      }
-
       const response = await fetch('/api/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(taskData)
+        body: JSON.stringify({
+          ...values,
+          due_date: values.due_date || undefined,
+          status: TaskStatus.TODO,
+          workspace_id: params.id as string,
+          list_id: createTaskListId,
+        }),
       })
 
       if (!response.ok) throw new Error('Failed to create task')
-      
+
       const newTask = await response.json()
       setTasks(prev => ({
         ...prev,
-        [createTaskForm.list_id]: [...(prev[createTaskForm.list_id] || []), newTask]
+        [createTaskListId]: [...(prev[createTaskListId] || []), newTask],
       }))
       setIsCreateTaskDialogOpen(false)
-      setCreateTaskForm({
-        title: '',
-        description: '',
-        status: TaskStatus.TODO,
-        priority: TaskPriority.MEDIUM,
-        list_id: '',
-        due_date: '',
-        workspace_id: params.id as string
-      })
     } catch (error) {
       console.error('Error creating task:', error)
       setError(error instanceof Error ? error.message : 'Failed to create task')
     }
   }
 
-  const handleUpdateTask = async () => {
+  const handleUpdateTask = async (values: TaskFormValues) => {
     if (!editingTask) return
 
     try {
       const response = await fetch(`/api/tasks/${editingTask.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(editTaskForm)
+        body: JSON.stringify({ ...values, due_date: values.due_date || null }),
       })
 
       if (!response.ok) throw new Error('Failed to update task')
-      
+
       const updatedTask = await response.json()
       setTasks(prev => ({
         ...prev,
-        [editingTask.list_id]: prev[editingTask.list_id].map(task => 
+        [editingTask.list_id]: prev[editingTask.list_id].map(task =>
           task.id === editingTask.id ? updatedTask : task
-        )
+        ),
       }))
       setIsEditTaskDialogOpen(false)
       setEditingTask(null)
-      setEditTaskForm({})
     } catch (error) {
       console.error('Error updating task:', error)
       setError(error instanceof Error ? error.message : 'Failed to update task')
@@ -276,18 +236,11 @@ export default function WorkspaceDetailPage() {
 
   const openEditTaskDialog = (task: Task) => {
     setEditingTask(task)
-    setEditTaskForm({
-      title: task.title,
-      description: task.description,
-      priority: task.priority,
-      assignee: task.assignee,
-      due_date: task.due_date
-    })
     setIsEditTaskDialogOpen(true)
   }
 
   const openCreateTaskDialog = (listId: string) => {
-    setCreateTaskForm(prev => ({ ...prev, list_id: listId }))
+    setCreateTaskListId(listId)
     setIsCreateTaskDialogOpen(true)
   }
 
@@ -443,9 +396,9 @@ export default function WorkspaceDetailPage() {
   }
 
   return (
-    <div className="relative isolate min-h-[calc(100vh-70px)] overflow-x-clip">
+    <div className="relative isolate -mt-[70px] min-h-screen overflow-x-clip pt-[70px]">
       {/* Soft colour washes, in the spirit of an airy, calm workspace */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[460px] overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[540px] overflow-hidden">
         <div className="absolute -left-24 -top-32 size-[28rem] rounded-full bg-orbit/20 blur-3xl" />
         <div className="absolute left-1/3 -top-24 size-[24rem] rounded-full bg-amber-200/50 blur-3xl" />
         <div className="absolute -right-20 -top-28 size-[26rem] rounded-full bg-signal/15 blur-3xl" />
@@ -456,11 +409,13 @@ export default function WorkspaceDetailPage() {
           {/* Header */}
           <header className="flex flex-wrap items-end justify-between gap-6">
             <div className="min-w-0">
-              <Link href="/workspaces" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-ink">
-                <ArrowLeft className="size-4" aria-hidden="true" />
-                All workspaces
-              </Link>
-              <p className="eyebrow mt-5">Workspace</p>
+              <div>
+                <Link href="/workspaces" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-ink">
+                  <ArrowLeft className="size-4" aria-hidden="true" />
+                  All workspaces
+                </Link>
+              </div>
+              <div className="mt-5"><p className="eyebrow">Workspace</p></div>
               <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{workspace?.name}</h1>
               {workspace?.description && <p className="mt-2 max-w-xl text-ink-soft">{workspace.description}</p>}
             </div>
@@ -587,178 +542,27 @@ export default function WorkspaceDetailPage() {
           </Tabs>
         </div>
 
-        {/* Create List Dialog */}
-        <Dialog open={isCreateListDialogOpen} onOpenChange={setIsCreateListDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Create New List</DialogTitle>
-            <DialogDescription>
-              Add a new list to organize your tasks.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="list-name">Name *</Label>
-              <Input
-                id="list-name"
-                value={createListForm.name}
-                onChange={(e) => setCreateListForm(prev => ({ ...prev, name: e.target.value }))}
-                placeholder="e.g., To Do, In Progress, Done"
-              />
-            </div>
-            <div>
-              <Label htmlFor="list-color">Color</Label>
-              <Input
-                id="list-color"
-                value={createListForm.color}
-                type="color"
-                onChange={(e) => setCreateListForm(prev => ({ ...prev, color: e.target.value }))}
-                placeholder="Optional color for the list"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsCreateListDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleCreateList} disabled={!createListForm.name.trim()}>
-              Create List
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        <ListDialog open={isCreateListDialogOpen} onOpenChange={setIsCreateListDialogOpen} onSubmit={handleCreateList} />
 
-      {/* Create Task Dialog */}
-      <Dialog open={isCreateTaskDialogOpen} onOpenChange={setIsCreateTaskDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Create New Task</DialogTitle>
-            <DialogDescription>
-              Add a new task to your list.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="task-title">Title *</Label>
-              <Input
-                id="task-title"
-                value={createTaskForm.title}
-                onChange={(e) => setCreateTaskForm(prev => ({ ...prev, title: e.target.value }))}
-                placeholder="Task title"
-              />
-            </div>
-            <div>
-              <Label htmlFor="task-description">Description</Label>
-              <Textarea
-                id="task-description"
-                value={createTaskForm.description}
-                onChange={(e) => setCreateTaskForm(prev => ({ ...prev, description: e.target.value }))}
-                placeholder="Task description"
-                rows={3}
-              />
-            </div>
-            <div>
-              <Label htmlFor="task-priority">Priority</Label>
-              <Select
-                value={createTaskForm.priority}
-                onValueChange={(value) => setCreateTaskForm(prev => ({ ...prev, priority: value as TaskPriority }))}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={TaskPriority.LOW}>Low</SelectItem>
-                  <SelectItem value={TaskPriority.MEDIUM}>Medium</SelectItem>
-                  <SelectItem value={TaskPriority.HIGH}>High</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label htmlFor="task-due-date">Due Date</Label>
-              <Input
-                id="task-due-date"
-                type="date"
-                value={createTaskForm.due_date}
-                onChange={(e) => setCreateTaskForm(prev => ({ ...prev, due_date: e.target.value }))}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsCreateTaskDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleCreateTask} disabled={!createTaskForm.title.trim()}>
-              Create Task
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        <TaskDialog
+          mode="create"
+          open={isCreateTaskDialogOpen}
+          onOpenChange={setIsCreateTaskDialogOpen}
+          onSubmit={handleCreateTask}
+        />
 
-      {/* Edit Task Dialog */}
-      <Dialog open={isEditTaskDialogOpen} onOpenChange={setIsEditTaskDialogOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Edit Task</DialogTitle>
-            <DialogDescription>
-              Update task details.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="edit-task-title">Title *</Label>
-              <Input
-                id="edit-task-title"
-                value={editTaskForm.title || ''}
-                onChange={(e) => setEditTaskForm(prev => ({ ...prev, title: e.target.value }))}
-                placeholder="Task title"
-              />
-            </div>
-            <div>
-              <Label htmlFor="edit-task-description">Description</Label>
-              <Textarea
-                id="edit-task-description"
-                value={editTaskForm.description || ''}
-                onChange={(e) => setEditTaskForm(prev => ({ ...prev, description: e.target.value }))}
-                placeholder="Task description"
-                rows={3}
-              />
-            </div>
-            <div>
-              <Label htmlFor="edit-task-priority">Priority</Label>
-              <Select
-                value={editTaskForm.priority}
-                onValueChange={(value) => setEditTaskForm(prev => ({ ...prev, priority: value as TaskPriority }))}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={TaskPriority.LOW}>Low</SelectItem>
-                  <SelectItem value={TaskPriority.MEDIUM}>Medium</SelectItem>
-                  <SelectItem value={TaskPriority.HIGH}>High</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label htmlFor="edit-task-due-date">Due Date</Label>
-              <Input
-                id="edit-task-due-date"
-                type="date"
-                value={editTaskForm.due_date || ''}
-                onChange={(e) => setEditTaskForm(prev => ({ ...prev, due_date: e.target.value }))}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEditTaskDialogOpen(false)}>
-              Cancel
-            </Button>
-            <Button onClick={handleUpdateTask} disabled={!editTaskForm.title?.trim()}>
-              Update Task
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        <TaskDialog
+          mode="edit"
+          open={isEditTaskDialogOpen}
+          onOpenChange={setIsEditTaskDialogOpen}
+          initialValues={editingTask ? {
+            title: editingTask.title,
+            description: editingTask.description ?? '',
+            priority: (editingTask.priority as TaskFormValues['priority']) ?? 'medium',
+            due_date: editingTask.due_date ? String(editingTask.due_date).slice(0, 10) : '',
+          } : undefined}
+          onSubmit={handleUpdateTask}
+        />
       </div>
     </div>
   )

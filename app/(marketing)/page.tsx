@@ -135,7 +135,7 @@ export default function HomePage() {
           <ol className="mt-14 grid gap-10 md:grid-cols-3">
             {STEPS.map((step) => (
               <li key={step.n}>
-                <span className="font-display text-6xl text-signal">{step.n}</span>
+                <span className="font-display text-6xl text-signal-deep">{step.n}</span>
                 <h3 className="mt-2 font-display text-2xl text-ink">{step.title}</h3>
                 <p className="mt-3 leading-relaxed text-ink-soft">{step.body}</p>
               </li>
@@ -172,7 +172,7 @@ export default function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-5 py-20 md:flex-row md:items-center">
           <div className="max-w-xl">
             <h2 className="font-display text-4xl leading-tight sm:text-5xl">Free to start. ${PRICING.pro.monthly}/month when you’re ready for more.</h2>
-            <p className="mt-4 text-lg text-white/85">Unlimited tasks, workspaces and Jarvis conversations on Pro. Cancel any time.</p>
+            <p className="mt-4 text-lg text-white">Unlimited tasks, workspaces and Jarvis conversations on Pro. Cancel any time.</p>
           </div>
           <TrackedLink href="/pricing" location="home-pricing" className={buttonClasses('primary', 'shrink-0 text-lg')}>
             Compare plans <ArrowRight aria-hidden className="h-5 w-5" />
@@ -192,7 +192,7 @@ export default function HomePage() {
       <section className="px-5 pb-24">
         <div className="mx-auto max-w-6xl rounded-[2.5rem] border border-ink/10 bg-signal p-10 text-center shadow-[0_24px_60px_-28px_rgba(16,24,40,0.30)] sm:p-16">
           <h2 className="mx-auto max-w-3xl font-display text-4xl leading-tight text-ink sm:text-6xl">Your future self is counting on you. So are we.</h2>
-          <p className="mx-auto mt-5 max-w-xl text-lg font-medium text-ink/80">Create a free account in under a minute and invite your first accountability partner.</p>
+          <p className="mx-auto mt-5 max-w-xl text-lg font-medium text-ink">Create a free account in under a minute and invite your first accountability partner.</p>
           <TrackedLink href="/start" location="home-final" className={buttonClasses('dark', 'mt-9 text-lg')}>
             Start free <ArrowRight aria-hidden className="h-5 w-5" />
           </TrackedLink>

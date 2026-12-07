@@ -97,7 +97,7 @@ function SearchPageContent() {
               </div>
               
               <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="md:w-48">
+                <SelectTrigger aria-label="Filter by type" className="md:w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

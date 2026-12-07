@@ -15,7 +15,7 @@
   --color-paper: #faf7f2;
   --color-paper-deep: #f1ebe0;
   --color-signal: #ff5b3a;
-  --color-signal-deep: #d93f20;
+  --color-signal-deep: #c4381b;
   --color-orbit: #5b4bff;
   --color-mint: #2dd4a7;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -171,7 +171,7 @@
 /* ---------- Kanbanflo signature ---------- */
 /* Serif display type: calmer weight and tighter tracking than the sans it replaced. */
 .font-display { font-weight: 600; letter-spacing: -0.02em; }
-.font-display em, .accent-serif { font-style: italic; font-weight: 500; color: var(--color-signal); }
+.font-display em, .accent-serif { font-style: italic; font-weight: 500; color: var(--color-signal-deep); }
 
 /* The "flow line": four lane colors, the brand's answer to a divider. */
 .flow-line {

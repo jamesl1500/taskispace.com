@@ -174,7 +174,7 @@ function AcceptInvitationContent() {
     <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center p-4">
       <Card className="w-full max-w-md shadow-xl border-ink/15">
         <CardHeader>
-          <div className="flex items-center justify-center w-16 h-16 bg-signal text-ink hover:bg-signal-deep border border-ink/10 rounded-2xl mb-4 mx-auto">
+          <div className="flex items-center justify-center w-16 h-16 bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10 rounded-2xl mb-4 mx-auto">
             <Mail className="w-8 h-8 text-white" />
           </div>
           <CardTitle className="text-center text-2xl">Workspace Invitation</CardTitle>
@@ -228,7 +228,7 @@ function AcceptInvitationContent() {
                   </Alert>
                   <Button 
                     onClick={handleAcceptInvitation}
-                    className="w-full bg-signal text-ink hover:bg-signal-deep border border-ink/10"
+                    className="w-full bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10"
                   >
                     Create Account & Accept
                   </Button>
@@ -242,7 +242,7 @@ function AcceptInvitationContent() {
                 <Button 
                   onClick={handleAcceptInvitation}
                   disabled={accepting}
-                  className="w-full bg-signal text-ink hover:bg-signal-deep border border-ink/10"
+                  className="w-full bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10"
                 >
                   {accepting ? (
                     <>

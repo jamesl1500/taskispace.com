@@ -134,13 +134,13 @@ export default function ExplorePage() {
     <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900">
       <div className="mx-auto space-y-6">
         {/* Top Banner */}
-        <Card className="bg-signal text-ink hover:bg-signal-deep border border-ink/10 border-none shadow-lg">
+        <Card className="bg-signal text-ink hover:bg-[#ff7a5e] border border-ink/10 border-none shadow-lg">
           <CardHeader>
             <CardTitle className="text-3xl flex items-center gap-3">
               <Users className="h-8 w-8" />
               Discover the Community
             </CardTitle>
-            <CardDescription className="text-paper text-lg">
+            <CardDescription className="text-ink text-lg">
               Connect with new members and see what everyone is working on
             </CardDescription>
           </CardHeader>
@@ -195,7 +195,7 @@ export default function ExplorePage() {
                           Joined {formatDistanceToNow(new Date(newUser.created_at), { addSuffix: true })}
                         </p>
                       </div>
-                      <Button size="sm" variant="outline">
+                      <Button size="sm" variant="outline" aria-label="Add friend">
                         <UserPlus className="h-4 w-4" />
                       </Button>
                     </div>
