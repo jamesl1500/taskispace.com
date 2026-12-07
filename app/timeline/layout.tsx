@@ -18,45 +18,35 @@ export default function TimelineLayout({
   ]
 
   return (
-    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-950 dark:to-gray-950 p-6">
-      {/* Timeline hero */}
-      <div className="relative mb-8 overflow-hidden rounded-2xl border border-ink/10 bg-orbit text-white shadow-[0_24px_60px_-28px_rgba(16,24,40,0.30)]">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full border-[3px] border-signal/80" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 left-10 size-48 rounded-full bg-mint/40 blur-2xl" />
-        <div className="relative px-8 py-12 text-center">
-          <h1 className="font-display mb-4 text-5xl tracking-tight">Timeline</h1>
-          <p className="mx-auto max-w-2xl text-xl text-white/90">
-            Stay connected with your community. Share updates, track progress, and discover what others are achieving.
-          </p>
-        </div>
-      </div>
+    <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
+      <header className="mb-8">
+        <p className="eyebrow mb-3">Community</p>
+        <h1 className="font-display text-4xl text-ink sm:text-5xl">Timeline</h1>
+        <p className="mt-2 max-w-2xl text-ink-soft">
+          Stay connected with your community. Share updates, track progress, and discover what others are achieving.
+        </p>
+      </header>
 
-      {/* Timeline navigation */}
-      <nav className="mb-8">
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-xl shadow-lg border border-ink/15 dark:border-gray-700 p-2">
-          <ul className="flex justify-center space-x-2">
-            {tabs.map((tab) => (
-              <li key={tab.href}>
-                <Link 
-                  href={tab.href}
-                  className={cn(
-                    "block px-6 py-3 rounded-lg font-semibold transition-all duration-200",
-                    pathname === tab.href 
-                      ? "bg-signal text-ink hover:bg-signal-deep border border-ink/10 shadow-md" 
-                      : "text-gray-600 dark:text-gray-300 hover:bg-paper-deep dark:hover:bg-gray-700 hover:text-orbit"
-                  )}
-                >
-                  {tab.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <nav aria-label="Timeline" className="mb-8">
+        <ul className="inline-flex gap-1 rounded-full border border-ink/10 bg-white/70 p-1 backdrop-blur">
+          {tabs.map((tab) => (
+            <li key={tab.href}>
+              <Link
+                href={tab.href}
+                aria-current={pathname === tab.href ? 'page' : undefined}
+                className={cn(
+                  'block rounded-full px-5 py-1.5 text-sm font-medium transition-colors',
+                  pathname === tab.href ? 'bg-ink text-paper' : 'text-ink-soft hover:bg-ink/5 hover:text-ink'
+                )}
+              >
+                {tab.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
 
-      <div className="max-w-7xl mx-auto">
-        {children}
-      </div>
+      <div>{children}</div>
     </div>
   )
 }

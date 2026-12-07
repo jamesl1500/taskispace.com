@@ -111,8 +111,8 @@ export default function TasksPage() {
 
   if (loading || isLoading) {
     return (
-      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 p-6">
-        <div className="max-w-7xl mx-auto">
+      <div>
+        <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
           <div className="animate-pulse space-y-6">
             <div className="h-8 bg-slate-200 dark:bg-slate-700 rounded w-1/3"></div>
             <div className="space-y-4">
@@ -165,10 +165,11 @@ export default function TasksPage() {
     <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 p-6">
       <div className="max-w-7xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl font-display text-ink mb-2">
+          <p className="eyebrow mb-3">Across every board</p>
+          <h1 className="font-display text-4xl text-ink sm:text-5xl">
             All Tasks
           </h1>
-          <p className="text-gray-700 dark:text-slate-400">
+          <p className="mt-2 text-ink-soft">
             View and manage all your tasks across workspaces
           </p>
         </div>

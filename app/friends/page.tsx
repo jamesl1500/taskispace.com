@@ -17,10 +17,11 @@ export default function FriendsPage() {
   const { data: friends } = useFriends()
 
   return (
-    <div className="container mx-auto py-8 px-4 max-w-6xl bg-paper dark:bg-gray-950 dark:bg-gray-900 min-h-screen">
+    <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
       <div className="mb-8">
-        <h1 className="text-4xl font-display text-ink mb-2">Friends</h1>
-        <p className="text-gray-700 dark:text-muted-foreground">
+        <p className="eyebrow mb-3">Your people</p>
+          <h1 className="font-display text-4xl text-ink sm:text-5xl">Friends</h1>
+        <p className="mt-2 text-ink-soft">
           Connect with friends, manage friend requests, and track productivity together
         </p>
       </div>

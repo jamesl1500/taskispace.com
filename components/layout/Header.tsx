@@ -18,7 +18,7 @@ import { SearchBar } from '@/components/search/SearchBar'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { Jarvis } from './Jarvis'
 import { Logo } from '@/components/brand/Logo'
-import { SidebarTrigger } from '@/components/ui/sidebar'
+import { AppNav } from '@/components/layout/AppNav'
 
 export default function Header() {
   const { user, profile, loading } = useAuthWithProfile()
@@ -59,7 +59,7 @@ export default function Header() {
     <header className="header-main">
       <div className="px-3 sm:px-4 lg:px-6">
         <div className="flex justify-between items-center h-14">
-          {/* Left side - Sidebar trigger and Logo */}
+          {/* Left side - Logo and primary navigation */}
           <div className="flex items-center gap-3 min-w-0">
             {loading ? (
               // Loading state - preserve layout
@@ -69,8 +69,8 @@ export default function Header() {
               </>
             ) : user ? (
               <>
-                <SidebarTrigger />
                 <Logo size={28} />
+                <div className="ml-1 sm:ml-3"><AppNav /></div>
               </>
             ) : (
               <Logo size={28} />

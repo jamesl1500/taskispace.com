@@ -249,7 +249,7 @@ export default function FeedPage() {
       <div className=" mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-display text-ink mb-2">
+          <h1 className="text-2xl font-display text-ink mb-1">
             Your Feed
           </h1>
           <p className="text-gray-600 dark:text-gray-400">Stay connected with your community</p>

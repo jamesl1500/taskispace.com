@@ -24,12 +24,13 @@ export default function ConversationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:bg-gray-900">
-      <main className="p-4 max-w-4xl mx-auto w-full">
+    <div>
+      <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8">
         <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-4xl font-display text-ink">Conversations</h1>
-          <p className="text-gray-700 dark:text-slate-400 mt-1">
+          <p className="eyebrow mb-3">Stay in the loop</p>
+          <h1 className="font-display text-4xl text-ink sm:text-5xl">Conversations</h1>
+          <p className="mt-2 text-ink-soft">
             Connect and collaborate with your team
           </p>
         </div>

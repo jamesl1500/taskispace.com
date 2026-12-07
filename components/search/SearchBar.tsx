@@ -117,7 +117,7 @@ export function SearchBar({ placeholder = "Search workspaces, tasks...", classNa
                   handleSearch()
                 }
               }}
-              className="pl-10 pr-10 w-full min-w-[300px] md:min-w-[400px]"
+              className="pl-10 pr-10 w-full min-w-[200px] xl:min-w-[300px]"
             />
             {query && (
               <Button

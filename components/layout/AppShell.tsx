@@ -4,8 +4,6 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import { isMarketingPath } from "@/lib/marketing/routes";
 import Header from "@/components/layout/Header";
-import { AppSidebar } from "@/components/layout/AppSidebar";
-import { SidebarProvider } from "@/components/ui/sidebar";
 import Toolbox from "@/components/layout/Toolbox";
 import AppFooter from "@/components/layout/AppFooter";
 import { useAuthWithProfile } from "@/hooks/useAuth";
@@ -20,9 +18,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <SidebarProvider defaultOpen={false}>
-      <AppSidebar />
-      <div className="flex-1 flex flex-col w-full">
+    <div className="flex min-h-screen w-full flex-col">
+      <div className="flex flex-1 flex-col w-full">
         <Header />
         <main id="main-content" className="flex-1 pt-[70px]">
           {children}
@@ -30,6 +27,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </main>
         <AppFooter />
       </div>
-    </SidebarProvider>
+    </div>
   );
 }

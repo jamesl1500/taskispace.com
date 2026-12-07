@@ -460,7 +460,7 @@ export default function WorkspaceDetailPage() {
                 <ArrowLeft className="size-4" aria-hidden="true" />
                 All workspaces
               </Link>
-              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-soft">Workspace</p>
+              <p className="eyebrow mt-5">Workspace</p>
               <h1 className="mt-1 font-serif text-4xl font-semibold tracking-tight text-ink sm:text-5xl">{workspace?.name}</h1>
               {workspace?.description && <p className="mt-2 max-w-xl text-ink-soft">{workspace.description}</p>}
             </div>

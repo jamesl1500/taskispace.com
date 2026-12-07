@@ -775,11 +775,11 @@ function UsageItem({
   }
 
   return (
-    <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 py-10">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
+    <div>
+      <div className="mx-auto w-full max-w-4xl px-5 py-10 sm:px-8">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">Settings</h1>
-          <p className="text-muted-foreground">Manage your account settings and preferences</p>
+          <h1 className="font-display text-4xl text-ink sm:text-5xl">Settings</h1>
+          <p className="mt-2 text-ink-soft">Manage your account settings and preferences</p>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">

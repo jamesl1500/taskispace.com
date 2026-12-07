@@ -93,7 +93,7 @@ export default function WorkspacesPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-paper dark:bg-gray-950 dark:bg-gray-900 p-6">
+      <div>
         <div className="max-w-7xl mx-auto">
           <div className="animate-pulse space-y-6">
             <div className="h-8 bg-paper-deep dark:bg-slate-700 rounded w-1/3"></div>
@@ -218,14 +218,15 @@ export default function WorkspacesPage() {
 
   return (
     <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+      <div className="mx-auto w-full max-w-6xl px-5 py-10 sm:px-8 space-y-8">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-display text-ink">
+            <p className="eyebrow mb-3">Your boards</p>
+          <h1 className="font-display text-4xl text-ink sm:text-5xl">
               Workspaces
             </h1>
-            <p className="text-gray-700 dark:text-slate-400">
+            <p className="mt-2 text-ink-soft">
               Organize your tasks into focused workspaces
             </p>
           </div>
