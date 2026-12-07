@@ -20,7 +20,7 @@ Before using the workflows, configure these secrets in your repository settings 
 - `VERCEL_PROJECT_ID` - Your Vercel project ID
 
 ### Application Secrets
-- `NEXT_PUBLIC_APP_URL` - Your production app URL (e.g., https://taskispace.com)
+- `NEXT_PUBLIC_APP_URL` - Your production app URL (e.g., https://www.kanbanflo.com)
 - `ANTHROPIC_API_KEY` - Anthropic API key for Jarvis AI (Claude Sonnet 5.5)
 - `STRIPE_SECRET_KEY` - Stripe secret key
 - `STRIPE_WEBHOOK_SECRET` - Stripe webhook secret

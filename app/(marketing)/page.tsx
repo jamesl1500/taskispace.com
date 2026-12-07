@@ -11,7 +11,7 @@ import { faqJsonLd, softwareApplicationJsonLd, buildMetadata } from '@/lib/marke
 import { SITE } from '@/lib/marketing/site'
 
 export const metadata: Metadata = buildMetadata({
-  title: `${SITE.name}: the social task manager with an AI planner`,
+  title: `${SITE.name}: the Kanban board that nudges you to done`,
   description: SITE.description,
   path: '/',
   absoluteTitle: true,
@@ -21,17 +21,17 @@ const STEPS = [
   {
     n: '01',
     title: 'Capture it',
-    body: 'Add tasks yourself, or tell Jarvis what’s on your mind and let it draft the plan.',
+    body: 'Add cards to your board yourself, or tell Jarvis what’s on your mind and let it draft them.',
   },
   {
     n: '02',
-    title: 'Invite your people',
-    body: 'Share a list with a friend, study group or team. Pick who gets to edit, review or just watch.',
+    title: 'Share the board',
+    body: 'Invite a friend, study group or team. Pick who gets to edit, review or just watch.',
   },
   {
     n: '03',
-    title: 'Get nudged, get it done',
-    body: 'Friendly nudges land when it counts. Finish, post the win, and keep the momentum going.',
+    title: 'Drag it to done',
+    body: 'Move cards across as work progresses. Friendly nudges land when it counts; finish, post the win and keep going.',
   },
 ] as const
 
@@ -49,18 +49,18 @@ export default function HomePage() {
               Free to start · No credit card
             </p>
             <h1 className="mt-6 font-display text-5xl font-extrabold leading-[1.02] tracking-tight text-ink sm:text-6xl lg:text-7xl">
-              Get things done with people who’ll{' '}
+              The Kanban board that{' '}
               <span className="relative whitespace-nowrap text-signal">
-                nudge you
+                nudges you
                 <svg aria-hidden viewBox="0 0 300 12" className="absolute -bottom-2 left-0 w-full" preserveAspectRatio="none">
                   <path d="M2 8 C 60 1, 120 12, 190 5 S 280 4, 298 7" fill="none" stroke="#101828" strokeWidth="3.5" strokeLinecap="round" />
                 </svg>
               </span>
-              .
+              {' '}to done.
             </h1>
             <p className="mt-8 max-w-xl text-xl leading-relaxed text-ink-soft">
-              Kanbanflo is the task manager built for accountability. Share lists, send friendly nudges, post your wins,
-              and let <strong className="font-semibold text-ink">Jarvis</strong>, your AI planner, turn “I should…” into a plan.
+              Kanbanflo is a Kanban board built for accountability. Drag cards across lists, share the board, get friendly nudges,
+              and let <strong className="font-semibold text-ink">Jarvis</strong>, your AI planner, turn “I should…” into cards.
             </p>
             <div className="mt-10 flex flex-col gap-4 sm:flex-row">
               <TrackedLink href="/start" location="hero-primary" className={buttonClasses('primary', 'text-lg')}>
@@ -70,7 +70,7 @@ export default function HomePage() {
                 See how it works
               </TrackedLink>
             </div>
-            <p className="mt-5 text-sm text-ink-soft">Free plan includes 50 tasks, shared lists and Jarvis. Upgrade only if you outgrow it.</p>
+            <p className="mt-5 text-sm text-ink-soft">Free plan includes 50 tasks, shared boards and Jarvis. Upgrade only if you outgrow it.</p>
           </div>
 
           <div className="mk-rise pb-10 pt-6 lg:pt-0" style={{ animationDelay: '0.15s' }}>
@@ -84,13 +84,13 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-5 py-20">
           <p className="text-sm font-semibold uppercase tracking-widest text-mint">Why Kanbanflo is different</p>
           <h2 className="mt-4 max-w-3xl font-display text-4xl font-bold leading-tight sm:text-5xl">
-            A private to-do list is easy to ignore. A friend who’s watching isn’t.
+            A board shows what’s moving. A friend makes sure it moves.
           </h2>
           <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-paper/15 md:grid-cols-3">
             {[
-              ['Social by design', 'Lists, nudges and a timeline of wins are core, not an add-on bolted onto a solo app.'],
-              ['AI that does the busywork', 'Jarvis breaks goals into steps and creates the tasks for you, only when you say so.'],
-              ['Light enough to keep using', 'Workspaces, lists, subtasks and tags. All the structure, none of the enterprise bloat.'],
+              ['A real Kanban board', 'Every workspace is a board: lists as columns, cards you drag as work moves, with subtasks, tags and due dates on each card.'],
+              ['Accountability built in', 'Nudges, shared boards and a timeline of wins are core, not an add-on bolted onto a solo app.'],
+              ['AI that does the busywork', 'Jarvis breaks goals into steps and creates the cards for you, only when you say so.'],
             ].map(([title, body]) => (
               <div key={title} className="bg-ink p-8">
                 <h3 className="font-display text-2xl font-bold">{title}</h3>
@@ -106,7 +106,7 @@ export default function HomePage() {
         <div className="max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-widest text-orbit">Everything in one orbit</p>
           <h2 className="mt-4 font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">
-            The tools you need. The motivation you don’t get from an app alone.
+            A board at the center. The motivation you don’t get from an app alone.
           </h2>
         </div>
         <ul className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">

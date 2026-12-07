@@ -1,6 +1,6 @@
 # Kanbanflo
 
-The social task manager with an AI planner: shared lists, friendly nudges, a timeline of wins, and **Jarvis**, an AI assistant that turns goals into tasks.
+A Kanban board built for accountability: drag cards across lists, share boards, get friendly nudges, post your wins, and let **Jarvis**, an AI planner, turn goals into cards.
 
 Created by [Foundry Frame](https://www.foundryframe.com).
 

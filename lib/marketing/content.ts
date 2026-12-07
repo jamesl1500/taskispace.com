@@ -5,10 +5,18 @@ export interface Feature {
   title: string
   blurb: string
   detail: string
-  icon: 'nudge' | 'jarvis' | 'lists' | 'timeline' | 'chat' | 'bell'
+  icon: 'nudge' | 'jarvis' | 'board' | 'timeline' | 'chat' | 'bell'
 }
 
 export const FEATURES: readonly Feature[] = [
+  {
+    id: 'board',
+    title: 'A Kanban board for every workspace',
+    blurb: 'See all your work flowing from left to right.',
+    detail:
+      'Each workspace opens on a board. Lists are your columns and tasks are your cards. Drag a card to the next list as work moves forward and the change is saved automatically. Open any card for subtasks, tags, priority, due dates, comments and activity, and invite collaborators with roles (owner, assignee, reviewer, observer).',
+    icon: 'board',
+  },
   {
     id: 'nudges',
     title: 'Friendly nudges',
@@ -24,14 +32,6 @@ export const FEATURES: readonly Feature[] = [
     detail:
       'Chat with Jarvis to break a fuzzy goal into steps, then create the tasks in the right workspace and list without leaving the conversation.',
     icon: 'jarvis',
-  },
-  {
-    id: 'lists',
-    title: 'Workspaces, lists & subtasks',
-    blurb: 'Structure that stays out of your way.',
-    detail:
-      'Organize by workspace and list, drag cards between lists, add subtasks, tags and due dates, and invite collaborators with roles (owner, assignee, reviewer, observer).',
-    icon: 'lists',
   },
   {
     id: 'timeline',
@@ -93,11 +93,11 @@ export const PERSONAS: readonly Persona[] = [
     audience: 'Freelancers',
     headline: 'Run every client from one calm place.',
     subhead:
-      'One workspace per client, lists for each project, and a timeline that shows your own momentum when nobody else is watching.',
+      'One board per client, lists for each stage of the work, and a timeline that shows your own momentum when nobody else is watching.',
     problem:
       'Solo work means no standups and no one to notice when a deliverable slips. Context lives in five tools.',
     benefits: [
-      { title: 'A workspace per client', body: 'Keep scopes, tasks and conversations separated and tidy.' },
+      { title: 'A board per client', body: 'One workspace and one board per client keeps scopes, tasks and conversations separated and tidy.' },
       { title: 'Invite clients as observers', body: 'Give read-only visibility with the observer role. No more status-update emails.' },
       { title: 'Accountability without a boss', body: 'Pair up with another freelancer and nudge each other through the week.' },
     ],
@@ -110,12 +110,12 @@ export const PERSONAS: readonly Persona[] = [
     audience: 'Small teams',
     headline: 'Project management without the project manager.',
     subhead:
-      'Lists, subtasks, tags, roles and real-time conversations. All the structure a small team needs, none of the enterprise overhead.',
+      'A Kanban board, subtasks, tags, roles and real-time conversations. All the structure a small team needs, none of the enterprise overhead.',
     problem:
       'Heavyweight tools slow small teams down; chat apps lose the work. You need something in between.',
     benefits: [
       { title: 'Roles that make sense', body: 'Owner, assignee, reviewer and observer. Everyone knows their part.' },
-      { title: 'Drag-and-drop lists', body: 'Move work between lists as it progresses, with subtasks and tags for detail.' },
+      { title: 'A board the whole team can see', body: 'Drag cards between columns as work progresses, with subtasks and tags for detail.' },
       { title: 'Discussion lives with the task', body: 'Comments and activity history stay attached to the work itself.' },
     ],
     seoTitle: 'Task management for small teams',
@@ -153,11 +153,15 @@ export interface Faq {
 export const FAQS: readonly Faq[] = [
   {
     q: 'What is Kanbanflo?',
-    a: 'Kanbanflo is a task manager designed around accountability. You organize work into workspaces and lists like any task app, then invite friends or teammates to nudge you, collaborate on tasks, and cheer your wins on a shared timeline. Jarvis, a built-in AI planner, helps turn goals into tasks.',
+    a: 'Kanbanflo is a Kanban board designed around accountability. Every workspace has a board where lists are columns and tasks are cards you drag as work progresses. Invite friends or teammates to collaborate, nudge you and cheer your wins on a shared timeline. Jarvis, a built-in AI planner, helps turn goals into cards.',
+  },
+  {
+    q: 'What is a Kanban board?',
+    a: 'A Kanban board shows work as cards in columns that stand for stages, such as To do, Doing and Done. You move cards across as work progresses, so the status of everything is visible at a glance. In Kanbanflo, each workspace has a board where your lists are the columns.',
   },
   {
     q: 'Is Kanbanflo free?',
-    a: `Yes. The free plan includes ${FREE_FEATURES[0].toLowerCase()}, ${FREE_FEATURES[1].toLowerCase()}, lists and subtasks, and a monthly allowance of Jarvis conversations. Upgrade to Pro for unlimited tasks, workspaces and Jarvis.`,
+    a: `Yes. The free plan includes ${FREE_FEATURES[0].toLowerCase()}, ${FREE_FEATURES[1].toLowerCase()}, Kanban boards, subtasks, and a monthly allowance of Jarvis conversations. Upgrade to Pro for unlimited tasks, workspaces and Jarvis.`,
   },
   {
     q: 'What is a nudge?',

@@ -17,7 +17,7 @@ env:
   # Dummy values: the build only needs these to exist, never to connect.
   NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
   NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-key
-  NEXT_PUBLIC_APP_URL: https://taskispace.com
+  NEXT_PUBLIC_APP_URL: https://www.kanbanflo.com
   STRIPE_SECRET_KEY: sk_test_ci
   STRIPE_WEBHOOK_SECRET: whsec_ci
   ANTHROPIC_API_KEY: sk-ant-ci

@@ -27,7 +27,7 @@ export default function AboutPage() {
         <div className="mx-auto max-w-4xl px-5 pb-20 pt-16">
           <p className="text-sm font-semibold uppercase tracking-widest text-orbit">About</p>
           <h1 className="mt-4 font-display text-5xl font-extrabold leading-tight sm:text-6xl">
-            We built the task manager we needed: one with a witness.
+            We built the Kanban board we needed: one with a witness.
           </h1>
           <p className="mt-8 text-xl leading-relaxed text-ink-soft">
             Most task apps are great at storing intentions and terrible at helping you act on them. The missing ingredient

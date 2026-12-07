@@ -24,10 +24,10 @@
 
 ### Fixed in this change
 
-1. **No real homepage.** Rebuilt around one message: *get things done with people who'll nudge you*. Primary keyword themes: "social task manager", "accountability app", "AI task planner".
+1. **No real homepage.** Rebuilt around one message: *the Kanban board that nudges you to done*. Primary keyword themes: "kanban board", "free kanban board", "online kanban board", "accountability app", "AI task planner".
 2. **Missing metadata infrastructure.** `metadataBase`, title template, descriptions, canonical, OG/Twitter, theme color, viewport.
 3. **No crawl controls.** Added `sitemap.ts`, `robots.ts`; noindex headers for `/auth`, `/onboarding`, `/settings`, `/timeline`, `/workspaces`, `/tasks`, `/lists`, `/conversations`, `/jarvis`, `/notifications`, `/friends`, `/search`, `/profiles`, `/accept-invitation`, `/api`.
-4. **Localhost leaking into canonicals.** `NEXT_PUBLIC_APP_URL` pointing at localhost is ignored outside `development`; falls back to `https://taskispace.com`.
+4. **Localhost leaking into canonicals.** `NEXT_PUBLIC_APP_URL` pointing at localhost is ignored outside `development`; falls back to `https://www.kanbanflo.com`.
 5. **Structured data.** `serializeJsonLd` escapes `<` so content can never break out of the script tag.
 6. **Long-tail landing pages.** `/for/students`, `/for/freelancers`, `/for/teams`, `/for/accountability-partners`, statically generated from `lib/marketing/content.ts` (add a persona there and it appears in the sitemap automatically).
 7. **Conversion funnel.** `/start` is a distraction-free landing page (logo only, one CTA). First-touch UTM capture and event hooks (`cta_click`, `signup_start`, `checkout_start`, `marketing_view`) feed Plausible and/or a GTM `dataLayer`.
@@ -39,7 +39,7 @@
 
 | # | Item | Why it matters |
 |---|---|---|
-| 1 | Set `NEXT_PUBLIC_APP_URL=https://taskispace.com` in the production environment | Canonicals, sitemap and OG URLs derive from it |
+| 1 | Set `NEXT_PUBLIC_APP_URL=https://www.kanbanflo.com` in the production environment | Canonicals, sitemap and OG URLs derive from it |
 | 2 | Verify the domain in **Google Search Console** and **Bing Webmaster Tools**; submit `/sitemap.xml` | Fastest path to indexation + query data |
 | 3 | Set `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` (or add GTM) | Analytics is off until configured |
 | 4 | Set `NEXT_PUBLIC_CONTACT_EMAIL` | Legal pages currently route contact requests through Foundry Frame |
@@ -49,7 +49,7 @@
 
 ### Recommended next (content & authority)
 
-- **Case study + backlinks:** publish the Foundry Frame case study and link it to `https://taskispace.com` (and back). One authoritative backlink beats a dozen directories.
+- **Case study + backlinks:** publish the Foundry Frame case study and link it to `https://www.kanbanflo.com` (and back). One authoritative backlink beats a dozen directories.
 - **Proof, once real:** add real testimonials / usage counts to the home page and `Review`/`AggregateRating` schema **only** when they exist. Nothing fabricated is shipped today.
 - **Comparison pages:** "Kanbanflo vs Todoist / Trello / Notion for accountability" is the highest-intent long-tail.
 - **Blog / guides:** accountability-partner guides, "how to use nudges", study-plan templates, each linking to the matching `/for/*` page.
@@ -59,10 +59,10 @@
 
 | Path | Title | Indexable |
 |---|---|---|
-| `/` | Kanbanflo: the social task manager with an AI planner | ✅ |
+| `/` | Kanbanflo: the Kanban board that nudges you to done | ✅ |
 | `/features` | Features: nudges, AI planning, shared lists and more \| Kanbanflo | ✅ |
 | `/pricing` | Pricing: free to start, $5/month for Pro \| Kanbanflo | ✅ |
-| `/start` | Start free: get things done with people who'll nudge you | ✅ |
+| `/start` | Start free: your Kanban board, with people who’ll nudge you | ✅ |
 | `/about` | About Kanbanflo \| Kanbanflo | ✅ |
 | `/for/{slug}` | Task manager for students / freelancers / … \| Kanbanflo | ✅ |
 | `/privacy`, `/terms` | Privacy Policy / Terms of Service \| Kanbanflo | ✅ (low priority) |

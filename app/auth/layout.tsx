@@ -23,10 +23,10 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
           <Logo inverted />
           <div className="relative max-w-md">
             <h2 className="font-display text-5xl font-bold leading-[1.05] tracking-tight">
-              Get things done with people who&apos;ll <span className="text-signal">nudge</span> you.
+              The Kanban board that <span className="text-signal">nudges</span> you to done.
             </h2>
             <p className="mt-6 text-lg text-paper/75">
-              Tasks, workspaces and a friendly AI planner, with the accountability that makes plans actually happen.
+              Drag cards across your board, with friends, teammates and a friendly AI planner keeping plans moving.
             </p>
           </div>
           <Link

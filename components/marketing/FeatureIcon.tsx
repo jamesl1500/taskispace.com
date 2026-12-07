@@ -1,10 +1,10 @@
-import { Bell, Bot, HandHeart, LayoutList, MessagesSquare, Trophy } from 'lucide-react'
+import { Bell, Bot, HandHeart, SquareKanban, MessagesSquare, Trophy } from 'lucide-react'
 import type { Feature } from '@/lib/marketing/content'
 
 const ICONS = {
   nudge: HandHeart,
   jarvis: Bot,
-  lists: LayoutList,
+  board: SquareKanban,
   timeline: Trophy,
   chat: MessagesSquare,
   bell: Bell,

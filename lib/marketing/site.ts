@@ -2,7 +2,7 @@
  * Single source of truth for brand + site-wide marketing configuration.
  */
 
-const DEFAULT_URL = 'https://taskispace.com'
+const DEFAULT_URL = 'https://www.kanbanflo.com'
 
 function resolveSiteUrl(): string {
   const raw = process.env.NEXT_PUBLIC_APP_URL?.trim()
@@ -17,18 +17,19 @@ export const SITE = {
   name: 'Kanbanflo',
   legalName: 'Kanbanflo',
   url: resolveSiteUrl(),
-  tagline: 'Get things done with people who’ll nudge you.',
+  tagline: 'The Kanban board that nudges you to done.',
   description:
-    'Kanbanflo is the social task manager built for accountability: shared lists, friendly nudges, a timeline of wins, and Jarvis, an AI planner that turns “I should…” into a plan.',
-  shortDescription: 'The social task manager with an AI planner and friendly nudges.',
+    'Kanbanflo is a Kanban board built for accountability: drag cards across lists, share boards with friends or your team, get friendly nudges, and let Jarvis, an AI planner, turn goals into cards.',
+  shortDescription: 'A Kanban board with friendly nudges and an AI planner.',
   keywords: [
-    'task manager',
-    'social task manager',
+    'kanban board',
+    'kanban app',
+    'online kanban board',
+    'free kanban board',
+    'kanban task manager',
+    'team task board',
     'accountability app',
-    'to-do list app',
-    'shared task lists',
     'AI task planner',
-    'team task management',
     'productivity app',
   ],
   creator: {

@@ -16,7 +16,7 @@ function Mark({ size }: { size: number }) {
   )
 }
 
-export function renderOgImage(headline: string = SITE.tagline, kicker: string = 'The social task manager') {
+export function renderOgImage(headline: string = SITE.tagline, kicker: string = 'The Kanban board with nudges') {
   return new ImageResponse(
     (
       <div
@@ -44,7 +44,7 @@ export function renderOgImage(headline: string = SITE.tagline, kicker: string = 
           <div style={{ display: 'flex', fontSize: 84, fontWeight: 800, lineHeight: 1.04, letterSpacing: -2, maxWidth: 1000 }}>{headline}</div>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 28, fontWeight: 600, color: '#344054' }}>
-          <span>taskispace.com</span>
+          <span>kanbanflo.com</span>
           <span>Created by Foundry Frame</span>
         </div>
       </div>
