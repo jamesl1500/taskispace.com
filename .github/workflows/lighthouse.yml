@@ -17,9 +17,9 @@ jobs:
       - uses: treosh/lighthouse-ci-action@v12
         with:
           urls: |
-            ${{ secrets.NEXT_PUBLIC_APP_URL }}/
-            ${{ secrets.NEXT_PUBLIC_APP_URL }}/features
-            ${{ secrets.NEXT_PUBLIC_APP_URL }}/pricing
-            ${{ secrets.NEXT_PUBLIC_APP_URL }}/start
+            ${{ vars.APP_URL || 'https://www.kanbanflo.com' }}/
+            ${{ vars.APP_URL || 'https://www.kanbanflo.com' }}/features
+            ${{ vars.APP_URL || 'https://www.kanbanflo.com' }}/pricing
+            ${{ vars.APP_URL || 'https://www.kanbanflo.com' }}/start
           uploadArtifacts: true
           temporaryPublicStorage: true
