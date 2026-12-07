@@ -7,6 +7,7 @@ import Header from "@/components/layout/Header";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import Toolbox from "@/components/layout/Toolbox";
+import AppFooter from "@/components/layout/AppFooter";
 import { useAuthWithProfile } from "@/hooks/useAuth";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -27,6 +28,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {children}
           {user && profile && !loading && <Toolbox />}
         </main>
+        <AppFooter />
       </div>
     </SidebarProvider>
   );

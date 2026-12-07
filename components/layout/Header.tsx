@@ -26,9 +26,6 @@ export default function Header() {
   const [createNewOpen, setCreateNewOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Check if user is still onboarding
-  const isOnboarding = profile && !profile.onboarding_completed
-
   const handleSignOut = () => {
     signOut()
   }
@@ -56,19 +53,6 @@ export default function Header() {
   const getInitials = (name: string | undefined) => {
     if (!name) return 'U'
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
-  }
-
-  // Show minimal header during onboarding
-  if (isOnboarding) {
-    return (
-      <header className="header-main">
-        <div className="px-3 sm:px-4 lg:px-6">
-          <div className="flex justify-between items-center h-14">
-            <Logo size={28} />
-          </div>
-        </div>
-      </header>
-    )
   }
 
   return (

@@ -61,7 +61,7 @@ export class WorkspaceService {
             const { data: tasks, error: tasksError } = await supabase
                 .from('tasks')
                 .select('*')
-                .eq('workspace_id', workspace.id)
+                .in('list_id', (lists || []).map((list) => list.id))
                 .order('created_at', { ascending: true })
 
             if (tasksError) {
