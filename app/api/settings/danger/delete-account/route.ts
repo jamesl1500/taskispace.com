@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { supabaseAdminClient } from '@/lib/supabase/auth'
 import { NextResponse } from 'next/server'
 
 export async function DELETE() {
@@ -49,7 +50,7 @@ export async function DELETE() {
 
       // Delete conversations where user is a participant
       const { error: conversationsError } = await supabase
-        .from('conversation_participants')
+        .from('conversation_members')
         .delete()
         .eq('user_id', user.id)
 
@@ -69,7 +70,7 @@ export async function DELETE() {
 
       // Finally, delete the auth user account
       // Note: This requires admin privileges, so we'll need to use the service role
-      const supabaseAdmin = await createClient()
+      const supabaseAdmin = supabaseAdminClient()
       
       const { error: deleteUserError } = await supabaseAdmin.auth.admin.deleteUser(user.id)
 
