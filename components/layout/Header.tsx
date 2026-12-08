@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { User, LogOut, Settings, Plus } from 'lucide-react'
 import { useState, useEffect, useRef } from 'react'
+import { usePathname } from 'next/navigation'
 import { SearchBar } from '@/components/search/SearchBar'
 import { NotificationBell } from '@/components/notifications/NotificationBell'
 import { Jarvis } from './Jarvis'
@@ -50,13 +51,17 @@ export default function Header() {
   // Get sidebar open state
 
 
+  // The board page uses a wider content container, so the header widens with it.
+  const pathname = usePathname()
+  const isBoard = /^\/workspaces\/[^/]+\/?$/.test(pathname ?? '') && pathname !== '/workspaces/new'
+
   const getInitials = (name: string | undefined) => {
     if (!name) return 'U'
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
   }
 
   return (
-    <header className="header-main">
+    <header className="header-main" data-wide={isBoard ? "true" : undefined}>
       <div className="px-3 sm:px-4 lg:px-6">
         <div className="flex justify-between items-center h-14">
           {/* Left side - Logo and primary navigation */}

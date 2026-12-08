@@ -65,7 +65,7 @@ function SearchPageContent() {
 
   return (
     <div className="min-h-screen bg-paper dark:bg-gray-950 dark:bg-gray-900 p-6">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <div className="mb-8">
           <h1 className="text-4xl font-display text-ink mb-2">
             Search

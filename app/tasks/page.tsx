@@ -163,7 +163,7 @@ export default function TasksPage() {
 
   return (
     <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-slate-950 dark:via-blue-950 dark:to-indigo-950 p-6">
-      <div className="max-w-7xl mx-auto">
+      <div className="max-w-6xl mx-auto">
         <div className="mb-8">
           <p className="eyebrow mb-3">Across every board</p>
           <h1 className="font-display text-4xl text-ink sm:text-5xl">

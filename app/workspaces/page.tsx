@@ -94,7 +94,7 @@ export default function WorkspacesPage() {
   if (loading) {
     return (
       <div>
-        <div className="max-w-7xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           <div className="animate-pulse space-y-6">
             <div className="h-8 bg-paper-deep dark:bg-slate-700 rounded w-1/3"></div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
