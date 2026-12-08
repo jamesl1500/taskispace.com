@@ -260,7 +260,7 @@ export default function TaskDetailPage() {
   if (loading || isLoading) {
     return (
       <div className="min-h-screen bg-paper dark:bg-gray-950 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 p-6">
-        <div className="max-w-7xl mx-auto space-y-6">
+        <div className="max-w-6xl mx-auto space-y-6">
           <div className="flex items-center gap-4">
             <Skeleton className="h-8 w-8" />
             <Skeleton className="h-8 w-48" />
